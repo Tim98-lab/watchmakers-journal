@@ -7,6 +7,7 @@ import {
   LINK_LABEL,
 } from '../../../simulation/movements'
 import type { MovementComponent, MovementDefinition } from '../../../simulation/types'
+import { componentAnchorId } from './anchors'
 import { BasisTag } from './BasisTag'
 import './movement.css'
 
@@ -140,7 +141,7 @@ function ComponentEntry({ component: c, movement, nameOf, lubricantLabel }: Comp
   const subparts = movement.components.filter((p) => p.partOf === c.id)
 
   return (
-    <details className="component-entry">
+    <details className="component-entry" id={componentAnchorId(c.id)}>
       <summary>
         <span className="component-entry__ref mono">{c.ref}</span>
         <span className="component-entry__name">

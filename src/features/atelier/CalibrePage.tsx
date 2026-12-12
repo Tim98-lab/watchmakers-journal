@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { useParams } from 'react-router'
 import { BackLink } from '../../components/ui/BackLink'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -7,19 +8,34 @@ import { StepList } from '../../components/ui/StepList'
 import { CALIBRE_STATUS_LABEL, WORKSHOP_STEPS, getCalibre, getCalibreStatus } from '../../data/calibres'
 import { NotFoundPage } from '../../pages/NotFoundPage'
 import { getMovement } from '../../simulation/movements'
+import { componentAnchorId } from './movement/anchors'
 import { MovementNomenclature } from './movement/MovementNomenclature'
+import { getMovementLayout } from './viewer/layout'
 
-/** Étapes livrées dès qu'un calibre est documenté : la nomenclature (identification). */
-const DOCUMENTED_STEPS: ReadonlySet<string> = new Set(['identification'])
+/** Three.js n'est chargé que lorsqu'une vue 3D est affichée. */
+const MovementViewer = lazy(() => import('./viewer/MovementViewer'))
+
+/** Ouvre la fiche d'un composant dans la nomenclature et la fait défiler à l'écran. */
+function openComponentSheet(componentId: string) {
+  const el = document.getElementById(componentAnchorId(componentId))
+  if (!(el instanceof HTMLDetailsElement)) return
+  el.open = true
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  el.querySelector('summary')?.focus({ preventScroll: true })
+}
 
 export function CalibrePage() {
   const { calibreId = '' } = useParams()
   const calibre = getCalibre(calibreId)
   if (!calibre) return <NotFoundPage />
   const movement = getMovement(calibre.id)
+  const layout = movement ? getMovementLayout(movement.id) : undefined
 
   const status = getCalibreStatus(calibre)
   const prerequisite = calibre.prerequisite ? getCalibre(calibre.prerequisite) : undefined
+  // Étapes déjà livrées pour ce calibre : nomenclature, puis vue 3D.
+  const available = new Set<string>([...(movement ? ['identification'] : []), ...(layout ? ['visualisation'] : [])])
 
   return (
     <article className="page" aria-labelledby="calibre-title">
@@ -28,6 +44,17 @@ export function CalibrePage() {
         <StatusBadge tone={status === 'verrouille' ? 'muted' : 'default'}>{CALIBRE_STATUS_LABEL[status]}</StatusBadge>
       </PageHeader>
 
+      {movement && layout && (
+        <section className="section" aria-labelledby="vue-3d-title">
+          <h2 id="vue-3d-title" className="section-title">
+            Sur l’établi
+          </h2>
+          <Suspense fallback={<div className="viewer__loading">Préparation du mouvement…</div>}>
+            <MovementViewer movement={movement} layout={layout} onOpenSheet={openComponentSheet} />
+          </Suspense>
+        </section>
+      )}
+
       <PaperCard title="Fiche du calibre" titleId="fiche-title">
         <dl className="facts">
           <dt>Remontage</dt>
@@ -35,7 +62,7 @@ export function CalibrePage() {
           <dt>Intérêt</dt>
           <dd>{calibre.focus}</dd>
           <dt>Modélisation</dt>
-          <dd>Prévue en phase {calibre.modelingPhase}</dd>
+          <dd>{layout ? 'Vue 3D disponible' : `Prévue en phase ${calibre.modelingPhase}`}</dd>
         </dl>
         {!movement && (
           <p className="paper-card__note">
@@ -55,7 +82,7 @@ export function CalibrePage() {
         <h2 id="travaux-title" className="section-title">
           Travaux prévus
         </h2>
-        <StepList items={WORKSHOP_STEPS} available={movement ? DOCUMENTED_STEPS : undefined} />
+        <StepList items={WORKSHOP_STEPS} available={available} />
       </section>
 
       {movement && <MovementNomenclature movement={movement} />}

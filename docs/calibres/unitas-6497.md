@@ -75,6 +75,25 @@ Chaque information porte une base (`Basis`), affichée dans l'Atelier :
    donc sur des dépendances et non sur une séquence unique. Les spécificités de la 6497-2 (fréquence,
    pièces modifiées) ne sont pas modélisées.
 
+## Représentation 3D
+
+La 3D est décrite dans `src/features/atelier/viewer/layout/unitas6497.ts`, sous forme de données pures
+testées.
+
+- **Positions des axes.** Elles sont relevées sur la vue éclatée de la platine (CT 6497-1, p. 5). Ce
+  dessin est en perspective : on l'a ramené à une vue de dessus, puis mis à l'échelle du diamètre
+  documenté. On obtient : barillet à gauche de la tige, roue de centre au centre, rouage vers la petite
+  seconde opposée à la couronne (disposition Lépine), échappement et balancier à droite.
+- **Rayons des roues.** Ils sont choisis pour que deux mobiles qui engrènent soient à la bonne distance
+  (la roue de l'un tombe sur le pignon de l'autre). Les pièces placées à la même hauteur ne se
+  chevauchent pas.
+- **Ce qui est illustratif.** Les formes des ponts (enveloppes de leurs paliers et pieds de vis), les
+  dentures (profil et nombre de dents), les épaisseurs et les finitions. Le rouage de mise à l'heure et
+  la minuterie, côté cadran, sont placés selon leur enchaînement, pas d'après des cotes.
+- **Vue éclatée.** Chaque pièce s'écarte d'un rang qui suit l'ordre de démontage : d'abord les vis et le
+  remontage, puis les ponts, le balancier et le rouage, jusqu'à la platine. Côté cadran, les pièces
+  s'écartent vers le bas.
+
 ## Hors du périmètre actuel
 
 - Les valeurs de réglage chiffrées autres que l'angle de levée (amplitudes cibles, tolérances de
