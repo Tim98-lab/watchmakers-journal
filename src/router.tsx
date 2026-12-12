@@ -47,6 +47,11 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, ...lazyPage(() => import('./features/academie/AcademiePage'), (m) => m.AcademiePage) },
           { path: ':parcoursId', ...lazyPage(() => import('./features/academie/ParcoursPage'), (m) => m.ParcoursPage) },
+          {
+            path: ':parcoursId/evaluation',
+            ...lazyPage(() => import('./features/academie/EvaluationPage'), (m) => m.EvaluationPage),
+          },
+          { path: ':parcoursId/:lessonId', ...lazyPage(() => import('./features/academie/LessonPage'), (m) => m.LessonPage) },
         ],
       },
       {
@@ -56,7 +61,13 @@ export const routes: RouteObject[] = [
           { path: ':enqueteId', ...lazyPage(() => import('./features/chroniques/EnquetePage'), (m) => m.EnquetePage) },
         ],
       },
-      { path: 'musee', ...lazyPage(() => import('./features/musee/MuseePage'), (m) => m.MuseePage) },
+      {
+        path: 'musee',
+        children: [
+          { index: true, ...lazyPage(() => import('./features/musee/MuseePage'), (m) => m.MuseePage) },
+          { path: ':recordId', ...lazyPage(() => import('./features/musee/MuseumRecordPage'), (m) => m.MuseumRecordPage) },
+        ],
+      },
       {
         path: 'bibliotheque',
         children: [

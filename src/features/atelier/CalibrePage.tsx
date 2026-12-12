@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react'
-import { Link, useParams } from 'react-router'
+import { Suspense, lazy, useEffect } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { BackLink } from '../../components/ui/BackLink'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { PaperCard } from '../../components/ui/PaperCard'
@@ -30,6 +30,14 @@ function openComponentSheet(componentId: string) {
 
 export function CalibrePage() {
   const { calibreId = '' } = useParams()
+  const [params] = useSearchParams()
+  const piece = params.get('piece')
+  // Renvoi depuis l'Académie (?piece=…) : ouvre la fiche du composant une fois la page affichée.
+  useEffect(() => {
+    if (!piece) return
+    const frame = requestAnimationFrame(() => openComponentSheet(piece))
+    return () => cancelAnimationFrame(frame)
+  }, [piece])
   const calibre = getCalibre(calibreId)
   if (!calibre) return <NotFoundPage />
   const movement = getMovement(calibre.id)

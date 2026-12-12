@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { BackLink } from '../../../components/ui/BackLink'
 import { EntryCard, EntryGrid } from '../../../components/ui/EntryCard'
 import { PageHeader } from '../../../components/ui/PageHeader'
@@ -14,7 +14,9 @@ import './intervention.css'
 /** Intervention sur un calibre : choix d'un cas d'atelier, puis établi. */
 export function InterventionPage() {
   const { calibreId = '' } = useParams()
-  const [scenarioId, setScenarioId] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  // Renvoi depuis l'Académie ou les Chroniques (?cas=…) : le cas est ouvert directement.
+  const [scenarioId, setScenarioId] = useState<string | null>(() => params.get('cas'))
   const calibre = getCalibre(calibreId)
   const movement = calibre ? getMovement(calibre.id) : undefined
   const intervention = calibre ? getIntervention(calibre.id) : undefined

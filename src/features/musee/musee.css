@@ -1,0 +1,32 @@
+.src-marks {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.65em;
+  white-space: nowrap;
+}
+
+.src-marks a {
+  display: inline-block;
+  padding: 0 1px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.paper-card .src-marks a {
+  color: var(--c-acajou-clair);
+}
+
+.record-notes {
+  margin-top: var(--space-6);
+}
+
+.record-notes ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.2em;
+  line-height: 1.5;
+  font-size: var(--fs-sm);
+}
+
+.record-notes li + li {
+  margin-top: var(--space-2);
+}

@@ -1,49 +1,40 @@
 import { EntryCard, EntryGrid } from '../../components/ui/EntryCard'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { PaperCard } from '../../components/ui/PaperCard'
-import { PhaseBadge, StatusBadge } from '../../components/ui/PhaseBadge'
 import { getModule } from '../../data/modules'
-import { MUSEUM_CATEGORIES, MUSEUM_RECORD_FIELDS, MUSEUM_TARGET_COUNT } from '../../data/musee'
+import { COLLECTION, MUSEUM_CATEGORIES, recordsInCategory } from '../../data/musee'
 
 export function MuseePage() {
   const m = getModule('musee')
 
   return (
     <article className="page page--wide" aria-labelledby="musee-title">
-      <PageHeader titleId="musee-title" icon="musee" kicker={`Module ${m.numeral}`} title={m.title} tagline={m.tagline}>
-        <PhaseBadge phase={m.featuresPhase} pendingLabel="Collection" />
-      </PageHeader>
+      <PageHeader titleId="musee-title" icon="musee" kicker={`Module ${m.numeral}`} title={m.title} tagline={m.tagline} />
 
-      <section aria-labelledby="salles-title">
-        <h2 id="salles-title" className="section-title">
-          Les salles
-        </h2>
-        <p className="section-intro">
-          {MUSEUM_TARGET_COUNT} montres historiques réparties en {MUSEUM_CATEGORIES.length} salles. Les fiches sont
-          documentées une à une, à partir de sources vérifiables : aucune référence ni caractéristique n’est inventée.
-        </p>
-        <EntryGrid label="Salles du musée">
-          {MUSEUM_CATEGORIES.map((c) => (
-            <li key={c.id}>
-              <EntryCard
-                title={c.title}
-                subtitle={c.description}
-                muted
-                meta={<StatusBadge tone="muted">0 fiche</StatusBadge>}
-              />
-            </li>
-          ))}
-        </EntryGrid>
-      </section>
+      <p className="section-intro">
+        {COLLECTION.length} montres historiques en {MUSEUM_CATEGORIES.length} salles. Chaque information renvoie à ses
+        sources ; un champ absent signifie qu’aucune source consultée ne l’établit. Les photographies proviennent de
+        Wikimedia Commons, sous licence libre, avec leurs crédits.
+      </p>
 
-      <PaperCard title="Contenu de chaque fiche" titleId="fiche-title">
-        <ul>
-          {MUSEUM_RECORD_FIELDS.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
-        <p className="paper-card__note">Chaque information n’est affichée que lorsqu’elle est disponible et sourcée.</p>
-      </PaperCard>
+      {MUSEUM_CATEGORIES.map((c) => {
+        const records = recordsInCategory(c.id)
+        const titleId = `salle-${c.id}`
+        return (
+          <section key={c.id} className="section" aria-labelledby={titleId}>
+            <h2 id={titleId} className="section-title">
+              {c.title}
+            </h2>
+            <p className="section-intro">{c.description}</p>
+            <EntryGrid label={c.title}>
+              {records.map((r) => (
+                <li key={r.id}>
+                  <EntryCard to={`/musee/${r.id}`} marker={r.year} title={r.name} subtitle={r.manufacture.value} />
+                </li>
+              ))}
+            </EntryGrid>
+          </section>
+        )
+      })}
     </article>
   )
 }

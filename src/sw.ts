@@ -27,4 +27,23 @@ cleanupOutdatedCaches()
 // Toute navigation (lancement depuis l'écran d'accueil, rechargement) reçoit le shell en cache.
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
 
+/**
+ * Photographies du Musée et des Chroniques : trop lourdes pour le pré-cache, elles sont
+ * gardées en cache à la première consultation, puis servies hors connexion.
+ */
+const MEDIA_CACHE = 'media-v1'
+const MEDIA_PATH = /\/images\/(musee|chroniques)\/[^/]+\.jpg$/
+
+registerRoute(
+  ({ url, request }) => request.method === 'GET' && url.origin === self.location.origin && MEDIA_PATH.test(url.pathname),
+  async ({ request }) => {
+    const cache = await caches.open(MEDIA_CACHE)
+    const cached = await cache.match(request)
+    if (cached) return cached
+    const response = await fetch(request)
+    if (response.ok) await cache.put(request, response.clone())
+    return response
+  },
+)
+
 clientsClaim()

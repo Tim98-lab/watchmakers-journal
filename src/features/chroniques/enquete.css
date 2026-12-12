@@ -1,0 +1,133 @@
+.characters {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.characters li {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.characters p {
+  margin: 0 0 var(--space-2);
+}
+
+.characters__name {
+  font-family: var(--font-titre);
+  font-size: var(--fs-lg);
+  color: var(--accent-strong);
+}
+
+.characters__name .mono {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.characters__role {
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.steps {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps__item {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.steps__item + .steps__item {
+  margin-top: var(--space-6);
+}
+
+.steps__kind {
+  margin: 0;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.steps__title {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--fs-xl);
+}
+
+.steps__docs {
+  margin-top: var(--space-5);
+}
+
+.steps__docs-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.dossier-doc {
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.dossier-doc summary {
+  display: grid;
+  gap: 2px;
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.dossier-doc summary::-webkit-details-marker {
+  display: none;
+}
+
+.dossier-doc summary::after {
+  content: 'Ouvrir ›';
+  justify-self: end;
+  margin-top: -1.4em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+
+.dossier-doc[open] summary::after {
+  content: 'Fermer';
+}
+
+.dossier-doc__nature {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dossier-doc__title {
+  font-weight: 600;
+  padding-right: 4.5em;
+}
+
+.dossier-doc__date {
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+
+.dossier-doc__body {
+  padding: 0 var(--space-4) var(--space-4);
+  line-height: 1.55;
+}
+
+.dossier-doc__body > p {
+  margin: 0 0 var(--space-3);
+}
