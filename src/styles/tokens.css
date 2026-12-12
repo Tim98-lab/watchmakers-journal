@@ -1,0 +1,67 @@
+/*
+ * Jetons de l'identité visuelle — The Watchmaker's Journal
+ * Univers : atelier horloger ancien (acajou, laiton vieilli, papier ancien, acier).
+ * Aucune couleur saturée, aucun dégradé « moderne ».
+ */
+:root {
+  /* Palette (cf. Claude.md §4) */
+  --c-noir: #0e0b09;          /* noir profond */
+  --c-brun: #1c1410;          /* brun très sombre */
+  --c-brun-2: #2a1d16;        /* brun sombre, surfaces surélevées */
+  --c-acajou: #5a2a1c;        /* bois d'acajou */
+  --c-acajou-clair: #7a3b26;
+  --c-laiton: #b39257;        /* laiton vieilli */
+  --c-laiton-sombre: #7a5f33;
+  --c-or: #cdb27a;            /* or discret */
+  --c-ivoire: #efe6d2;        /* ivoire */
+  --c-papier: #d8c7a1;        /* papier ancien */
+  --c-papier-sombre: #a8977a;
+  --c-acier: #9aa1a8;         /* gris acier */
+  --c-acier-sombre: #5d6369;
+  --c-alerte: #b5654a;        /* rouille, pour les erreurs */
+
+  /* Rôles sémantiques */
+  --bg: var(--c-noir);
+  --surface: var(--c-brun);
+  --surface-raised: var(--c-brun-2);
+  --text: var(--c-ivoire);
+  --text-muted: var(--c-papier-sombre);
+  --accent: var(--c-laiton);
+  --accent-strong: var(--c-or);
+  --border: color-mix(in srgb, var(--c-laiton) 35%, transparent);
+  --focus-ring: var(--c-or);
+
+  /* Typographie */
+  --font-titre: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-texte: 'Source Sans 3', -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1.0625rem;       /* 17 px : taille de corps iOS */
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 8vw, 3rem);
+
+  /* Espacements */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius: 6px;
+  --touch-min: 44px;          /* cible tactile minimale (Apple HIG) */
+  --content-max: 960px;
+  --tabbar-h: 64px;
+
+  /* Zones de sécurité iOS (encoche, barre d'accueil) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
