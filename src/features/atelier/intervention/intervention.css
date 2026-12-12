@@ -21,16 +21,6 @@
   }
 }
 
-.workbench__status-actions {
-  display: flex;
-  gap: var(--space-1);
-  margin-left: auto;
-}
-
-.workbench__status-actions .viewer__button {
-  padding: 0 var(--space-2);
-}
-
 /* Action impossible : touchable, atténuée ; le moteur explique pourquoi. */
 .viewer__button.is-unavailable {
   opacity: 0.45;
@@ -198,58 +188,6 @@
 
 .part-panel__close {
   margin-top: var(--space-4);
-}
-
-/* ---------- Plateau ---------- */
-.tray {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 640px) {
-  .tray {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.tray__item {
-  display: grid;
-  grid-template-columns: 3.25rem 1fr auto;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: var(--touch-min);
-  padding: var(--space-1) var(--space-3);
-  font: inherit;
-  font-size: var(--fs-sm);
-  text-align: left;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.tray__item[aria-pressed='true'] {
-  border-color: var(--c-or);
-  background: color-mix(in srgb, var(--c-or) 12%, var(--surface));
-}
-
-.tray__ref {
-  font-size: var(--fs-xs);
-  color: var(--c-laiton);
-}
-
-.tray__state {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.tray__state--defect {
-  color: var(--c-alerte);
 }
 
 /* ---------- Chronocomparateur ---------- */

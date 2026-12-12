@@ -1,71 +1,241 @@
-.characters {
+/* ---------- Page d'enquête ---------- */
+.btn--play {
+  width: 100%;
+  min-height: 52px;
+  font-size: var(--fs-base);
+  color: var(--c-ivoire);
+  background: linear-gradient(180deg, var(--c-acajou-clair), var(--c-acajou));
+  border-color: var(--c-acajou);
+  box-shadow: 0 3px 0 #3a170e;
+}
+
+.btn--play:hover,
+.btn--play:active {
+  color: var(--c-ivoire);
+  background: var(--c-acajou);
+}
+
+/* Porte vers « L'histoire vraie » */
+.histoire-door {
+  position: relative;
   display: grid;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.characters li {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
+  gap: 2px;
+  margin-top: var(--space-5);
+  padding: var(--space-4) calc(var(--space-6) + var(--space-3)) var(--space-4) var(--space-4);
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(135deg, var(--surface-raised), var(--surface));
+  border: 1px solid var(--c-laiton-sombre);
   border-radius: var(--radius);
-  background: var(--surface);
+  transition: border-color 0.2s var(--ease);
 }
 
-.characters p {
-  margin: 0 0 var(--space-2);
+.histoire-door:hover,
+.histoire-door:focus-visible {
+  border-color: var(--accent-strong);
 }
 
-.characters__name {
+.histoire-door__kicker {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.histoire-door__title {
   font-family: var(--font-titre);
+  font-size: var(--fs-xl);
+  color: var(--accent-strong);
+}
+
+.histoire-door__text {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.histoire-door__arrow {
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--accent);
+  transform: translateY(-50%);
+}
+
+/* ---------- L'histoire vraie ---------- */
+.histoire__head {
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.histoire__kicker {
+  margin: 0;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.histoire__title {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--fs-2xl);
+  line-height: 1.1;
+}
+
+.histoire__truth,
+.histoire__sources {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.histoire__truth summary,
+.histoire__sources summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.histoire__truth p {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--c-laiton-sombre);
+}
+
+.histoire__sources {
+  margin-top: var(--space-6);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.histoire__section {
+  margin: var(--space-6) 0 var(--space-3);
   font-size: var(--fs-lg);
   color: var(--accent-strong);
 }
 
-.characters__name .mono {
+/* Protagonistes : cartes défilant à l'horizontale. */
+.cast {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-4) var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.cast__card {
+  position: relative;
+  display: flex;
+  flex: 0 0 min(72%, 240px);
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  scroll-snap-align: start;
+}
+
+.cast__initial {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-titre);
+  font-size: 1.4rem;
+  color: var(--c-noir);
+  background: radial-gradient(circle at 35% 30%, var(--c-or), var(--c-laiton-sombre));
+  border-radius: 50%;
+}
+
+.cast__card--fiction .cast__initial {
+  background: radial-gradient(circle at 35% 30%, var(--c-acier), var(--c-acier-sombre));
+}
+
+.cast__name {
+  font-family: var(--font-titre);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.cast__dates {
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
-.characters__role {
+.cast__role {
+  margin-top: var(--space-1);
   font-size: var(--fs-sm);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
-.steps {
+.cast__tag {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-acier);
+}
+
+/* Frise : un fil vertical relie les étapes. */
+.frise {
   margin: var(--space-6) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.steps__item {
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border);
+.frise__step {
+  position: relative;
+  padding: 0 0 var(--space-6) calc(36px + var(--space-3));
 }
 
-.steps__item + .steps__item {
-  margin-top: var(--space-6);
+.frise__step::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: 0;
+  left: 17px;
+  width: 2px;
+  background: linear-gradient(var(--c-laiton-sombre), transparent);
 }
 
-.steps__kind {
-  margin: 0;
-  font-size: var(--fs-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
+.frise__num {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: var(--fs-sm);
+  color: var(--c-noir);
+  background: var(--accent-strong);
+  border-radius: 50%;
 }
 
-.steps__title {
-  margin: var(--space-1) 0 var(--space-4);
+.frise__title {
+  margin: 4px 0 var(--space-3);
   font-size: var(--fs-xl);
+  line-height: 1.15;
 }
 
-.steps__docs {
-  margin-top: var(--space-5);
+.frise__quiz {
+  margin-top: var(--space-4);
 }
 
-.steps__docs-title {
+.frise__quiz-label {
   margin: 0 0 var(--space-2);
   font-size: var(--fs-xs);
   letter-spacing: 0.1em;
@@ -73,61 +243,42 @@
   color: var(--accent);
 }
 
-.dossier-doc {
-  margin-bottom: var(--space-2);
+.frise__next {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.frise__end {
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--c-laiton-sombre);
+  border-radius: var(--radius);
+}
+
+/* Pièce d'archive, visible d'emblée. */
+.histoire-doc {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface);
 }
 
-.dossier-doc summary {
+.histoire-doc__head {
   display: grid;
   gap: 2px;
-  min-height: var(--touch-min);
-  padding: var(--space-2) var(--space-4);
-  cursor: pointer;
-  list-style: none;
+  margin: 0 0 var(--space-2);
 }
 
-.dossier-doc summary::-webkit-details-marker {
-  display: none;
-}
-
-.dossier-doc summary::after {
-  content: 'Ouvrir ›';
-  justify-self: end;
-  margin-top: -1.4em;
-  font-family: var(--font-mono);
+.histoire-doc__head .mono {
   font-size: var(--fs-xs);
-  color: var(--accent);
-}
-
-.dossier-doc[open] summary::after {
-  content: 'Fermer';
-}
-
-.dossier-doc__nature {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-.dossier-doc__title {
-  font-weight: 600;
-  padding-right: 4.5em;
-}
-
-.dossier-doc__date {
-  font-size: var(--fs-xs);
-  color: var(--accent);
-}
-
-.dossier-doc__body {
-  padding: 0 var(--space-4) var(--space-4);
-  line-height: 1.55;
-}
-
-.dossier-doc__body > p {
-  margin: 0 0 var(--space-3);
+.histoire-doc > p:last-child {
+  margin-bottom: 0;
 }

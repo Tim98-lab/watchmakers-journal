@@ -233,8 +233,10 @@ try {
 
   await step('Atelier : intervention sauvegardée puis reprise depuis le Journal', async () => {
     await go('/atelier/calibres/unitas-6497/intervention?cas=revision')
-    await until(`[...document.querySelectorAll('button')].some((b) => b.textContent === 'Désarmer' && !b.disabled)`, 'établi', 30000)
-    await click('button', 'Désarmer')
+    await until(`!!document.querySelector('.toolrail [aria-label="Remontoir"]')`, 'établi', 30000)
+    await click('.toolrail [aria-label="Remontoir"]')
+    await until(`[...document.querySelectorAll('.toolctx button')].some((b) => b.textContent === 'Désarmer')`, 'remontoir')
+    await click('.toolctx button', 'Désarmer')
     await sleep(800)
     await go('/journal')
     await until(`document.querySelectorAll('#interventions-title ~ .journal-list .journal-item').length === 1`, 'Journal').catch(async (e) => {

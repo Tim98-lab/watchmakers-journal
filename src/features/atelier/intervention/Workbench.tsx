@@ -1,25 +1,27 @@
 import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { applyAction, checkAction, createIntervention, mountedSet } from '../../../simulation/engine/intervention'
+import { applyAction, createIntervention, mountedSet } from '../../../simulation/engine/intervention'
 import { benchProgress, workshopScore, type BenchProgress } from '../../../simulation/engine/progress'
 import { buildReport } from '../../../simulation/engine/report'
 import { measure } from '../../../simulation/engine/timing'
 import { summarizeReport } from '../../../services/journal/summary'
 import { saveIntervention } from '../../../services/storage/repositories'
-import type { InterventionAction, InterventionRules, InterventionState, LogKind, Scenario } from '../../../simulation/engine/types'
+import type { InterventionAction, InterventionRules, InterventionState, LogEntry, LogKind, Scenario } from '../../../simulation/engine/types'
 import { getComponent, topLevelComponents } from '../../../simulation/mechanics/dependencies'
-import type { MovementDefinition } from '../../../simulation/types'
+import type { LubricantId, MovementDefinition } from '../../../simulation/types'
 import { PartSelect, type View } from '../viewer/controls'
 import type { MovementLayout } from '../viewer/layout/types'
 import { highlightSet } from '../viewer/selection'
-import { ActionButton } from './ActionButton'
 import { BenchObjectives } from './BenchObjectives'
 import { Chronocomparator } from './Chronocomparator'
 import { InterventionLog } from './InterventionLog'
-import { LOG_KIND_LABEL } from './labels'
+import { LOG_KIND_LABEL, pointStateLabel } from './labels'
 import { PartPanel } from './PartPanel'
 import { ReportView } from './ReportView'
 import { ScoreCard } from './ScoreCard'
-import { Tray } from './Tray'
+import { ToolContext, ToolRail, type Pending } from './Toolbox'
+import { ToolIcon } from './ToolIcons'
+import { gesture, reachable, rootOf, trayReady, type Gesture, type ToolId } from './tools'
+import { TrayStrip } from './TrayStrip'
 import './bench.css'
 
 const MovementStage = lazy(() => import('../viewer/MovementStage'))
@@ -41,26 +43,33 @@ interface WorkbenchProps {
   onLeave: () => void
 }
 
-type Tab = 'piece' | 'plateau' | 'objectifs' | 'chrono' | 'journal' | 'bilan'
+type Tab = 'piece' | 'objectifs' | 'chrono' | 'journal' | 'bilan'
 type Sheet = 'min' | 'mi' | 'max'
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'piece', label: 'Pièce' },
-  { id: 'plateau', label: 'Plateau' },
   { id: 'objectifs', label: 'Objectifs' },
+  { id: 'piece', label: 'Fiche' },
   { id: 'chrono', label: 'Chrono' },
   { id: 'journal', label: 'Journal' },
   { id: 'bilan', label: 'Bilan' },
 ]
 
-/** Message affiché sur la scène après une action. */
+/** Message affiché sur la scène après un geste. */
 interface Flash {
   id: number
-  kind: LogKind | 'objectif' | 'serie'
+  kind: LogKind | 'objectif' | 'serie' | 'conseil'
   text: string
 }
 
-const FLASH_LABEL: Record<Flash['kind'], string> = { ...LOG_KIND_LABEL, objectif: 'Objectif', serie: 'Série' }
+/** Animation de l'outil sur la scène. */
+interface Fx {
+  id: number
+  tool: ToolId
+  /** Sens de rotation du tournevis. */
+  reverse?: boolean
+}
+
+const FLASH_LABEL: Record<Flash['kind'], string> = { ...LOG_KIND_LABEL, objectif: 'Objectif', serie: 'Série', conseil: 'Conseil' }
 const STREAK_MILESTONE = 10
 
 /** Objectifs de la révision ; la marche à plat vient du modèle du chronocomparateur. */
@@ -69,17 +78,34 @@ function computeProgress(movement: MovementDefinition, rules: InterventionRules,
   return benchProgress(movement, scenario, s, flat.running ? flat.rate : null)
 }
 
+/** Où en est la révision, en une phrase (outil « Main »). */
+function guidanceOf(progress: BenchProgress): string {
+  const o = Object.fromEntries(progress.objectives.map((x) => [x.id, x]))
+  const step = (id: string) => `${o[id]!.label} ${o[id]!.done}/${o[id]!.total}`
+  if (!o.demontage!.complete) return `${step('demontage')} — ${o.demontage!.detail} Prenez un outil dans le râtelier.`
+  if (!o.nettoyage!.complete) return `${step('nettoyage')} — ${o.nettoyage!.detail}`
+  if (!o.remontage!.complete) return `${step('remontage')} — remettez chaque pièce en place, puis huilez-la.`
+  if (!o.lubrification!.complete) return `${step('lubrification')} — ${o.lubrification!.detail}`
+  if (!o.reglage!.complete) return `Régler — ${o.reglage!.detail} Onglet Chrono.`
+  return 'Révision terminée : établissez le bilan pour obtenir la note d’atelier.'
+}
+
 /**
- * Établi d'intervention, en plein écran : la scène 3D reste visible pendant toute
- * l'intervention, les outils sont rangés dans un tiroir à onglets en dessous (à droite
- * sur grand écran), et le résultat de chaque action s'affiche sur la scène.
+ * Établi d'intervention, en plein écran. On prend un outil dans le râtelier, puis on
+ * touche une pièce sur le mouvement ou sur le plateau : le geste devient une opération
+ * du moteur (`tools.ts`), dont le résultat s'anime sur la scène.
  *
  * L'état vit ici et n'est modifié que par le moteur (`applyAction`) : l'interface ne
- * décide d'aucune règle mécanique. Chaque action est sauvegardée dans la base locale.
+ * décide d'aucune règle mécanique. Chaque opération est sauvegardée dans la base locale.
  */
 export function Workbench({ session, movement, layout, rules, scenario, onLeave }: WorkbenchProps) {
   const [state, setState] = useState<InterventionState>(() => session.initialState ?? createIntervention(movement, scenario))
   const [selected, setSelected] = useState<string | null>(null)
+  const [tool, setTool] = useState<ToolId>('main')
+  const [pot, setPot] = useState<LubricantId | null>(null)
+  const [basket, setBasket] = useState<string[]>([])
+  const [pending, setPending] = useState<{ gesture: Gesture; view: Pending } | null>(null)
+  const [fx, setFx] = useState<Fx | null>(null)
   const [explode, setExplode] = useState(0)
   const [view, setView] = useState<View>('ponts')
   const [resetKey, setResetKey] = useState(0)
@@ -88,7 +114,7 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
   const [saveFailed, setSaveFailed] = useState(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [tab, setTab] = useState<Tab>(session.finishedAt !== null ? 'bilan' : 'objectifs')
-  const [sheet, setSheet] = useState<Sheet>('mi')
+  const [sheet, setSheet] = useState<Sheet>(session.finishedAt !== null ? 'mi' : 'min')
   const [flashes, setFlashes] = useState<Flash[]>([])
   const flashId = useRef(0)
   const hintId = useId()
@@ -100,7 +126,6 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
     return () => document.documentElement.classList.remove('bench-open')
   }, [])
 
-  const progressOf = (s: InterventionState) => computeProgress(movement, rules, scenario, s)
   const progress = useMemo(() => computeProgress(movement, rules, scenario, state), [movement, rules, scenario, state])
   const report = useMemo(() => (showReport ? buildReport(movement, rules, scenario, state) : null), [showReport, movement, rules, scenario, state])
   const score = useMemo(() => (report ? workshopScore(movement, state, report) : null), [report, movement, state])
@@ -128,29 +153,45 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
     )
   }, [state, finishedAt, session, movement, rules, scenario])
 
-  // Les messages sans gravité s'effacent seuls ; erreurs et dommages restent jusqu'à l'action suivante.
+  // Les messages sans gravité s'effacent seuls ; erreurs et dommages restent jusqu'à « Compris ».
   useEffect(() => {
     if (flashes.length === 0 || flashes.some((f) => f.kind === 'erreur' || f.kind === 'dommage')) return
-    const t = window.setTimeout(() => setFlashes([]), 4500)
+    const t = window.setTimeout(() => setFlashes([]), 4000)
     return () => window.clearTimeout(t)
   }, [flashes])
 
-  const dispatch = (action: InterventionAction) => {
-    const result = applyAction(movement, rules, state, action)
-    const before = progress
-    const after = progressOf(result.state)
-    const next: Flash[] = result.entries.map((e) => ({ id: ++flashId.current, kind: e.kind, text: e.text }))
+  const newFlash = (kind: Flash['kind'], text: string): Flash => ({ id: ++flashId.current, kind, text })
+
+  /**
+   * Applique une suite d'opérations (un geste, ou un cycle de lavage) et met en scène le
+   * résultat. `summary` remplace la liste des opérations réussies quand elles sont nombreuses.
+   */
+  const run = (actions: InterventionAction[], fxTool: ToolId | null, summary?: (ops: number) => string, reverse?: boolean) => {
+    let s = state
+    const entries: LogEntry[] = []
+    for (const a of actions) {
+      const r = applyAction(movement, rules, s, a)
+      s = r.state
+      entries.push(...r.entries)
+    }
+    const after = computeProgress(movement, rules, scenario, s)
+    const ops = entries.filter((e) => e.kind === 'operation')
+    const next: Flash[] =
+      summary && ops.length > 1
+        ? [newFlash('operation', summary(ops.length)), ...entries.filter((e) => e.kind !== 'operation').map((e) => newFlash(e.kind, e.text))]
+        : entries.map((e) => newFlash(e.kind, e.text))
     for (const o of after.objectives) {
-      const was = before.objectives.find((b) => b.id === o.id)
-      if (o.complete && !was?.complete) next.push({ id: ++flashId.current, kind: 'objectif', text: `${o.label} : objectif atteint.` })
+      const was = progress.objectives.find((b) => b.id === o.id)
+      if (o.complete && !was?.complete) next.push(newFlash('objectif', `${o.label} : objectif atteint.`))
     }
-    if (after.streak > 0 && after.streak % STREAK_MILESTONE === 0 && after.streak !== before.streak) {
-      next.push({ id: ++flashId.current, kind: 'serie', text: `${after.streak} opérations sans faute.` })
+    if (after.streak > 0 && after.streak % STREAK_MILESTONE === 0 && after.streak !== progress.streak) {
+      next.push(newFlash('serie', `${after.streak} opérations sans faute.`))
     }
-    setState(result.state)
+    setState(s)
     setFlashes(next)
+    if (fxTool && ops.length > 0) setFx({ id: flashId.current, tool: fxTool, reverse })
   }
-  const reason = (action: InterventionAction) => checkAction(movement, rules, state, action)
+  const dispatch = (action: InterventionAction) => run([action], null)
 
   const select = (id: string | null) => {
     setSelected(id)
@@ -163,17 +204,118 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
     setTab(t)
     setSheet((s) => (s === 'min' ? 'mi' : s))
   }
+  const chooseTool = (t: ToolId) => {
+    setTool(t)
+    setPending(null)
+    if (t !== 'main') setSheet('min')
+  }
+
+  /** Toucher une pièce (scène ou plateau) avec l'outil en main. */
+  const touch = (id: string) => {
+    const g = gesture(movement, state, tool, id, pot)
+    const name = (cid: string) => getComponent(movement, cid)?.name ?? cid
+    setPending(null)
+    switch (g.kind) {
+      case 'fiche':
+        select(g.componentId)
+        return
+      case 'action':
+        setSelected(rootOf(movement, id))
+        run([g.action], tool)
+        return
+      case 'direction':
+        setSelected(g.componentId)
+        setPending({ gesture: g, view: { kind: 'direction', name: name(g.componentId) } })
+        return
+      case 'confirmer':
+        setSelected(g.componentId)
+        setPending({ gesture: g, view: { kind: 'confirmer', name: name(g.componentId) } })
+        return
+      case 'points':
+        setSelected(g.componentId)
+        setPending({
+          gesture: g,
+          view: {
+            kind: 'points',
+            name: name(g.componentId),
+            points: g.points.map((p) => ({
+              key: `${p.componentId}:${p.index}`,
+              label: p.componentId === g.componentId ? p.location : `${p.name} · ${p.location}`,
+              state: pointStateLabel(movement, state.parts[p.componentId]!.lubrication[p.index]!),
+            })),
+          },
+        })
+        return
+      case 'panier':
+        setBasket((b) => (b.includes(g.componentId) ? b.filter((x) => x !== g.componentId) : [...b, g.componentId]))
+        return
+      case 'conseil':
+        setFlashes([newFlash('conseil', g.text)])
+        return
+    }
+  }
+
+  const pendingGesture = pending?.gesture
+  const resolveDirection = (direction: 'anti-horaire' | 'horaire') => {
+    if (pendingGesture?.kind !== 'direction') return
+    setPending(null)
+    run([{ type: 'deposer', componentId: pendingGesture.componentId, direction }], 'tournevis', undefined, direction === 'horaire')
+  }
+  const resolvePoint = (key: string) => {
+    if (pendingGesture?.kind !== 'points' || !pot) return
+    const p = pendingGesture.points.find((x) => `${x.componentId}:${x.index}` === key)
+    if (!p) return
+    const action: InterventionAction = { type: 'lubrifier', componentId: p.componentId, point: p.index, lubricant: pot }
+    // Le choix reste ouvert pour huiler les autres points de la pièce.
+    const r = applyAction(movement, rules, state, action)
+    run([action], 'huilier')
+    setPending((cur) =>
+      cur && cur.view.kind === 'points'
+        ? {
+            ...cur,
+            view: {
+              ...cur.view,
+              points: cur.view.points.map((pt) =>
+                pt.key === key ? { ...pt, state: pointStateLabel(movement, r.state.parts[p.componentId]!.lubrication[p.index]!) } : pt,
+              ),
+            },
+          }
+        : cur,
+    )
+  }
+  const resolveConfirm = () => {
+    if (pendingGesture?.kind !== 'confirmer') return
+    setPending(null)
+    run([{ type: 'remplacer', componentId: pendingGesture.componentId }], 'fourniture')
+  }
 
   const mounted = useMemo(() => mountedSet(state), [state])
-  const highlighted = useMemo(() => highlightSet(movement, selected), [movement, selected])
+  const liveBasket = basket.filter((id) => !state.parts[id]?.mounted)
+  const wash = () => {
+    if (liveBasket.length === 0) {
+      setFlashes([newFlash('conseil', 'Le panier est vide : touchez des pièces du plateau pour le charger.')])
+      return
+    }
+    setBasket([])
+    run(
+      liveBasket.map((componentId) => ({ type: 'nettoyer', componentId })),
+      'lavage',
+      (n) => `Cycle terminé : ${n} pièces nettoyées.`,
+    )
+  }
+
+  const reach = useMemo(() => reachable(movement, rules, state, tool), [movement, rules, state, tool])
+  const highlighted = useMemo(() => {
+    if (pending || tool === 'main') return highlightSet(movement, selected)
+    return reach
+  }, [pending, tool, movement, selected, reach])
   const topLevel = useMemo(() => topLevelComponents(movement), [movement])
   const mountedCount = topLevel.filter((c) => mounted.has(c.id)).length
   const visibleErrors = state.errors.filter((e) => e.visible).length
-  const selectedName = selected ? getComponent(movement, selected)?.name : undefined
   const doneObjectives = progress.objectives.filter((o) => o.complete).length
 
   return (
-    <div className="bench" data-sheet={sheet} role="region" aria-label={`Établi : ${scenario.title}`}>
+    <div className="bench" data-sheet={sheet} data-tool={tool} role="region" aria-label={`Établi : ${scenario.title}`}>
       <header className="bench__bar">
         {confirmLeave ? (
           <div className="bench__confirm">
@@ -207,7 +349,7 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
                   </span>
                 ))}
               </span>
-              <span className="bench__streak mono" aria-hidden="true">
+              <span key={progress.streak} className="bench__streak mono" aria-hidden="true">
                 Série {progress.streak}
               </span>
             </button>
@@ -226,17 +368,17 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
             explode={explode}
             view={view}
             resetKey={resetKey}
-            onSelect={select}
-            fallback="Utilisez l’onglet Pièce ou le Plateau pour intervenir."
+            onSelect={touch}
+            fallback="Utilisez le plateau et l’onglet Fiche pour intervenir."
           />
         </Suspense>
         <p id={hintId} className="visually-hidden">
-          Seules les pièces en place sont visibles. Touchez une pièce pour ouvrir sa fiche de travail.
+          Seules les pièces en place sont visibles. Prenez un outil, puis touchez une pièce pour l’utiliser.
         </p>
 
         <div className="bench__hud workbench__status" role="status">
           <p className="workbench__status-info">
-            <span>
+            <span className={state.wound ? 'is-wound' : ''}>
               Ressort <strong>{state.wound ? 'armé' : 'désarmé'}</strong>
             </span>
             <span>
@@ -246,16 +388,23 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
               <strong className="mono">{visibleErrors}</strong> erreur{visibleErrors > 1 ? 's' : ''}
             </span>
           </p>
-          <div className="workbench__status-actions">
-            <ActionButton label="Désarmer" reason={reason({ type: 'desarmer' })} onClick={() => dispatch({ type: 'desarmer' })} />
-            <ActionButton label="Remonter" reason={reason({ type: 'remonter' })} onClick={() => dispatch({ type: 'remonter' })} />
-          </div>
         </div>
 
-        {selectedName && (
-          <button type="button" className="bench__selected" onClick={() => openTab('piece')}>
-            <span className="mono">Sélection</span> {selectedName}
-          </button>
+        {fx && (
+          <div key={fx.id} className={`bench-fx bench-fx--${fx.tool}${fx.reverse ? ' is-reverse' : ''}`} aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && setFx(null)}>
+            {fx.tool === 'lavage' ? (
+              <div className="bench-fx__cycle">
+                <ToolIcon tool="lavage" />
+                <span className="mono">
+                  <i>Lavage</i>
+                  <i>Rinçage</i>
+                  <i>Séchage</i>
+                </span>
+              </div>
+            ) : (
+              <ToolIcon tool={fx.tool} />
+            )}
+          </div>
         )}
 
         <div className="bench__flashes" aria-live="polite">
@@ -307,19 +456,49 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
         </div>
       </div>
 
-      <section className="bench__sheet" aria-label="Outils de l’établi">
+      <section className="bench__work" aria-label="Outils et plateau">
+        <ToolContext
+          movement={movement}
+          tool={tool}
+          guidance={guidanceOf(progress)}
+          pending={pending?.view ?? null}
+          onDirection={resolveDirection}
+          onPoint={resolvePoint}
+          onConfirm={resolveConfirm}
+          onCancel={() => setPending(null)}
+          pot={pot}
+          onPot={setPot}
+          basket={liveBasket}
+          onWash={wash}
+          onEmptyBasket={() => setBasket([])}
+          wound={state.wound}
+          onDesarmer={() => run([{ type: 'desarmer' }], 'cle')}
+          onRemonter={() => run([{ type: 'remonter' }], 'cle')}
+        />
+        <ToolRail tool={tool} onTool={chooseTool} />
+        <TrayStrip
+          movement={movement}
+          state={state}
+          ready={(id) => trayReady(movement, rules, state, tool, id)}
+          basket={liveBasket}
+          selected={selected}
+          onTouch={touch}
+        />
+      </section>
+
+      <section className="bench__sheet" aria-label="Carnet de l’établi">
         <div className="bench__tabs">
-          <div role="tablist" aria-label="Outils" className="bench__tablist">
+          <div role="tablist" aria-label="Carnet" className="bench__tablist">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
                 id={`${panelId}-${t.id}`}
-                aria-selected={tab === t.id}
+                aria-selected={sheet !== 'min' && tab === t.id}
                 aria-controls={panelId}
                 className="bench__tab"
-                onClick={() => openTab(t.id)}
+                onClick={() => (sheet !== 'min' && tab === t.id ? setSheet('min') : openTab(t.id))}
               >
                 {t.label}
                 {t.id === 'journal' && state.log.length > 0 && <span className="bench__badge mono">{state.log.length}</span>}
@@ -330,7 +509,7 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
             type="button"
             className="bench__resize"
             onClick={() => setSheet((s) => (s === 'min' ? 'mi' : s === 'mi' ? 'max' : 'min'))}
-            aria-label={sheet === 'max' ? 'Réduire le tiroir' : 'Agrandir le tiroir'}
+            aria-label={sheet === 'max' ? 'Refermer le carnet' : 'Agrandir le carnet'}
           >
             {sheet === 'max' ? '▾' : '▴'}
           </button>
@@ -346,7 +525,7 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
               <PartPanel movement={movement} rules={rules} state={state} componentId={selected} dispatch={dispatch} onSelect={select} />
             ) : (
               <div className="bench-empty">
-                <p>Touchez une pièce sur le mouvement, ou choisissez-la ici.</p>
+                <p>Touchez une pièce avec la main, ou choisissez-la ici.</p>
                 <PartSelect
                   movement={movement}
                   value={selected}
@@ -355,8 +534,6 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
                 />
               </div>
             ))}
-
-          {tab === 'plateau' && <Tray movement={movement} state={state} selected={selected} onSelect={select} />}
 
           {tab === 'objectifs' && <BenchObjectives scenario={scenario} progress={progress} />}
 
