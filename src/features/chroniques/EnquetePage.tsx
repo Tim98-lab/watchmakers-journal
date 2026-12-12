@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { BlockView } from '../../components/editorial/BlockView'
 import { LicensedImage } from '../../components/editorial/LicensedImage'
 import { LinkList } from '../../components/editorial/LinkList'
@@ -15,6 +15,7 @@ import { NotFoundPage } from '../../pages/NotFoundPage'
 import { clearAnswers, investigationKey, investigationPrefix, recordAnswer, useAnswers } from '../../services/progress/answers'
 import { investigationDone, openSteps } from '../../services/progress/derive'
 import type { InvestigationDocument } from '../../types/content'
+import { hasAdventure } from './investigations'
 import { NatureBadge } from './NatureBadge'
 import './enquete.css'
 
@@ -57,6 +58,18 @@ export function EnquetePage() {
           <FavoriteButton kind="chronique" id={enquete.id} label={enquete.title} path={`/chroniques/${enquete.id}`} />
         </div>
       </PageHeader>
+
+      {hasAdventure(enquete.id) && (
+        <PaperCard title="L’aventure" titleId="aventure-title">
+          <p>
+            Explorez les lieux, interrogez les personnages, examinez les objets et résolvez les énigmes. Version de démonstration : seul le
+            premier chapitre est jouable ; le dossier ci-dessous reste disponible.
+          </p>
+          <Link to={`/chroniques/${enquete.id}/aventure`} className="btn">
+            Jouer le chapitre 1
+          </Link>
+        </PaperCard>
+      )}
 
       <PaperCard title="Dossier" titleId="dossier-title">
         <dl className="facts">

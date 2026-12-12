@@ -1,5 +1,9 @@
 import type { LibraryDocument } from '../../types/content'
 import type { InterventionState } from '../../simulation/engine/types'
+import type { AdventureState } from '../../features/chroniques/engine/types'
+
+/** Partie d'une enquête des Chroniques : l'état complet du moteur, clé `adventureId`. */
+export type AdventureRecord = AdventureState
 
 /**
  * Enregistrements conservés dans IndexedDB (phase 6). Tout reste sur l'appareil.
@@ -29,6 +33,8 @@ export interface InterventionSummary {
   /** Marche et amplitude simulées à plat (CH), ou null si la montre ne marche pas. */
   rate: number | null
   amplitude: number | null
+  /** Note d'atelier sur 100 (barème de jeu). Absente des bilans enregistrés avant son introduction. */
+  score?: number
 }
 
 /** Note personnelle, éventuellement rattachée à un contenu de l'application. */

@@ -95,6 +95,13 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "url": "https://en.wikipedia.org/wiki/Thomas_Mudge_(horologist)"
       }
     ],
+    "image": {
+      "path": "images/musee/mudge-queen-charlotte.jpg",
+      "caption": "Portrait de Thomas Mudge (1715-1794), auteur de la montre. Aucune photographie libre de la montre de la reine Charlotte (Royal Collection) n’est disponible : l’image montre l’horloger, pas l’objet.",
+      "author": "Auteur inconnu",
+      "license": "Domaine public",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Thomas_Mudge_-_Uhrmacher.jpg"
+    },
     "notes": [
       "La Royal Collection qualifie de « probable » l’achat par George III pour la reine Charlotte en 1770.",
       "Certaines notices datent la montre de 1769 ; la Royal Collection retient 1770."
@@ -331,6 +338,13 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "url": "https://en.webchronos.net/features/136598/"
       }
     ],
+    "image": {
+      "path": "images/musee/breguet-arnold-tourbillon.jpg",
+      "caption": "Dessin original de Breguet joint à sa demande de brevet du tourbillon (1801), Institut national de la propriété industrielle, Paris. Ce n’est pas la montre Arnold n° 11, dont aucune photographie libre n’est disponible.",
+      "author": "Abraham-Louis Breguet",
+      "license": "Domaine public",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tourbillon,_original_drawing,_Abraham-Louis_Breguet.jpg"
+    },
     "notes": [
       "Date de remise : 1808 selon l’inscription de la platine, 30 avril 1809 selon Sotheby’s.",
       "Le numéro Breguet 169 est donné par des publications horlogères ; la notice du British Museum consultée ne le mentionne pas.",
@@ -421,6 +435,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "url": "https://www.1stdibs.com/answers/when-was-hamilton-992b-made"
       }
     ],
+    "image": {
+      "path": "images/musee/hamilton-992b.jpg",
+      "caption": "Hamilton « Railway Special » exposée au KC Rail Experience (Union Station, Kansas City). Le calibre de cet exemplaire n’est pas indiqué par le musée.",
+      "author": "Daderot",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Hamilton_Railway_Special_-_Railroad_watch_-_KC_Rail_Experience_-_Kansas_City,_MO_-_DSC07850.jpg"
+    },
     "notes": [
       "Fiche établie sur des sources secondaires (site d’amateurs ferroviaires, plateforme de vente) : aucune notice muséale ni patrimoniale n’a pu être consultée.",
       "La fréquence et la réserve de marche ne sont pas données par les sources retenues ; elles ne sont donc pas indiquées."
@@ -633,6 +655,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "date": "2026-01-10"
       }
     ],
+    "image": {
+      "path": "images/musee/cartier-santos.jpg",
+      "caption": "Santos de Cartier Galbée exposée au Design Museum de Londres sous la mention « dessinée par Louis Cartier, 1904 ». C’est une version moderne (mouvement automatique, guichet de date), pas un exemplaire de 1904.",
+      "author": "Daderot",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Santos_de_Cartier_Galbee,_designed_by_Louis_Cartier,_1904_-_Design_Museum,_Kensington_-_London_-_DSC01585.jpg"
+    },
     "notes": [
       "La montre de 1904 offerte à Santos-Dumont n’est pas localisée.",
       "Les sources ne s’accordent pas sur le fournisseur du mouvement (Edmond Jaeger, ou une formulation plus tardive) ; aucun calibre n’est documenté.",
@@ -749,6 +779,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "url": "https://en.wikipedia.org/wiki/Rolex_Oyster"
       }
     ],
+    "image": {
+      "path": "images/musee/rolex-oyster.jpg",
+      "caption": "Rolex Oyster Perpetual « bubbleback » réf. 2940, années 1940 : boîtier Oyster d’une génération postérieure. Ce n’est ni le modèle de 1926 ni la montre de Mercedes Gleitze.",
+      "author": "EMore98",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Rolex_bubbleback_ref._2940_anni_Quaranta.jpg"
+    },
     "notes": [
       "Aucune page officielle Rolex n’a pu être consultée ; les dates de dépôt et de brevet viennent d’un chercheur (D. Boettcher).",
       "La référence et le calibre indiqués sont ceux de l’exemplaire de Mercedes Gleitze, catalogué comme prototype de présérie ; ils ne valent pas pour toute la production.",
@@ -1021,6 +1059,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "date": "2013-01-04 (photographie)"
       }
     ],
+    "image": {
+      "path": "images/musee/longines-lindbergh.jpg",
+      "caption": "Montre Hour Angle « Lindbergh » de Longines-Wittnauer conservée dans la collection nationale du National Air and Space Museum (Smithsonian), parmi les objets consacrés à Lindbergh.",
+      "author": "National Air and Space Museum, Smithsonian Institution",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Wristwatch,_Hour_Angle,_Lindbergh,_King_Collection_-_DPLA_-_48cd2a784bc2d3d4768d0a357ac04d32.jpg"
+    },
     "notes": [
       "Le calibre est relevé par Phillips sur des exemplaires vendus aux enchères ; Longines ne le précise pas.",
       "Le début de production est daté de 1931 par Longines ; certains documents évoquent la fin 1930.",
@@ -1137,6 +1183,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "date": "2025-07-18"
       }
     ],
+    "image": {
+      "path": "images/musee/iwc-grande-aviateur.jpg",
+      "caption": "IWC Big Pilot actuelle, édition limitée « Antoine de Saint-Exupéry ». Héritière du modèle de 1940, ce n’est pas une montre d’époque.",
+      "author": "Ferengi (photographie), Pittigrilli et NearEMPTiness (recadrage et retouche)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:IWC_Big_Pilot_St_Exupery_Edition_(cropped).jpg"
+    },
     "notes": [
       "La fréquence et la réserve de marche du calibre 52 T.S.C. ne sont pas publiées ; les valeurs qui circulent concernent la réédition de 2016.",
       "La dénomination du calibre varie selon les sources (« H/52 T.S.C. », « 52T 19‴ H6 SC »)."
@@ -1243,6 +1297,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "date": "2023-04-08"
       }
     ],
+    "image": {
+      "path": "images/musee/www-dirty-dozen.jpg",
+      "caption": "Cadran d’une montre Eterna marquée de la flèche (« broad arrow ») des biens militaires britanniques, décrite par l’auteur de la photographie comme une « Waterproof wristlet ». Eterna fut l’une des douze maisons de la commande W.W.W.",
+      "author": "Stephenjh",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Eterna_(2)_edited.jpg"
+    },
     "notes": [
       "Le sens de « W.W.W. » diffère selon les sources (« Watch, Wristlet, Waterproof » ou « Wrist Watch Waterproof »).",
       "Les quantités par fabricant sont des estimations de collectionneurs.",
@@ -1937,6 +1999,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "date": "27 mai 2025"
       }
     ],
+    "image": {
+      "path": "images/musee/breitling-cosmonaute.jpg",
+      "caption": "Breitling Navitimer Cosmonaute moderne (édition commémorative « 1962 »), photographiée à Vienne en 2013. Elle montre le cadran de 24 heures du modèle, mais ce n’est ni la montre de Scott Carpenter ni un exemplaire de 1962.",
+      "author": "Ralf Roletschek",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Breitling_Navitimer_Cosmonaute_chronograph_watch.jpg"
+    },
     "notes": [
       "La référence exacte de la montre de Carpenter n’est pas confirmée : 809 est la référence de série du Cosmonaute, mais le premier Navitimer 24 heures de 1961 portait encore la référence 806.",
       "Le calibre indiqué est relevé sur une 809 de série de 1967-1968, pas sur l’exemplaire de Carpenter."
@@ -2114,6 +2184,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "date": "20 juillet 2009"
       }
     ],
+    "image": {
+      "path": "images/musee/omega-speedmaster-apollo-11.jpg",
+      "caption": "Omega Speedmaster Professional réf. 145.012-67 (calibre 321), présentée par l’auteur de la photographie comme portée sur la Lune par des astronautes d’Apollo. Les montres d’Armstrong et d’Aldrin étaient des réf. 105.012 : ce n’est pas l’une d’elles.",
+      "author": "Shane Lin",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Vintage_Omega_Speedmaster_%22Pre-moon%22.jpg"
+    },
     "notes": [
       "La date de qualification varie selon les sources : fin des essais le 1ᵉʳ mars 1965, qualification au 1ᵉʳ juin selon un autre auteur.",
       "L’épisode de la montre laissée dans le module lunaire repose sur le récit de Buzz Aldrin."
@@ -2847,6 +2925,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "url": "https://phillips.com/detail/heuer/CH080215/195"
       }
     ],
+    "image": {
+      "path": "images/musee/heuer-monaco.jpg",
+      "caption": "Réédition TAG Heuer Monaco du 40e anniversaire (2009), avec calibre 11, présentée à Athènes en 2009. Ce n’est pas une réf. 1133 de 1969.",
+      "author": "Ferengi",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:TAG_Heuer_Monaco_40th_Anniversary_re-edition_(cropped).JPG"
+    },
     "notes": [
       "Antériorité disputée avec le Zenith El Primero, annoncé le 10 janvier 1969."
     ]
@@ -3392,6 +3478,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
         "date": "2020"
       }
     ],
+    "image": {
+      "path": "images/musee/hamilton-pulsar.jpg",
+      "caption": "Pulsar en or achetée en 1972 chez Marshall Field & Co. à Chicago pour 2 100 dollars, selon son propriétaire, auteur de la photographie.",
+      "author": "NeilGale",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:1972_Pulsar_Neil_Gale.jpg"
+    },
     "notes": [
       "Un prototype est présenté le 6 mai 1970 ; la commercialisation date de 1972.",
       "Production : environ 400 exemplaires selon Revolution, une cinquantaine connue selon Collectors Weekly."

@@ -1,8 +1,9 @@
 import { INVESTIGATIONS } from '../../data/chroniques'
 import { PARCOURS } from '../../data/parcours'
+import { ISO_3159_RATE, starsFor } from '../../simulation/engine/progress'
 import type { Answers } from '../progress/answers'
 import { investigationDone, lessonDone, levelResult } from '../progress/derive'
-import type { DocumentRecord, FavoriteRecord, InterventionRecord, NoteRecord, StudyRecord } from '../storage/records'
+import type { AdventureRecord, DocumentRecord, FavoriteRecord, InterventionRecord, NoteRecord, StudyRecord } from '../storage/records'
 
 /** Tout ce que le Journal sait de l'utilisateur, lu dans la base locale. */
 export interface JournalSnapshot {
@@ -12,7 +13,16 @@ export interface JournalSnapshot {
   favorites: readonly FavoriteRecord[]
   documents: readonly DocumentRecord[]
   study: readonly StudyRecord[]
+  /** Parties des aventures des Chroniques. */
+  adventures: readonly AdventureRecord[]
 }
+
+/** Une enquête est conclue par sa fiche (questions) ou par son aventure jouée jusqu'au bout. */
+export function investigationConcluded(s: JournalSnapshot, investigation: (typeof INVESTIGATIONS)[number]): boolean {
+  return investigationDone(investigation, s.answers) || s.adventures.some((a) => a.adventureId === investigation.id && a.finishedAt !== undefined)
+}
+
+const finishedAdventures = (s: JournalSnapshot) => s.adventures.filter((a) => a.finishedAt !== undefined)
 
 export interface Achievement {
   id: string
@@ -21,8 +31,7 @@ export interface Achievement {
   test: (s: JournalSnapshot) => boolean
 }
 
-/** Tolérance de marche moyenne d'un chronomètre-bracelet selon ISO 3159 : −4 à +6 s/j. */
-const ISO_3159 = { min: -4, max: 6 }
+const ISO_3159 = ISO_3159_RATE
 
 const finished = (s: JournalSnapshot) => s.interventions.filter((i) => i.finishedAt !== null && i.summary)
 
@@ -72,13 +81,20 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     id: 'premiere-enquete',
     title: 'Enquêteur',
     description: 'Mener une enquête des Chroniques jusqu’à sa conclusion.',
-    test: (s) => INVESTIGATIONS.some((i) => investigationDone(i, s.answers)),
+    test: (s) => INVESTIGATIONS.some((i) => investigationConcluded(s, i)),
   },
   {
     id: 'chroniques',
     title: 'Chroniqueur',
     description: 'Conclure les cinq enquêtes.',
-    test: (s) => INVESTIGATIONS.every((i) => investigationDone(i, s.answers)),
+    test: (s) => INVESTIGATIONS.every((i) => investigationConcluded(s, i)),
+  },
+  {
+    id: 'aventure-sans-aide',
+    title: 'Esprit de déduction',
+    description: 'Terminer une aventure des Chroniques sans consulter aucune aide ni révéler aucune solution.',
+    test: (s) =>
+      finishedAdventures(s).some((a) => Object.values(a.puzzles).every((p) => p.hints === 0 && !p.revealed)),
   },
   {
     id: 'premiere-revision',
@@ -97,6 +113,12 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     title: 'Dans les tolérances',
     description: `Clore une intervention avec une marche simulée à plat entre ${ISO_3159.min} et +${ISO_3159.max} s/j (tolérance moyenne ISO 3159).`,
     test: (s) => finished(s).some((i) => i.summary!.rate !== null && i.summary!.rate >= ISO_3159.min && i.summary!.rate <= ISO_3159.max),
+  },
+  {
+    id: 'trois-etoiles',
+    title: 'Maître horloger',
+    description: 'Obtenir trois étoiles (90 points sur 100) à la note d’atelier d’une intervention.',
+    test: (s) => finished(s).some((i) => starsFor(i.summary!.score ?? 0) === 3),
   },
   {
     id: 'nomenclature',

@@ -5,6 +5,7 @@ import { getCalibre } from '../../data/calibres'
 import { sumOperations } from '../../services/journal/operations'
 import { deleteIntervention } from '../../services/storage/repositories'
 import type { InterventionRecord } from '../../services/storage/records'
+import { starsFor } from '../../simulation/engine/progress'
 import { DEFECT_ORIGIN_LABEL } from '../../simulation/movements'
 import type { DefectOrigin } from '../../simulation/types'
 import { formatDate } from './snapshot'
@@ -33,6 +34,15 @@ function InterventionItem({ record }: { record: InterventionRecord }) {
           {sum.errors.length} erreur{sum.errors.length > 1 ? 's' : ''} de manipulation, {sum.caused.length} dommage
           {sum.caused.length > 1 ? 's' : ''}
           {sum.missingParts.length > 0 ? `, ${sum.missingParts.length} pièce(s) non remontée(s)` : ''}.
+          {sum.score !== undefined && (
+            <>
+              {' '}
+              Note d’atelier : <strong className="mono">{sum.score}/100</strong>{' '}
+              <span role="img" aria-label={`${starsFor(sum.score)} étoile(s) sur 3`}>
+                {'★'.repeat(starsFor(sum.score))}
+              </span>
+            </>
+          )}
         </p>
       )}
       <div className="journal-item__actions">

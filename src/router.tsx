@@ -59,6 +59,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, ...lazyPage(() => import('./features/chroniques/ChroniquesPage'), (m) => m.ChroniquesPage) },
           { path: ':enqueteId', ...lazyPage(() => import('./features/chroniques/EnquetePage'), (m) => m.EnquetePage) },
+          { path: ':enqueteId/aventure', ...lazyPage(() => import('./features/chroniques/aventure/AventurePage'), (m) => m.AventurePage) },
         ],
       },
       {

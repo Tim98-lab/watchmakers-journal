@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb'
-import type { DocumentFileRecord, DocumentRecord, FavoriteRecord, InterventionRecord, MarkRecord, NoteRecord, StudyRecord } from './records'
+import type { AdventureRecord, DocumentFileRecord, DocumentRecord, FavoriteRecord, InterventionRecord, MarkRecord, NoteRecord, StudyRecord } from './records'
 
 /**
  * Base IndexedDB locale de l'application (aucun serveur).
@@ -58,6 +58,11 @@ export interface WatchmakerDB extends DBSchema {
     key: string
     value: StudyRecord
   }
+  /** Parties des enquêtes des Chroniques (une par enquête). */
+  adventures: {
+    key: string
+    value: AdventureRecord
+  }
 }
 
 type UpgradeTx = IDBPTransaction<WatchmakerDB, StoreNames<WatchmakerDB>[], 'versionchange'>
@@ -78,6 +83,10 @@ const MIGRATIONS: readonly Migration[] = [
     db.createObjectStore('documentFiles', { keyPath: 'id' })
     db.createObjectStore('marks', { keyPath: 'id' }).createIndex('documentId', 'documentId')
     db.createObjectStore('study', { keyPath: 'calibreId' })
+  },
+  // v3 — Chroniques au format aventure : état de partie de chaque enquête
+  (db) => {
+    db.createObjectStore('adventures', { keyPath: 'adventureId' })
   },
 ]
 

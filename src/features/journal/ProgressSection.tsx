@@ -3,8 +3,8 @@ import { StatusBadge } from '../../components/ui/PhaseBadge'
 import { getCalibre } from '../../data/calibres'
 import { INVESTIGATIONS } from '../../data/chroniques'
 import { PARCOURS } from '../../data/parcours'
-import { ACHIEVEMENTS, type JournalSnapshot } from '../../services/journal/achievements'
-import { investigationDone, openSteps, parcoursProgress } from '../../services/progress/derive'
+import { ACHIEVEMENTS, investigationConcluded, type JournalSnapshot } from '../../services/journal/achievements'
+import { openSteps, parcoursProgress } from '../../services/progress/derive'
 import { investigationKey } from '../../services/progress/answers'
 import { getMovement } from '../../simulation/movements'
 import { formatDate } from './snapshot'
@@ -39,19 +39,30 @@ export function ProgressSection({ snapshot }: { snapshot: JournalSnapshot }) {
             )
           })}
           {INVESTIGATIONS.map((inv) => {
-            const done = investigationDone(inv, answers)
+            const done = investigationConcluded(snapshot, inv)
             const started = inv.steps.some((s) => answers[investigationKey(inv.id, s.id)] !== undefined)
             const open = openSteps(inv, answers)
+            const game = snapshot.adventures.find((a) => a.adventureId === inv.id)
+            const solved = game ? Object.values(game.puzzles).filter((p) => p.solved).length : 0
             return (
               <li key={inv.id}>
-                <Link to={`/chroniques/${inv.id}`} className="journal-progress__label">
+                <Link to={game ? `/chroniques/${inv.id}/aventure` : `/chroniques/${inv.id}`} className="journal-progress__label">
                   <span className="mono">E{inv.number}</span> {inv.title}
                 </Link>
                 <span className="progress-line">
                   <span className="progress-line__bar">
-                    <span className="progress-line__fill" style={{ width: `${done ? 100 : started ? Math.round((open / inv.steps.length) * 100) : 0}%` }} />
+                    <span
+                      className="progress-line__fill"
+                      style={{ width: `${done ? 100 : started && !game ? Math.round((open / inv.steps.length) * 100) : 0}%` }}
+                    />
                   </span>
-                  {done ? 'conclue' : started ? `étape ${open}/${inv.steps.length}` : 'non commencée'}
+                  {done
+                    ? 'conclue'
+                    : game
+                      ? `aventure en cours · ${solved} énigme${solved > 1 ? 's' : ''} résolue${solved > 1 ? 's' : ''}`
+                      : started
+                        ? `étape ${open}/${inv.steps.length}`
+                        : 'non commencée'}
                 </span>
               </li>
             )

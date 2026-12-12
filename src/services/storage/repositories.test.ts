@@ -8,11 +8,14 @@ import { exportBackup, importBackup, parseBackup } from '../journal/backup'
 import { countOperations } from '../journal/operations'
 import { summarizeReport } from '../journal/summary'
 import { searchPageText } from '../pdf/search'
+import { LONGITUDE_ADVENTURE } from '../../features/chroniques/investigations/longitude/adventure'
+import { createState } from '../../features/chroniques/engine/reducer'
 import { DB_NAME, DB_VERSION, closeDbForTests, getDb } from './db'
 import {
   addDocument,
   deleteAnswers,
   deleteDocument,
+  getAdventure,
   getDocumentFile,
   isFavorite,
   listDocuments,
@@ -22,6 +25,7 @@ import {
   loadAnswers,
   putAnswer,
   recordStudy,
+  saveAdventure,
   saveIntervention,
   saveMark,
   saveNote,
@@ -57,7 +61,7 @@ const docMeta = (id: string): DocumentRecord => ({
   lastPage: 1,
 })
 
-describe('migration v1 → v2', () => {
+describe('migrations v1 → v3', () => {
   it('ajoute les magasins de la phase 6 sans perdre les préférences', async () => {
     // Base créée en v1 par une version précédente de l'application.
     await new Promise<void>((resolve, reject) => {
@@ -75,7 +79,7 @@ describe('migration v1 → v2', () => {
     })
     const db = await getDb()
     expect(db.version).toBe(DB_VERSION)
-    for (const store of ['answers', 'interventions', 'notes', 'favorites', 'documents', 'documentFiles', 'marks', 'study']) {
+    for (const store of ['answers', 'interventions', 'notes', 'favorites', 'documents', 'documentFiles', 'marks', 'study', 'adventures']) {
       expect([...db.objectStoreNames]).toContain(store)
     }
     expect((await db.get('settings', 'introVue'))?.value).toBe(true)
@@ -146,6 +150,7 @@ describe('données du Journal', () => {
   it('sauvegarde : export puis restauration dans une base vide', async () => {
     await putAnswer('lecon:x/y:q', 0)
     await saveNote({ id: 'n1', title: 'Note', body: 'texte', createdAt: 1, updatedAt: 1 })
+    await saveAdventure({ ...createState(LONGITUDE_ADVENTURE, 1), clues: ['journal-midi'] })
     const backup = parseBackup(JSON.stringify(await exportBackup()))
     await closeDbForTests()
     await new Promise<void>((resolve) => {
@@ -156,6 +161,12 @@ describe('données du Journal', () => {
     expect(await loadAnswers()).toEqual({ 'lecon:x/y:q': 0 })
     const db = await getDb()
     expect((await db.get('notes', 'n1'))?.body).toBe('texte')
+    expect((await getAdventure(LONGITUDE_ADVENTURE.id))?.clues).toEqual(['journal-midi'])
+  })
+
+  it('sauvegarde : un fichier v1, sans parties des Chroniques, reste accepté', () => {
+    const v1 = { format: 'watchmakers-journal-backup', version: 1, exportedAt: '', answers: [], interventions: [], notes: [], favorites: [], study: [] }
+    expect(parseBackup(JSON.stringify(v1)).adventures).toEqual([])
   })
 
   it('sauvegarde : un fichier étranger est refusé', () => {
@@ -177,7 +188,7 @@ describe('recherche dans les PDF', () => {
 })
 
 describe('succès', () => {
-  const empty: JournalSnapshot = { answers: {}, interventions: [], notes: [], favorites: [], documents: [], study: [] }
+  const empty: JournalSnapshot = { answers: {}, interventions: [], notes: [], favorites: [], documents: [], study: [], adventures: [] }
 
   it('aucun succès sans données', () => {
     expect(ACHIEVEMENTS.filter((a) => a.test(empty))).toEqual([])
@@ -186,6 +197,16 @@ describe('succès', () => {
   it('identifiants uniques', () => {
     const ids = ACHIEVEMENTS.map((a) => a.id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('une aventure terminée sans aide conclut l’enquête', () => {
+    const base = { schema: 1, location: 'wapping', visited: [], examined: [], talked: [], presented: [], clues: [], flags: [], startedAt: 0, updatedAt: 0 } as const
+    const won: JournalSnapshot['adventures'][number] = { ...base, adventureId: 'longitude', finishedAt: 5, puzzles: { p: { solved: true, wrong: 1, hints: 0, revealed: false } } }
+    const helped: typeof won = { ...won, puzzles: { p: { solved: true, wrong: 0, hints: 2, revealed: false } } }
+    const ids = (adventures: JournalSnapshot['adventures']) => ACHIEVEMENTS.filter((a) => a.test({ ...empty, adventures })).map((a) => a.id)
+    expect(ids([won])).toEqual(['premiere-enquete', 'aventure-sans-aide'])
+    expect(ids([helped])).toEqual(['premiere-enquete'])
+    expect(ids([{ ...won, finishedAt: undefined }])).toEqual([])
   })
 
   it('un document importé débloque « Bibliophile »', () => {

@@ -1,5 +1,5 @@
 import { getDb } from '../storage/db'
-import type { FavoriteRecord, InterventionRecord, NoteRecord, StudyRecord } from '../storage/records'
+import type { AdventureRecord, FavoriteRecord, InterventionRecord, NoteRecord, StudyRecord } from '../storage/records'
 
 /**
  * Sauvegarde du Journal dans un fichier JSON, pour changer d'appareil ou se prémunir
@@ -7,7 +7,8 @@ import type { FavoriteRecord, InterventionRecord, NoteRecord, StudyRecord } from
  * (trop lourds) : il faut les réimporter.
  */
 export const BACKUP_FORMAT = 'watchmakers-journal-backup'
-export const BACKUP_VERSION = 1
+/** v2 : ajout des parties des Chroniques. Les fichiers v1 restent acceptés. */
+export const BACKUP_VERSION = 2
 
 export interface Backup {
   format: typeof BACKUP_FORMAT
@@ -18,18 +19,20 @@ export interface Backup {
   notes: NoteRecord[]
   favorites: FavoriteRecord[]
   study: StudyRecord[]
+  adventures: AdventureRecord[]
 }
 
 export async function exportBackup(): Promise<Backup> {
   const db = await getDb()
-  const [answers, interventions, notes, favorites, study] = await Promise.all([
+  const [answers, interventions, notes, favorites, study, adventures] = await Promise.all([
     db.getAll('answers'),
     db.getAll('interventions'),
     db.getAll('notes'),
     db.getAll('favorites'),
     db.getAll('study'),
+    db.getAll('adventures'),
   ])
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), answers, interventions, notes, favorites, study }
+  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), answers, interventions, notes, favorites, study, adventures }
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
@@ -53,21 +56,23 @@ export function parseBackup(text: string): Backup {
     arrayOf(data.interventions, 'id') &&
     arrayOf(data.notes, 'id') &&
     arrayOf(data.favorites, 'key') &&
-    arrayOf(data.study, 'calibreId')
+    arrayOf(data.study, 'calibreId') &&
+    (data.adventures === undefined || arrayOf(data.adventures, 'adventureId'))
   if (!ok) throw new Error('Sauvegarde incomplète ou endommagée.')
-  return data as unknown as Backup
+  return { ...(data as unknown as Backup), adventures: (data.adventures as AdventureRecord[] | undefined) ?? [] }
 }
 
 /** Fusionne la sauvegarde dans la base : les éléments de même identifiant sont remplacés. */
 export async function importBackup(backup: Backup): Promise<void> {
   const db = await getDb()
-  const tx = db.transaction(['answers', 'interventions', 'notes', 'favorites', 'study'], 'readwrite')
+  const tx = db.transaction(['answers', 'interventions', 'notes', 'favorites', 'study', 'adventures'], 'readwrite')
   await Promise.all([
     ...backup.answers.map((a) => tx.objectStore('answers').put({ key: a.key, choice: a.choice })),
     ...backup.interventions.map((i) => tx.objectStore('interventions').put(i)),
     ...backup.notes.map((n) => tx.objectStore('notes').put(n)),
     ...backup.favorites.map((f) => tx.objectStore('favorites').put(f)),
     ...backup.study.map((s) => tx.objectStore('study').put(s)),
+    ...backup.adventures.map((a) => tx.objectStore('adventures').put(a)),
     tx.done,
   ])
 }

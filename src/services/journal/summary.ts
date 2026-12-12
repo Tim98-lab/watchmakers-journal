@@ -2,8 +2,9 @@ import type { InterventionReport } from '../../simulation/engine/report'
 import type { InterventionSummary } from '../storage/records'
 
 /** Résumé d'un bilan d'intervention, figé pour l'historique du Journal. */
-export function summarizeReport(report: InterventionReport): InterventionSummary {
+export function summarizeReport(report: InterventionReport, score?: number): InterventionSummary {
   return {
+    ...(score === undefined ? {} : { score }),
     findings: report.initial.map((f) => ({
       componentName: f.componentName,
       defectLabel: f.defectLabel,

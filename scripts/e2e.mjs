@@ -2,7 +2,7 @@
 //
 // Lance la version compilée (vite preview), un Edge ou Chrome sans interface piloté par le
 // protocole DevTools (WebSocket natif de Node ≥ 22), au format iPhone (390 × 844), puis :
-// import et lecture d'un PDF, recherche, signets, liens vers les composants, progression,
+// import et lecture d'un PDF, recherche, signets, liens vers les composants, progression, aventure des Chroniques,
 // sauvegarde des interventions, Journal ; enfin arrêt du serveur et vérification hors connexion.
 //
 // Prérequis : `npm run build`. Navigateur : variable BROWSER, sinon Edge ou Chrome aux emplacements usuels.
@@ -249,6 +249,21 @@ try {
     await until(`(document.querySelector('.licensed img')?.naturalWidth ?? 0) > 0`, 'image')
   })
 
+  await step('Chroniques : aventure jouée, indice conservé après rechargement', async () => {
+    await go('/chroniques/longitude/aventure')
+    await until(`!!document.querySelector('.intro')`, 'introduction')
+    await click('.intro button', 'Commencer')
+    await sleep(500)
+    // Les zones du décor sont des éléments SVG : on simule le toucher par un événement.
+    await evaluate(`document.querySelector('[aria-label="Examiner : Journal de bord de la Constance"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`)
+    await until(`document.querySelector('.examine__title')?.textContent.includes('Journal de bord')`, 'examen')
+    await sleep(500)
+    await send('Page.reload')
+    await until(`!!document.querySelector('.scene svg') && !document.querySelector('.intro')`, 'reprise de la partie')
+    await click('button', 'Carnet')
+    return until(`document.querySelector('.notebook')?.textContent.includes('Midi à bord, le 12 juin')`, 'indice au carnet')
+  })
+
   console.log('Hors connexion (serveur arrêté)')
   stop(server)
   await sleep(1000)
@@ -256,6 +271,7 @@ try {
     ['accueil', '/', `!!document.querySelector('h1')`],
     ['leçon avec figure interactive', '/academie/regulation/positions', `!!document.querySelector('.plate svg')`],
     ['enquête', '/chroniques/longitude', `document.querySelector('h1')?.textContent.includes('longitude')`],
+    ['aventure : décor et partie sauvegardée', '/chroniques/longitude/aventure', `!!document.querySelector('.scene svg') && !!document.querySelector('.hotspot--seen')`],
     ['fiche du Musée et sa photographie', '/musee/harrison-h4', `(document.querySelector('.licensed img')?.naturalWidth ?? 0) > 0`],
     ['Atelier : nomenclature du 6497', '/atelier/calibres/unitas-6497', `!!document.querySelector('#piece-ancre')`],
     ['Bibliothèque : lecture du PDF importé', '/bibliotheque', null],

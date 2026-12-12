@@ -1,5 +1,6 @@
 import { getDb } from './db'
 import type {
+  AdventureRecord,
   DocumentRecord,
   FavoriteRecord,
   InterventionRecord,
@@ -13,7 +14,7 @@ import type {
  * Chaque écriture prévient les écrans abonnés (`subscribeData`), qui se relisent.
  */
 
-export type DataTopic = 'answers' | 'interventions' | 'notes' | 'favorites' | 'documents' | 'marks' | 'study'
+export type DataTopic = 'answers' | 'interventions' | 'notes' | 'favorites' | 'documents' | 'marks' | 'study' | 'adventures'
 
 const listeners = new Set<(topic: DataTopic) => void>()
 
@@ -207,4 +208,28 @@ export async function recordStudy(calibreId: string, componentId?: string): Prom
   await tx.store.put({ ...current, lastOpenedAt: now, components })
   await tx.done
   changed('study')
+}
+
+/* ---------- Parties des Chroniques ---------- */
+
+export async function listAdventures(): Promise<AdventureRecord[]> {
+  const db = await getDb()
+  return db.getAll('adventures')
+}
+
+export async function getAdventure(adventureId: string): Promise<AdventureRecord | undefined> {
+  const db = await getDb()
+  return db.get('adventures', adventureId)
+}
+
+export async function saveAdventure(record: AdventureRecord): Promise<void> {
+  const db = await getDb()
+  await db.put('adventures', record)
+  changed('adventures')
+}
+
+export async function deleteAdventure(adventureId: string): Promise<void> {
+  const db = await getDb()
+  await db.delete('adventures', adventureId)
+  changed('adventures')
 }
