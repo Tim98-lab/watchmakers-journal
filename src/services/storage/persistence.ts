@@ -7,6 +7,27 @@
  */
 export type PersistenceStatus = 'persistent' | 'best-effort' | 'unsupported'
 
+/** Lit l'état de persistance sans rien demander au navigateur. */
+export async function getPersistenceStatus(): Promise<PersistenceStatus> {
+  if (typeof navigator === 'undefined' || !navigator.storage?.persisted) return 'unsupported'
+  try {
+    return (await navigator.storage.persisted()) ? 'persistent' : 'best-effort'
+  } catch {
+    return 'best-effort'
+  }
+}
+
+/** Espace utilisé et quota estimés par le navigateur (valeurs indicatives, en octets). */
+export async function getStorageEstimate(): Promise<{ usage: number; quota: number } | null> {
+  if (typeof navigator === 'undefined' || !navigator.storage?.estimate) return null
+  try {
+    const { usage = 0, quota = 0 } = await navigator.storage.estimate()
+    return { usage, quota }
+  } catch {
+    return null
+  }
+}
+
 export async function requestPersistentStorage(): Promise<PersistenceStatus> {
   if (typeof navigator === 'undefined' || !navigator.storage?.persist) {
     return 'unsupported'

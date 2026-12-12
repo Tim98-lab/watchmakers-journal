@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
-import { Link } from 'react-router'
 import { BalanceEmblem } from '../components/emblem/BalanceEmblem'
 import { Ornament } from '../components/ornament/Ornament'
+import { EntryCard } from '../components/ui/EntryCard'
+import { PhaseBadge } from '../components/ui/PhaseBadge'
 import { MODULES } from '../data/modules'
 import './HomePage.css'
 
@@ -22,34 +23,31 @@ export function HomePage() {
 
       <section aria-labelledby="modules-title">
         <h2 id="modules-title" className="home__section-title">
-          L'établi
+          L’établi
         </h2>
-        <ol className="home__modules">
+        <ol className="entry-grid home__modules">
           {MODULES.map((m, i) => (
             <motion.li
               key={m.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.08 * i, duration: 0.35 }}
+              transition={{ delay: 0.06 * i, duration: 0.3 }}
             >
-              <Link to={`/${m.path}`} className="module-card">
-                <span className="module-card__numeral" aria-hidden="true">
-                  {m.numeral}
-                </span>
-                <span className="module-card__body">
-                  <span className="module-card__title">{m.title}</span>
-                  <span className="module-card__tagline">{m.tagline}</span>
-                </span>
-                <span className="module-card__status mono">En préparation</span>
-              </Link>
+              <EntryCard
+                to={`/${m.path}`}
+                marker={m.numeral}
+                title={m.title}
+                subtitle={m.tagline}
+                meta={<PhaseBadge phase={m.featuresPhase} pendingLabel="Contenu" />}
+              />
             </motion.li>
           ))}
         </ol>
       </section>
 
       <p className="home__note">
-        Version de fondation. Les modules ouvrent leurs portes au fil des phases de développement.
-        Vos données restent uniquement sur cet appareil.
+        Les six modules sont en place ; leurs contenus et simulations arrivent au fil des phases de développement. Vos
+        données restent uniquement sur cet appareil.
       </p>
     </div>
   )

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router'
 import { TabBar } from '../components/navigation/TabBar'
 import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { UpdatePrompt } from '../services/pwa/UpdatePrompt'
@@ -9,6 +9,7 @@ import './RootLayout.css'
 export function RootLayout() {
   const location = useLocation()
   const online = useOnlineStatus()
+  const loading = useNavigation().state === 'loading'
   const isHome = location.pathname === '/'
 
   return (
@@ -30,6 +31,9 @@ export function RootLayout() {
             Hors connexion
           </span>
         )}
+        {/* Chargement d'un module à la demande : filet de laiton sous l'en-tête. */}
+        <span className={`layout__progress${loading ? ' layout__progress--active' : ''}`} aria-hidden="true" />
+        {loading && <span className="visually-hidden" role="status">Chargement…</span>}
       </header>
 
       <motion.main

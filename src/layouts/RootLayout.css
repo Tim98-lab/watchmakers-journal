@@ -41,6 +41,32 @@
   -webkit-backdrop-filter: blur(8px);
 }
 
+.layout__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--c-or);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+
+.layout__progress--active {
+  opacity: 1;
+  animation: layout-progress 1.2s var(--ease) forwards;
+}
+
+@keyframes layout-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}
+
 .layout__brand {
   display: inline-flex;
   align-items: center;

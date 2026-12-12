@@ -38,13 +38,15 @@ hors `localhost` : l'installation complète se vérifiera donc sur GitHub Pages.
 
 ```
 src/
-  components/     composants graphiques réutilisables (emblème, navigation, ornements)
-  data/           données statiques (modules ; puis calibres, musée, leçons…)
-  features/       un dossier par module à partir de la phase 2
+  components/     composants graphiques réutilisables
+    ui/           en-tête de page, cartes, badges de phase, fiche papier, listes d'étapes
+  data/           données de référence (modules, calibres, parcours, enquêtes, musée,
+                  bibliothèque, journal) et phase en cours (project.ts)
+  features/       pages de chaque module, chargées à la demande
                   (atelier/, academie/, chroniques/, musee/, bibliotheque/, journal/)
   hooks/          hooks React transverses
-  layouts/        cadre commun (en-tête, barre d'onglets)
-  pages/          pages de premier niveau (accueil, 404, erreur, attente de module)
+  layouts/        cadre commun (en-tête, barre d'onglets, indicateur de chargement)
+  pages/          pages de premier niveau (accueil, 404, erreur, chargement)
   services/       stockage IndexedDB, PWA
   simulation/     moteur de simulation indépendant de la 3D (phase 4)
   styles/         jetons de l'identité visuelle et styles globaux
@@ -61,5 +63,14 @@ Les dossiers sont créés au moment où ils reçoivent du code, pour éviter les
 
 ## État d'avancement
 
-Phase 1 (fondations) : en place. Les six modules affichent une page d'attente honnête
-(contenu prévu et phase de livraison) ; aucune fonctionnalité métier n'est encore simulée.
+- **Phase 1 (fondations)** : terminée.
+- **Phase 2 (interfaces)** : terminée. Les six modules ont leur navigation et leur structure :
+  catalogue des calibres (un seul ouvert à la fois), six parcours, cinq enquêtes (faits /
+  fiction signalés), huit salles du musée, quatre ouvrages de référence (droits des
+  numérisations à vérifier), rubriques du journal et état réel du stockage local.
+  Chaque élément non encore opérationnel affiche sa phase de livraison.
+- **Phase 3 (Unitas 6497)** : à venir. Commencer par documenter composants et relations
+  avant toute réalisation 3D (CLAUDE.md §6).
+
+La phase en cours est déclarée dans `src/data/project.ts` (`CURRENT_PHASE`) : les badges
+« Prévu · phase N » deviennent « Disponible » lorsqu'elle est atteinte.

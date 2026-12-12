@@ -15,8 +15,6 @@ export interface AppModule {
   shortTitle: string
   tagline: string
   description: string
-  /** Fonctionnalités prévues, telles qu'annoncées dans le cahier des charges. */
-  plannedFeatures: readonly string[]
   /** Phase où l'interface (navigation, structure) du module sera livrée. */
   interfacePhase: DevelopmentPhase
   /** Phase où les fonctionnalités principales deviendront opérationnelles. */

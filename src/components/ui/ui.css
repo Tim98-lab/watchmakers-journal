@@ -1,0 +1,330 @@
+/* Composants d'interface partagés par les modules. */
+
+/* ---------- Mise en page de page ---------- */
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.page--wide {
+  max-width: none;
+}
+
+.section {
+  margin-top: var(--space-6);
+}
+
+.section-title {
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  margin-bottom: var(--space-3);
+}
+
+.section-intro {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- En-tête de page ---------- */
+.page-header {
+  text-align: center;
+  margin-bottom: var(--space-5);
+}
+
+.page-header__icon {
+  display: inline-flex;
+  color: var(--c-laiton);
+  margin-bottom: var(--space-2);
+}
+
+.page-header__kicker {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-laiton);
+}
+
+.page-header h1 {
+  font-size: var(--fs-2xl);
+  font-weight: 500;
+  margin-bottom: var(--space-2);
+}
+
+.page-header__tagline {
+  font-family: var(--font-titre);
+  font-style: italic;
+  font-size: var(--fs-lg);
+  color: var(--c-papier);
+}
+
+/* ---------- Grille et cartes d'entrée ---------- */
+.entry-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .entry-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .page--wide .entry-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.entry-card {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  grid-template-rows: 1fr auto;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  height: 100%;
+  min-height: 88px;
+  padding: var(--space-4);
+  color: inherit;
+  text-decoration: none;
+  /* Plaque d'acajou bordée de laiton */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), rgb(0 0 0 / 0.18)),
+    var(--c-acajou);
+  border: 1px solid var(--c-laiton-sombre);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 0 0 3px rgb(0 0 0 / 0.25),
+    0 2px 10px rgb(0 0 0 / 0.45);
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.entry-card--no-marker {
+  grid-template-columns: 1fr;
+}
+
+.entry-card--link:hover,
+.entry-card--link:focus-visible {
+  border-color: var(--c-or);
+}
+
+.entry-card--link:active {
+  transform: scale(0.99);
+}
+
+.entry-card--muted {
+  background: var(--c-brun-2);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.entry-card--muted .entry-card__title,
+.entry-card--muted .entry-card__marker {
+  color: var(--c-papier-sombre);
+}
+
+.entry-card__marker {
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-family: var(--font-titre);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--c-laiton);
+  text-align: center;
+}
+
+.entry-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.entry-card__title {
+  font-family: var(--font-titre);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--c-ivoire);
+}
+
+.entry-card__subtitle {
+  font-size: var(--fs-sm);
+  color: var(--c-papier);
+}
+
+.entry-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* ---------- Badges ---------- */
+.phase-badge {
+  display: inline-block;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--c-laiton-sombre);
+  border-radius: 3px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-or);
+  white-space: nowrap;
+}
+
+.phase-badge--done {
+  border-color: var(--c-or);
+  background: color-mix(in srgb, var(--c-or) 15%, transparent);
+}
+
+.phase-badge--muted {
+  border-color: var(--c-acier-sombre);
+  color: var(--c-acier);
+}
+
+.phase-badge--accent {
+  border-color: var(--c-acajou-clair);
+  color: var(--c-papier);
+  background: color-mix(in srgb, var(--c-acajou-clair) 35%, transparent);
+}
+
+/* ---------- Fiche papier ---------- */
+.paper-card {
+  margin: var(--space-5) 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--c-papier);
+  color: var(--c-noir);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 40px rgb(90 60 20 / 0.25),
+    0 4px 14px rgb(0 0 0 / 0.5);
+}
+
+.paper-card__title {
+  color: var(--c-acajou);
+  font-size: var(--fs-xl);
+}
+
+.paper-card ul,
+.paper-card ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.paper-card li {
+  margin-bottom: var(--space-1);
+}
+
+.paper-card li::marker {
+  color: var(--c-acajou-clair);
+}
+
+.paper-card p:last-child {
+  margin-bottom: 0;
+}
+
+.paper-card__note {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgb(90 42 28 / 0.3);
+  font-size: var(--fs-sm);
+  font-style: italic;
+}
+
+.paper-card .mono {
+  color: var(--c-acajou);
+}
+
+/* ---------- Fiche signalétique (liste de définitions) ---------- */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.facts dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-acajou);
+  padding-top: 0.2em;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* iPhone portrait : l'intitulé passe au-dessus de sa valeur. */
+@media (max-width: 480px) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .facts dt:not(:first-child) {
+    margin-top: var(--space-3);
+  }
+}
+
+/* ---------- Liste d'étapes / rubriques ---------- */
+.step-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.step-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: start;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.step-list__title {
+  font-family: var(--font-titre);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.step-list__desc {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* ---------- Lien de retour ---------- */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-min);
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.04em;
+  color: var(--c-laiton);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--c-or);
+}
+
+/* ---------- Notice ---------- */
+.notice {
+  margin-top: var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  border-left: 2px solid var(--c-laiton-sombre);
+  padding-left: var(--space-3);
+}
