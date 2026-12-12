@@ -36,6 +36,10 @@ export const routes: RouteObject[] = [
             path: 'calibres/:calibreId',
             ...lazyPage(() => import('./features/atelier/CalibrePage'), (m) => m.CalibrePage),
           },
+          {
+            path: 'calibres/:calibreId/intervention',
+            ...lazyPage(() => import('./features/atelier/intervention/InterventionPage'), (m) => m.InterventionPage),
+          },
         ],
       },
       {

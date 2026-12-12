@@ -1,0 +1,169 @@
+/**
+ * Types du moteur d'intervention (CLAUDE.md §5.1, §7) : démontage, nettoyage, inspection,
+ * lubrification, remontage, réglage et chronocomparateur.
+ *
+ * Le moteur est indépendant de l'affichage : il ne connaît ni React ni Three.js.
+ * Ce n'est pas une simulation physique complète : c'est un modèle à règles, fondé sur
+ * les contraintes documentées du calibre et sur des principes horlogers, avec des
+ * grandeurs pédagogiques explicitement signalées (voir `model.ts`).
+ */
+
+import type { Basis, DefectOrigin, LubricantId } from '../types'
+
+/* ---------- Règles propres à un calibre ---------- */
+
+/** Pièces jouant un rôle particulier dans les règles d'intervention d'un calibre. */
+export interface InterventionRules {
+  /** Cliquet : sa dépose sous tension libère brutalement le ressort. */
+  click: string
+  clickSpring: string
+  ratchet: string
+  /** Ancre : sa dépose sous tension laisse le rouage s'emballer. */
+  pallet: string
+  escapeWheel: string
+  /** Pont de rouage : sa dépose sous tension met les pivots en charge. */
+  trainBridge: string
+  trainBridgeVictim: string
+  /** Barillet complet : ne se lave pas ; se remplace par une fourniture prélubrifiée. */
+  barrel: { id: string; washingBasis: Basis }
+  stem: string
+  /** Pièces nécessaires pour remonter le ressort par la tige. */
+  windingChain: readonly string[]
+  /** Pièces nécessaires pour que le mouvement batte. */
+  runningChain: readonly string[]
+  /** Vis qui maintiennent un pont : pont non vissé = mouvement qui ne fonctionne pas. */
+  bridgeScrews: Readonly<Record<string, string>>
+  /** Organe réglant et pièces de réglage. */
+  balance: string
+  balanceBridge: string
+  /** Vis à pas à gauche. */
+  leftHandScrews: readonly string[]
+}
+
+/* ---------- Scénarios ---------- */
+
+export interface ScenarioDefect {
+  componentId: string
+  defectId: string
+  origin: Extract<DefectOrigin, 'usure' | 'panne-prealable'>
+}
+
+/** Cas d'atelier pédagogique. Toujours fictif : à présenter comme tel. */
+export interface Scenario {
+  id: string
+  title: string
+  /** Ce que rapporte le client : symptôme de départ. */
+  complaint: string
+  summary: string
+  /** Ressort armé à la réception. */
+  woundOnArrival: boolean
+  /** Écart de marche initial (s/j), dû au réglage d'origine. Valeur pédagogique. */
+  initialRate: number
+  /** Repère initial (ms). Valeur pédagogique. */
+  initialBeatError: number
+  defects: readonly ScenarioDefect[]
+}
+
+/* ---------- État d'une intervention ---------- */
+
+/** État de lubrification d'un point : ancienne huile, sec, ou lubrifiant appliqué. */
+export type PointState = 'ancienne' | 'sec' | LubricantId
+
+export interface ActiveDefect {
+  id: string
+  origin: DefectOrigin
+  /** Constaté par l'utilisateur (inspection ou symptôme). */
+  discovered: boolean
+}
+
+export interface PartState {
+  mounted: boolean
+  clean: boolean
+  /** Lavé alors que la source le proscrit (barillet). */
+  washed: boolean
+  /** Pièce neuve posée en remplacement. */
+  replaced: boolean
+  defects: ActiveDefect[]
+  /** Par index du point dans `component.lubrication`. */
+  lubrication: PointState[]
+  /** Huile posée sur une pièce encore sale. */
+  contaminated: boolean
+}
+
+export type LogKind =
+  /** Opération réalisée. */
+  | 'operation'
+  /** Erreur de manipulation de l'utilisateur. */
+  | 'erreur'
+  /** Dommage causé pendant l'intervention. */
+  | 'dommage'
+  /** Constat (défaut découvert, symptôme). */
+  | 'constat'
+  /** Action refusée : contrainte mécanique. */
+  | 'refus'
+
+export interface LogEntry {
+  step: number
+  kind: LogKind
+  text: string
+  componentId?: string
+}
+
+/** Erreur de l'utilisateur, conservée pour le bilan (certaines ne se voient pas tout de suite). */
+export interface UserError {
+  step: number
+  code:
+    | 'depose-sous-tension'
+    | 'sens-de-devissage'
+    | 'piece-sale-remontee'
+    | 'huile-sur-piece-sale'
+    | 'mauvais-lubrifiant'
+    | 'barillet-lave'
+  componentId: string
+  text: string
+  /** Signalée immédiatement (événement visible) ou seulement au bilan. */
+  visible: boolean
+  basis: Basis
+}
+
+export interface InterventionState {
+  movementId: string
+  scenarioId: string
+  step: number
+  parts: Record<string, PartState>
+  /** Ressort-moteur armé. */
+  wound: boolean
+  /** Crans de raquette depuis la position d'origine (+ = avance). */
+  regulatorSteps: number
+  /** Crans de correction du porte-piton depuis l'origine. */
+  beatSteps: number
+  errors: UserError[]
+  /** Dommages causés pendant l'intervention (historique, même s'ils ont été réparés). */
+  damages: { step: number; componentId: string; defectId: string }[]
+  log: LogEntry[]
+}
+
+/* ---------- Actions ---------- */
+
+export type UnscrewDirection = 'anti-horaire' | 'horaire'
+
+export type InterventionAction =
+  | { type: 'deposer'; componentId: string; direction?: UnscrewDirection }
+  | { type: 'poser'; componentId: string }
+  | { type: 'nettoyer'; componentId: string }
+  | { type: 'inspecter'; componentId: string }
+  | { type: 'remplacer'; componentId: string }
+  | { type: 'demagnetiser'; componentId: string }
+  | { type: 'lubrifier'; componentId: string; point: number; lubricant: LubricantId }
+  | { type: 'desarmer' }
+  | { type: 'remonter' }
+  | { type: 'raquette'; delta: 1 | -1 }
+  | { type: 'porte-piton'; delta: 1 | -1 }
+
+/** Réponse du moteur : nouvel état et entrées de journal produites par l'action. */
+export interface ActionResult {
+  state: InterventionState
+  entries: LogEntry[]
+  /** L'action a été refusée (contrainte) : l'état n'a pas changé, hors journal. */
+  refused: boolean
+}

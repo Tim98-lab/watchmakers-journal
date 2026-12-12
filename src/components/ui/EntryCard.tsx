@@ -11,13 +11,15 @@ interface EntryCardProps {
   meta?: ReactNode
   /** Destination ; sans destination, la carte est un simple encadré non interactif. */
   to?: string
+  /** Action, si la carte déclenche un choix sur place plutôt qu'une navigation. */
+  onClick?: () => void
   /** Atténue la carte (élément verrouillé). */
   muted?: boolean
 }
 
 /** Plaque d'acajou bordée de laiton, utilisée pour toutes les listes d'entrées. */
-export function EntryCard({ title, subtitle, marker, meta, to, muted }: EntryCardProps) {
-  const className = `entry-card${to ? ' entry-card--link' : ''}${muted ? ' entry-card--muted' : ''}${marker ? '' : ' entry-card--no-marker'}`
+export function EntryCard({ title, subtitle, marker, meta, to, onClick, muted }: EntryCardProps) {
+  const className = `entry-card${to || onClick ? ' entry-card--link' : ''}${onClick ? ' entry-card--button' : ''}${muted ? ' entry-card--muted' : ''}${marker ? '' : ' entry-card--no-marker'}`
   const content = (
     <>
       {marker && (
@@ -33,13 +35,21 @@ export function EntryCard({ title, subtitle, marker, meta, to, muted }: EntryCar
     </>
   )
 
-  return to ? (
-    <Link to={to} className={className}>
-      {content}
-    </Link>
-  ) : (
-    <div className={className}>{content}</div>
-  )
+  if (to) {
+    return (
+      <Link to={to} className={className}>
+        {content}
+      </Link>
+    )
+  }
+  if (onClick) {
+    return (
+      <button type="button" className={className} onClick={onClick}>
+        {content}
+      </button>
+    )
+  }
+  return <div className={className}>{content}</div>
 }
 
 /** Grille responsive de cartes (1 colonne sur iPhone, 2 à 3 sur tablette et ordinateur). */

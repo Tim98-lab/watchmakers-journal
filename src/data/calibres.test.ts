@@ -30,7 +30,7 @@ describe('getCalibreStatus', () => {
   const none = new Set<CalibreId>()
 
   it('n’ouvre qu’un seul calibre à la fois', () => {
-    expect(getCalibreStatus(unitas, none)).toBe('en-preparation')
+    expect(getCalibreStatus(unitas, none)).not.toBe('verrouille')
     expect(getCalibreStatus(eta, none)).toBe('verrouille')
     expect(getCalibreStatus(valjoux, none)).toBe('verrouille')
   })

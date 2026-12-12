@@ -328,3 +328,10 @@
   border-left: 2px solid var(--c-laiton-sombre);
   padding-left: var(--space-3);
 }
+
+.entry-card--button {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}

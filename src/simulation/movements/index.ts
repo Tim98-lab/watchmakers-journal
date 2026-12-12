@@ -1,6 +1,8 @@
 import type { CalibreId } from '../../types/calibre'
 import type { ComponentCategory, DefectOrigin, LinkKind, MovementDefinition } from '../types'
+import type { InterventionRules, Scenario } from '../engine/types'
 import { UNITAS_6497 } from './unitas6497'
+import { UNITAS_6497_RULES, UNITAS_6497_SCENARIOS } from './unitas6497/intervention'
 
 /** Mouvements documentés, par calibre du catalogue. Un seul calibre à la fois (CLAUDE.md §6). */
 const MOVEMENTS: Partial<Record<CalibreId, MovementDefinition>> = {
@@ -9,6 +11,20 @@ const MOVEMENTS: Partial<Record<CalibreId, MovementDefinition>> = {
 
 export function getMovement(calibreId: string): MovementDefinition | undefined {
   return MOVEMENTS[calibreId as CalibreId]
+}
+
+export interface MovementIntervention {
+  rules: InterventionRules
+  scenarios: readonly Scenario[]
+}
+
+const INTERVENTIONS: Partial<Record<CalibreId, MovementIntervention>> = {
+  'unitas-6497': { rules: UNITAS_6497_RULES, scenarios: UNITAS_6497_SCENARIOS },
+}
+
+/** Règles et cas d'atelier d'un calibre, s'il est ouvert à l'intervention. */
+export function getIntervention(calibreId: string): MovementIntervention | undefined {
+  return INTERVENTIONS[calibreId as CalibreId]
 }
 
 export const CATEGORY_LABEL: Record<ComponentCategory, string> = {

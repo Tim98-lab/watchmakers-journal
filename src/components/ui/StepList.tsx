@@ -12,8 +12,9 @@ interface StepItem {
 interface StepListProps {
   items: readonly StepItem[]
   /**
-   * Étapes déjà livrées pour ce contexte précis, avant que leur phase ne soit close
-   * (ex. l'identification d'un calibre documenté pendant la phase 3).
+   * Disponibilité propre au contexte (ex. un calibre) : si fournie, elle remplace la phase
+   * globale. Une étape absente de l'ensemble est « à venir », même si sa phase est passée
+   * (un calibre non encore modélisé n'a pas de démontage disponible).
    */
   available?: ReadonlySet<string>
 }
@@ -25,7 +26,15 @@ export function StepList({ items, available }: StepListProps) {
       {items.map((s) => (
         <li key={s.id}>
           <span className="step-list__title">{s.title}</span>
-          {available?.has(s.id) ? <StatusBadge tone="done">Disponible</StatusBadge> : <PhaseBadge phase={s.phase} />}
+          {available ? (
+            available.has(s.id) ? (
+              <StatusBadge tone="done">Disponible</StatusBadge>
+            ) : (
+              <StatusBadge tone="muted">À venir</StatusBadge>
+            )
+          ) : (
+            <PhaseBadge phase={s.phase} />
+          )}
           <p className="step-list__desc">{s.description}</p>
         </li>
       ))}

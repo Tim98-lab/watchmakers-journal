@@ -1,0 +1,117 @@
+# Moteur d'intervention et chronocomparateur
+
+Ce document décrit le moteur de la phase 4, qui se trouve dans `src/simulation/engine/`. Il explique ce qui
+est simulé, les règles appliquées et les limites du modèle.
+
+## Ce que fait le moteur
+
+Le moteur ne contient que des fonctions pures : il ne dépend ni de React ni de Three.js. Il ne simule pas la
+physique du mouvement. C'est un **modèle à règles** :
+
+- l'ordre de démontage et de remontage découle des dépendances physiques de la nomenclature (`requires`) ;
+- chaque opération de l'utilisateur produit un nouvel état et des entrées de journal ;
+- le chronocomparateur calcule la marche, l'amplitude et le repère à partir de cet état, avec le modèle
+  pédagogique décrit plus bas.
+
+| Fichier | Rôle |
+|---------|------|
+| `types.ts` | État, actions, règles propres à un calibre, scénarios |
+| `intervention.ts` | `createIntervention`, `checkAction` (raison d'un refus), `applyAction` |
+| `timing.ts` | Chronocomparateur : `measure`, calcul de l'amplitude par la durée de levée |
+| `model.ts` | Grandeurs pédagogiques, toutes rassemblées et signalées |
+| `report.ts` | Bilan : origine de chaque problème |
+
+Les règles et les cas d'atelier propres au Unitas 6497 sont dans
+`src/simulation/movements/unitas6497/intervention.ts`.
+
+## Les quatre origines d'un problème (CLAUDE.md §5.1)
+
+| Origine | D'où elle vient | Exemple |
+|---------|-----------------|---------|
+| Panne préexistante | Défaut du scénario, présent à l'arrivée | Ressort-moteur cassé |
+| Usure | Défaut du scénario, présent à l'arrivée | Pivot usé, ressort fatigué |
+| Dommage pendant l'intervention | Conséquence d'une erreur de l'utilisateur | Ressort de cliquet déformé |
+| Erreur de manipulation | Choix de l'utilisateur, consigné pour le bilan | Lubrifiant inadapté, barillet lavé |
+
+Une erreur n'est pas forcément visible tout de suite :
+
+- **Signalées sur le moment.** Ce sont les erreurs qui ont un effet physique immédiat : dépose ressort armé,
+  vis forcée, pièce remontée sale, huile posée sur une pièce sale.
+- **Révélées par le chronocomparateur, puis expliquées au bilan.** Il s'agit du lubrifiant inadapté et du
+  barillet lavé, comme dans un vrai atelier.
+
+## Règles d'intervention
+
+Chaque règle est rattachée à une base : source documentaire ou principe horloger.
+
+- **Ordre des opérations** : on ne pose une pièce que si les pièces qu'elle requiert sont déjà en place, et
+  on ne la dépose que si aucune pièce montée n'en dépend. Base : nomenclature.
+- **Ressort-moteur** : il faut le désarmer avant le démontage. Base : principe, rappelé par les fiches de
+  démontage. Déposer sous tension a des conséquences :
+  - le cliquet : le ressort se désarme brutalement et le ressort de cliquet se déforme ;
+  - l'ancre : le rouage s'emballe et une dent de la roue d'échappement s'abîme ;
+  - le pont de rouage : un pivot de la roue moyenne se tord.
+- **Vis à pas à gauche (roue de couronne, 5420)** : elle se dévisse dans le sens horaire. Forcée dans
+  l'autre sens, son filetage s'abîme. Base : CT 6497-1. Une vis ordinaire tournée dans le mauvais sens se
+  serre, sans dommage.
+- **Barillet** : il ne se lave pas ; s'il est très sale, on le remplace par une fourniture prélubrifiée.
+  Base : CT 6497-2.
+- **Nettoyage, inspection, remplacement, démagnétisation** : uniquement sur une pièce déposée.
+- **Inspection** : l'usure ne se voit que sur une pièce propre. La fatigue du ressort-moteur ne se juge pas
+  à l'œil, barillet fermé.
+- **Lubrification** : elle se fait pièce en place. Le lubrifiant prescrit n'est pas affiché pendant
+  l'intervention ; la nomenclature l'indique.
+- **Réglage** : la raquette agit sur la marche, le porte-piton sur le repère. Les deux exigent le balancier
+  monté sous son pont.
+
+## Chronocomparateur : modèle pédagogique
+
+**Documenté** (CT 6497-1) :
+
+- la fréquence, 18 000 A/h, soit une période de 0,4 s ;
+- l'angle de levée, 44°.
+
+**Principe physique réel.** L'appareil ne voit pas le balancier. Il mesure la durée du bruit de levée et en
+déduit l'amplitude à partir de l'angle de levée saisi. Pour un mouvement harmonique d'amplitude A et de
+période T, la levée dure `t = (T/π)·arcsin(λ/2A)`. Un angle de levée mal saisi fausse donc l'amplitude
+**affichée**, mais pas l'amplitude réelle. L'exercice le montre.
+
+**Pédagogique** (`model.ts`, ce ne sont pas des spécifications ETA) :
+
+- l'amplitude de référence : 280°, à plat ;
+- la perte en position verticale : 35° ;
+- le seuil d'arrêt : 110° ;
+- l'effet d'un cran de raquette : 3 s/j ;
+- l'effet d'un cran de porte-piton : 0,2 ms ;
+- les pertes dues à la lubrification et à l'encrassement ;
+- les effets chiffrés des défauts.
+
+Ces valeurs sont calibrées pour que les tendances soient justes et cohérentes entre elles :
+
+- un mouvement révisé correctement retrouve son amplitude de référence ;
+- un spiral magnétisé fait fortement avancer la montre ;
+- une pièce usée réduit l'amplitude.
+
+Les seuils des pistes de lecture (amplitude « faible » sous 200°, repère « élevé » au-dessus de 1 ms) sont
+aussi pédagogiques.
+
+## Cas d'atelier
+
+Les quatre cas sont fictifs : clients et pannes sont inventés. Les défauts eux-mêmes viennent de la
+nomenclature.
+
+| Cas | Défauts | Ce qu'il fait travailler |
+|-----|---------|--------------------------|
+| Révision complète | aucun | La méthode : désarmer, nettoyer, huiler juste, régler |
+| Montre arrêtée | ressort-moteur cassé | Le diagnostic par le symptôme (remontage dans le vide), le remplacement du barillet |
+| Réserve de marche écourtée | pivot usé (roue moyenne), ressort fatigué | Une usure visible à l'inspection, l'autre seulement au chronocomparateur |
+| Forte avance | spiral magnétisé | La lecture de la trace, la démagnétisation |
+
+## Ce qui n'est pas simulé
+
+- La physique du mouvement : couples, frottements réels, isochronisme.
+- La quantité d'huile : il n'y a ni sur-huilage ni étalement.
+- La géométrie des pièces : pas de jeux ni d'ébats.
+- Les effets de position autres que la perte d'amplitude en position verticale : pas de défaut
+  d'équilibre du balancier.
+- La sauvegarde de l'intervention en cours : elle relève du journal local (phase 6).

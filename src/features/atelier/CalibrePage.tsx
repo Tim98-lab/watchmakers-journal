@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { BackLink } from '../../components/ui/BackLink'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { PaperCard } from '../../components/ui/PaperCard'
@@ -7,13 +7,16 @@ import { StatusBadge } from '../../components/ui/PhaseBadge'
 import { StepList } from '../../components/ui/StepList'
 import { CALIBRE_STATUS_LABEL, WORKSHOP_STEPS, getCalibre, getCalibreStatus } from '../../data/calibres'
 import { NotFoundPage } from '../../pages/NotFoundPage'
-import { getMovement } from '../../simulation/movements'
+import { getIntervention, getMovement } from '../../simulation/movements'
 import { componentAnchorId } from './movement/anchors'
 import { MovementNomenclature } from './movement/MovementNomenclature'
 import { getMovementLayout } from './viewer/layout'
 
 /** Three.js n'est chargé que lorsqu'une vue 3D est affichée. */
 const MovementViewer = lazy(() => import('./viewer/MovementViewer'))
+
+/** Étapes livrées avec le moteur d'intervention. */
+const INTERVENTION_STEPS = ['demontage', 'nettoyage', 'lubrification', 'remontage', 'diagnostic', 'chronocomparateur']
 
 /** Ouvre la fiche d'un composant dans la nomenclature et la fait défiler à l'écran. */
 function openComponentSheet(componentId: string) {
@@ -31,11 +34,16 @@ export function CalibrePage() {
   if (!calibre) return <NotFoundPage />
   const movement = getMovement(calibre.id)
   const layout = movement ? getMovementLayout(movement.id) : undefined
+  const intervention = movement && layout ? getIntervention(movement.id) : undefined
 
   const status = getCalibreStatus(calibre)
   const prerequisite = calibre.prerequisite ? getCalibre(calibre.prerequisite) : undefined
   // Étapes déjà livrées pour ce calibre : nomenclature, puis vue 3D.
-  const available = new Set<string>([...(movement ? ['identification'] : []), ...(layout ? ['visualisation'] : [])])
+  const available = new Set<string>([
+    ...(movement ? ['identification'] : []),
+    ...(layout ? ['visualisation'] : []),
+    ...(intervention ? INTERVENTION_STEPS : []),
+  ])
 
   return (
     <article className="page" aria-labelledby="calibre-title">
@@ -52,6 +60,17 @@ export function CalibrePage() {
           <Suspense fallback={<div className="viewer__loading">Préparation du mouvement…</div>}>
             <MovementViewer movement={movement} layout={layout} onOpenSheet={openComponentSheet} />
           </Suspense>
+          {intervention && (
+            <div className="calibre__cta">
+              <p>
+                Démontage, nettoyage, inspection, lubrification, remontage, réglage et chronocomparateur, sur{' '}
+                {intervention.scenarios.length} cas d’atelier.
+              </p>
+              <Link to={`/atelier/calibres/${calibre.id}/intervention`} className="calibre__cta-link">
+                Commencer une intervention
+              </Link>
+            </div>
+          )}
         </section>
       )}
 

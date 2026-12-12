@@ -224,3 +224,39 @@
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
+
+/* Accès à l'intervention depuis la fiche du calibre. */
+.calibre__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  background: var(--c-acajou);
+  border: 1px solid var(--c-laiton-sombre);
+  border-radius: var(--radius);
+}
+
+.calibre__cta p {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--c-papier);
+}
+
+.calibre__cta-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-noir);
+  background: var(--c-or);
+  border-radius: 3px;
+  text-decoration: none;
+}

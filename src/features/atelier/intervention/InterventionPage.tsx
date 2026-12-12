@@ -1,0 +1,66 @@
+import { useState } from 'react'
+import { useParams } from 'react-router'
+import { BackLink } from '../../../components/ui/BackLink'
+import { EntryCard, EntryGrid } from '../../../components/ui/EntryCard'
+import { PageHeader } from '../../../components/ui/PageHeader'
+import { StatusBadge } from '../../../components/ui/PhaseBadge'
+import { getCalibre } from '../../../data/calibres'
+import { NotFoundPage } from '../../../pages/NotFoundPage'
+import { getIntervention, getMovement } from '../../../simulation/movements'
+import { getMovementLayout } from '../viewer/layout'
+import { Workbench } from './Workbench'
+import './intervention.css'
+
+/** Intervention sur un calibre : choix d'un cas d'atelier, puis établi. */
+export function InterventionPage() {
+  const { calibreId = '' } = useParams()
+  const [scenarioId, setScenarioId] = useState<string | null>(null)
+  const calibre = getCalibre(calibreId)
+  const movement = calibre ? getMovement(calibre.id) : undefined
+  const intervention = calibre ? getIntervention(calibre.id) : undefined
+  const layout = movement ? getMovementLayout(movement.id) : undefined
+  if (!calibre || !movement || !intervention || !layout) return <NotFoundPage />
+
+  const scenario = intervention.scenarios.find((s) => s.id === scenarioId)
+
+  return (
+    <article className="page" aria-labelledby="intervention-title">
+      <BackLink to={`/atelier/calibres/${calibre.id}`} label={calibre.name} />
+      <PageHeader titleId="intervention-title" kicker="Intervention" title={calibre.name} tagline={movement.variant} />
+
+      {scenario ? (
+        <Workbench
+          key={scenario.id}
+          movement={movement}
+          layout={layout}
+          rules={intervention.rules}
+          scenario={scenario}
+          onLeave={() => setScenarioId(null)}
+        />
+      ) : (
+        <section className="section" aria-labelledby="cas-title">
+          <h2 id="cas-title" className="section-title">
+            Choisir un cas d’atelier
+          </h2>
+          <p className="section-intro">
+            Cas fictifs, conçus pour l’exercice : les clients et les pannes sont inventés, les pièces, les défauts possibles
+            et les prescriptions viennent de la nomenclature documentée. Le mouvement arrive complet, encrassé, avec ses
+            huiles d’origine.
+          </p>
+          <EntryGrid>
+            {intervention.scenarios.map((s) => (
+              <li key={s.id}>
+                <EntryCard
+                  title={s.title}
+                  subtitle={s.complaint}
+                  onClick={() => setScenarioId(s.id)}
+                  meta={<StatusBadge tone="accent">Fiction pédagogique</StatusBadge>}
+                />
+              </li>
+            ))}
+          </EntryGrid>
+        </section>
+      )}
+    </article>
+  )
+}
