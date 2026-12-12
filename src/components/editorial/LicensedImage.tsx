@@ -16,7 +16,7 @@ export function LicensedImage({ image }: { image: MuseumImage }) {
       {failed ? (
         <p className="licensed__offline">Image non disponible hors connexion tant qu’elle n’a pas été consultée une première fois.</p>
       ) : (
-        <img src={publicUrl(image.path)} alt={image.caption} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+        <img src={publicUrl(image.path)} alt={image.caption} decoding="async" onError={() => setFailed(true)} />
       )}
       <figcaption>
         <span className="licensed__caption">{image.caption}</span>
