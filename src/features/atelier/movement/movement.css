@@ -1,0 +1,209 @@
+/* Nomenclature documentée d'un mouvement. */
+
+/* ---------- Étiquettes de provenance ---------- */
+.basis-tag {
+  display: inline;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.02em;
+  color: var(--c-laiton);
+}
+
+.basis-tag--principe {
+  color: var(--c-acier);
+}
+
+.basis-tag--deduction {
+  font-style: italic;
+  color: var(--c-alerte);
+}
+
+.basis-tag--deduction .mono {
+  font-style: normal;
+}
+
+/* Sur papier, les couleurs claires manquent de contraste. */
+.paper-card .basis-tag--source,
+.paper-card .basis-tag--source.mono {
+  color: var(--c-acajou-clair);
+}
+
+.paper-card .basis-tag--principe {
+  color: var(--c-acier-sombre);
+}
+
+/* ---------- Groupes par organe ---------- */
+.nomenclature-group {
+  margin-top: var(--space-5);
+}
+
+.nomenclature-group__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--c-or);
+  margin-bottom: var(--space-2);
+}
+
+.nomenclature-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.nomenclature-list > li {
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---------- Fiche composant dépliable ---------- */
+.component-entry > summary {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.component-entry > summary::-webkit-details-marker {
+  display: none;
+}
+
+.component-entry > summary::after {
+  content: '+';
+  font-family: var(--font-mono);
+  color: var(--c-laiton);
+  transition: transform 0.2s var(--ease);
+}
+
+.component-entry[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.component-entry > summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.component-entry__ref {
+  font-size: var(--fs-sm);
+  color: var(--c-laiton);
+}
+
+.component-entry__name {
+  font-family: var(--font-titre);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.component-entry__qty {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.component-entry__body {
+  padding: 0 0 var(--space-4) calc(3.25rem + var(--space-3));
+  font-size: var(--fs-sm);
+}
+
+.component-entry__body p {
+  margin: 0 0 var(--space-2);
+}
+
+.component-entry__body ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.component-entry__body li {
+  margin-bottom: var(--space-1);
+}
+
+.component-entry__field {
+  margin-top: var(--space-3);
+}
+
+.component-entry__field h4 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-laiton);
+}
+
+.component-entry__origins,
+.component-entry__basis {
+  color: var(--text-muted);
+}
+
+@media (max-width: 480px) {
+  .component-entry > summary {
+    grid-template-columns: 2.75rem 1fr auto;
+    gap: var(--space-2);
+  }
+
+  .component-entry__body {
+    padding-left: 0;
+  }
+}
+
+/* ---------- Ordre d'assemblage ---------- */
+.assembly-order {
+  margin: 0;
+  padding-left: 2em;
+  columns: 2 16rem;
+  column-gap: var(--space-5);
+}
+
+.assembly-order li {
+  break-inside: avoid;
+  margin-bottom: var(--space-1);
+}
+
+.assembly-order li::marker {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--c-laiton);
+}
+
+.assembly-order__ref {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* ---------- Sources ---------- */
+.source-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-list li {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.source-list p {
+  margin: 0;
+}
+
+.source-list__title .mono {
+  color: var(--c-laiton);
+  font-size: var(--fs-sm);
+}
+
+.source-list__title a {
+  color: var(--c-ivoire);
+}
+
+.source-list__meta,
+.source-list__usage {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

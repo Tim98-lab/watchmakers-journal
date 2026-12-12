@@ -19,6 +19,6 @@ export function PhaseBadge({ phase, pendingLabel = 'Prévu' }: PhaseBadgeProps) 
 }
 
 /** Badge libre, pour les statuts qui ne sont pas des phases (verrouillé, fiction…). */
-export function StatusBadge({ children, tone = 'default' }: { children: string; tone?: 'default' | 'muted' | 'accent' }) {
+export function StatusBadge({ children, tone = 'default' }: { children: string; tone?: 'default' | 'muted' | 'accent' | 'done' }) {
   return <span className={`phase-badge mono phase-badge--${tone}`}>{children}</span>
 }

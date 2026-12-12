@@ -6,11 +6,17 @@ import { StatusBadge } from '../../components/ui/PhaseBadge'
 import { StepList } from '../../components/ui/StepList'
 import { CALIBRE_STATUS_LABEL, WORKSHOP_STEPS, getCalibre, getCalibreStatus } from '../../data/calibres'
 import { NotFoundPage } from '../../pages/NotFoundPage'
+import { getMovement } from '../../simulation/movements'
+import { MovementNomenclature } from './movement/MovementNomenclature'
+
+/** Étapes livrées dès qu'un calibre est documenté : la nomenclature (identification). */
+const DOCUMENTED_STEPS: ReadonlySet<string> = new Set(['identification'])
 
 export function CalibrePage() {
   const { calibreId = '' } = useParams()
   const calibre = getCalibre(calibreId)
   if (!calibre) return <NotFoundPage />
+  const movement = getMovement(calibre.id)
 
   const status = getCalibreStatus(calibre)
   const prerequisite = calibre.prerequisite ? getCalibre(calibre.prerequisite) : undefined
@@ -31,10 +37,12 @@ export function CalibrePage() {
           <dt>Modélisation</dt>
           <dd>Prévue en phase {calibre.modelingPhase}</dd>
         </dl>
-        <p className="paper-card__note">
-          Les caractéristiques techniques (fréquence, réserve de marche, nombre de rubis…) seront ajoutées avec leurs
-          sources lors de la documentation du calibre.
-        </p>
+        {!movement && (
+          <p className="paper-card__note">
+            Les caractéristiques techniques (fréquence, réserve de marche, nombre de rubis…) seront ajoutées avec leurs
+            sources lors de la documentation du calibre.
+          </p>
+        )}
       </PaperCard>
 
       {status === 'verrouille' && prerequisite && (
@@ -47,8 +55,10 @@ export function CalibrePage() {
         <h2 id="travaux-title" className="section-title">
           Travaux prévus
         </h2>
-        <StepList items={WORKSHOP_STEPS} />
+        <StepList items={WORKSHOP_STEPS} available={movement ? DOCUMENTED_STEPS : undefined} />
       </section>
+
+      {movement && <MovementNomenclature movement={movement} />}
     </article>
   )
 }
