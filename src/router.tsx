@@ -79,6 +79,10 @@ export const routes: RouteObject[] = [
             path: ':documentId',
             ...lazyPage(() => import('./features/bibliotheque/DocumentPage'), (m) => m.DocumentPage),
           },
+          {
+            path: 'lire/:docId',
+            ...lazyPage(() => import('./features/bibliotheque/ReaderPage'), (m) => m.ReaderPage),
+          },
         ],
       },
       { path: 'journal', ...lazyPage(() => import('./features/journal/JournalPage'), (m) => m.JournalPage) },

@@ -5,6 +5,7 @@ import { QuestionCard } from '../../components/editorial/QuestionCard'
 import { RichText } from '../../components/editorial/RichText'
 import { ReferenceList } from '../../components/editorial/SourceList'
 import { BackLink } from '../../components/ui/BackLink'
+import { FavoriteButton } from '../../components/ui/FavoriteButton'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { PaperCard } from '../../components/ui/PaperCard'
 import { getLesson, getParcours } from '../../data/parcours'
@@ -31,7 +32,9 @@ export function LessonPage() {
         kicker={`Parcours ${parcours.numeral} · ${lesson.kind === 'cas' ? 'Cas pratique' : `Leçon ${index + 1}`}`}
         title={lesson.title}
         tagline={lesson.summary}
-      />
+      >
+        <FavoriteButton kind="lecon" id={`${parcours.id}/${lesson.id}`} label={lesson.title} path={`${base}/${lesson.id}`} />
+      </PageHeader>
 
       <BlockView blocks={lesson.blocks} />
 

@@ -1,6 +1,9 @@
-import { Suspense, lazy, useId, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useId, useMemo, useState } from 'react'
 import { StatusBadge } from '../../../components/ui/PhaseBadge'
 import { applyAction, checkAction, createIntervention, mountedSet } from '../../../simulation/engine/intervention'
+import { buildReport } from '../../../simulation/engine/report'
+import { summarizeReport } from '../../../services/journal/summary'
+import { saveIntervention } from '../../../services/storage/repositories'
 import type { InterventionAction, InterventionRules, InterventionState, LogEntry, Scenario } from '../../../simulation/engine/types'
 import { topLevelComponents } from '../../../simulation/mechanics/dependencies'
 import type { MovementDefinition } from '../../../simulation/types'
@@ -17,7 +20,16 @@ import { Tray } from './Tray'
 
 const MovementStage = lazy(() => import('../viewer/MovementStage'))
 
+/** Session d'intervention : nouvelle, ou reprise depuis le Journal. */
+export interface WorkbenchSession {
+  id: string
+  startedAt: number
+  initialState?: InterventionState
+  finishedAt: number | null
+}
+
 interface WorkbenchProps {
+  session: WorkbenchSession
   movement: MovementDefinition
   layout: MovementLayout
   rules: InterventionRules
@@ -28,18 +40,39 @@ interface WorkbenchProps {
 /**
  * Établi d'intervention. L'état vit ici et n'est modifié que par le moteur
  * (`applyAction`) : l'interface ne décide d'aucune règle mécanique.
- * L'intervention en cours n'est pas encore sauvegardée (journal local : phase 6).
+ * Chaque action est sauvegardée dans la base locale : l'intervention se reprend depuis le Journal.
  */
-export function Workbench({ movement, layout, rules, scenario, onLeave }: WorkbenchProps) {
-  const [state, setState] = useState<InterventionState>(() => createIntervention(movement, scenario))
+export function Workbench({ session, movement, layout, rules, scenario, onLeave }: WorkbenchProps) {
+  const [state, setState] = useState<InterventionState>(() => session.initialState ?? createIntervention(movement, scenario))
   const [lastEntries, setLastEntries] = useState<LogEntry[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [explode, setExplode] = useState(0)
   const [view, setView] = useState<View>('ponts')
   const [resetKey, setResetKey] = useState(0)
-  const [showReport, setShowReport] = useState(false)
+  const [showReport, setShowReport] = useState(session.finishedAt !== null)
+  const [finishedAt, setFinishedAt] = useState(session.finishedAt)
+  const [saveFailed, setSaveFailed] = useState(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const hintId = useId()
+
+  // Sauvegarde automatique, dès la première action (une session vide n'encombre pas le Journal).
+  useEffect(() => {
+    if (state.step === 0 && finishedAt === null) return
+    saveIntervention({
+      id: session.id,
+      calibreId: movement.id,
+      scenarioId: scenario.id,
+      scenarioTitle: scenario.title,
+      startedAt: session.startedAt,
+      updatedAt: Date.now(),
+      finishedAt,
+      state,
+      summary: finishedAt === null ? null : summarizeReport(buildReport(movement, rules, scenario, state)),
+    }).then(
+      () => setSaveFailed(false),
+      () => setSaveFailed(true),
+    )
+  }, [state, finishedAt, session, movement, rules, scenario])
 
   const dispatch = (action: InterventionAction) => {
     const result = applyAction(movement, rules, state, action)
@@ -68,7 +101,7 @@ export function Workbench({ movement, layout, rules, scenario, onLeave }: Workbe
         <div className="workbench__case-actions">
           {confirmLeave ? (
             <>
-              <span className="workbench__warn">L’intervention en cours sera perdue.</span>
+              <span className="workbench__warn">L’intervention reste sauvegardée dans le Journal.</span>
               <button type="button" className="viewer__button" onClick={onLeave}>
                 Confirmer
               </button>
@@ -83,6 +116,10 @@ export function Workbench({ movement, layout, rules, scenario, onLeave }: Workbe
           )}
         </div>
       </section>
+
+      {saveFailed && (
+        <p className="notice">Sauvegarde locale impossible (stockage indisponible) : l’intervention ne sera pas conservée.</p>
+      )}
 
       <div className="workbench__status" role="status">
         <p className="workbench__status-info">
@@ -175,7 +212,10 @@ export function Workbench({ movement, layout, rules, scenario, onLeave }: Workbe
             <p className="section-intro">
               Le bilan révèle l’origine de chaque problème, y compris les erreurs qui ne se voient pas sur le moment.
             </p>
-            <button type="button" className="viewer__button" onClick={() => setShowReport(true)}>
+            <button type="button" className="viewer__button" onClick={() => {
+                setShowReport(true)
+                setFinishedAt(Date.now())
+              }}>
               Établir le bilan
             </button>
           </>

@@ -1,10 +1,18 @@
 import { PageHeader } from '../../components/ui/PageHeader'
 import { PaperCard } from '../../components/ui/PaperCard'
-import { StepList } from '../../components/ui/StepList'
-import { JOURNAL_SECTIONS } from '../../data/journal'
 import { getModule } from '../../data/modules'
+import { useAnswers } from '../../services/progress/answers'
+import { useLiveData } from '../../services/storage/useLiveData'
 import { formatBytes } from '../../utils/format'
+import { BackupSection } from './BackupSection'
+import { FavoritesSection } from './FavoritesSection'
+import { InterventionsSection } from './InterventionsSection'
+import { NotesSection } from './NotesSection'
+import { ProgressSection } from './ProgressSection'
+import { SNAPSHOT_TOPICS, loadSnapshot } from './snapshot'
 import { useStorageStatus } from './useStorageStatus'
+import '../../components/editorial/editorial.css'
+import './journal.css'
 
 const PERSISTENCE_LABEL = {
   persistent: 'Protégé contre l’effacement automatique',
@@ -15,10 +23,27 @@ const PERSISTENCE_LABEL = {
 export function JournalPage() {
   const m = getModule('journal')
   const storage = useStorageStatus()
+  const answers = useAnswers()
+  const data = useLiveData(loadSnapshot, SNAPSHOT_TOPICS)
 
   return (
     <article className="page" aria-labelledby="journal-title">
       <PageHeader titleId="journal-title" icon="journal" kicker={`Module ${m.numeral}`} title={m.title} tagline={m.tagline} />
+
+      {data.status === 'loading' && <p className="notice">Lecture du Journal…</p>}
+      {data.status === 'error' && (
+        <p className="notice">
+          Base locale indisponible ({data.error.message}). En navigation privée, le Journal ne peut pas être conservé.
+        </p>
+      )}
+      {data.status === 'ready' && (
+        <>
+          <ProgressSection snapshot={{ ...data.data, answers }} />
+          <InterventionsSection interventions={data.data.interventions} />
+          <NotesSection notes={data.data.notes} favorites={data.data.favorites} />
+          <FavoritesSection favorites={data.data.favorites} />
+        </>
+      )}
 
       <PaperCard title="Stockage sur cet appareil" titleId="stockage-title">
         {storage === null ? (
@@ -45,11 +70,11 @@ export function JournalPage() {
         </p>
       </PaperCard>
 
-      <section className="section" aria-labelledby="rubriques-title">
-        <h2 id="rubriques-title" className="section-title">
-          Rubriques
+      <section className="section" aria-labelledby="sauvegarde-title">
+        <h2 id="sauvegarde-title" className="section-title">
+          Sauvegarde
         </h2>
-        <StepList items={JOURNAL_SECTIONS} />
+        <BackupSection />
       </section>
     </article>
   )

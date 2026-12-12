@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { PaperCard } from '../../../components/ui/PaperCard'
 import {
   CATEGORY_LABEL,
@@ -7,6 +7,9 @@ import {
   LINK_LABEL,
 } from '../../../simulation/movements'
 import type { MovementComponent, MovementDefinition } from '../../../simulation/types'
+import { FavoriteButton } from '../../../components/ui/FavoriteButton'
+import { recordStudy } from '../../../services/storage/repositories'
+import { ComponentDocuments } from '../../bibliotheque/ComponentDocuments'
 import { componentAnchorId } from './anchors'
 import { BasisTag } from './BasisTag'
 import './movement.css'
@@ -139,9 +142,19 @@ interface ComponentEntryProps {
 function ComponentEntry({ component: c, movement, nameOf, lubricantLabel }: ComponentEntryProps) {
   const { sources } = movement
   const subparts = movement.components.filter((p) => p.partOf === c.id)
+  // Les compléments liés au Journal ne sont chargés qu'à l'ouverture de la fiche.
+  const [open, setOpen] = useState(false)
 
   return (
-    <details className="component-entry" id={componentAnchorId(c.id)}>
+    <details
+      className="component-entry"
+      id={componentAnchorId(c.id)}
+      onToggle={(e) => {
+        const isOpen = e.currentTarget.open
+        setOpen(isOpen)
+        if (isOpen) recordStudy(movement.id, c.id).catch(() => undefined)
+      }}
+    >
       <summary>
         <span className="component-entry__ref mono">{c.ref}</span>
         <span className="component-entry__name">
@@ -246,6 +259,13 @@ function ComponentEntry({ component: c, movement, nameOf, lubricantLabel }: Comp
               <BasisTag basis={{ kind: 'principe' }} sources={sources} />
             </p>
           </Field>
+        )}
+
+        {open && (
+          <>
+            <ComponentDocuments componentId={c.id} />
+            <FavoriteButton kind="piece" id={`${movement.id}/${c.id}`} label={`${c.name} (${movement.name})`} path={`/atelier/calibres/${movement.id}?piece=${c.id}`} />
+          </>
         )}
       </div>
     </details>

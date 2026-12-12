@@ -6,6 +6,7 @@ import { QuestionCard } from '../../components/editorial/QuestionCard'
 import { RichText } from '../../components/editorial/RichText'
 import { SourceList } from '../../components/editorial/SourceList'
 import { BackLink } from '../../components/ui/BackLink'
+import { FavoriteButton } from '../../components/ui/FavoriteButton'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { PaperCard } from '../../components/ui/PaperCard'
 import { StatusBadge } from '../../components/ui/PhaseBadge'
@@ -52,6 +53,9 @@ export function EnquetePage() {
       <BackLink to="/chroniques" label="Chroniques" />
       <PageHeader titleId="enquete-title" kicker={`Enquête ${enquete.number}`} title={enquete.title} tagline={enquete.subtitle}>
         <NatureBadge nature={enquete.nature} />
+        <div>
+          <FavoriteButton kind="chronique" id={enquete.id} label={enquete.title} path={`/chroniques/${enquete.id}`} />
+        </div>
       </PageHeader>
 
       <PaperCard title="Dossier" titleId="dossier-title">

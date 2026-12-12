@@ -5,7 +5,6 @@ import type { Block, Question } from '../types/editorial'
 import type { LessonLink, MuseumImage, Sourced, SourcedText } from '../types/content'
 import { LIBRARY_DOCUMENTS } from './bibliotheque'
 import { INVESTIGATIONS, getInvestigation } from './chroniques'
-import { JOURNAL_SECTIONS } from './journal'
 import { COLLECTION, MUSEUM_CATEGORIES, MUSEUM_TARGET_COUNT, getMuseumRecord, recordsInCategory } from './musee'
 import { PARCOURS, getLesson, getParcours } from './parcours'
 import { REFERENCES, getReference } from './references'
@@ -185,9 +184,5 @@ describe('autres modules', () => {
     LIBRARY_DOCUMENTS.forEach((d) => {
       if (d.rights !== 'verifie') expect(d.file).toBeNull()
     })
-  })
-
-  it('Journal : rubriques uniques', () => {
-    expectValidIds(JOURNAL_SECTIONS)
   })
 })

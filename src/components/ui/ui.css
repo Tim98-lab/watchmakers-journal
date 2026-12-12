@@ -335,3 +335,126 @@
   text-align: left;
   cursor: pointer;
 }
+
+/* ---------- Bouton favori ---------- */
+.fav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.fav-button--on {
+  border-color: var(--c-or);
+  color: var(--c-or);
+}
+
+.fav-button span {
+  font-size: var(--fs-base);
+}
+
+/* ---------- Boutons secondaires ---------- */
+.btn--quiet {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.btn--danger {
+  border-color: var(--c-alerte);
+  color: var(--c-alerte);
+}
+
+.btn--danger:hover,
+.btn--danger:active {
+  background: var(--c-alerte);
+  color: var(--c-noir);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- Champs de formulaire ---------- */
+.field {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.field__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.field input[type='text'],
+.field input[type='search'],
+.field select,
+.field textarea,
+.search-form input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  /* 16 px minimum : évite le zoom automatique d'iOS sur les champs. */
+  font: inherit;
+  font-size: max(1rem, var(--fs-base));
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field input[type='file'] {
+  min-height: var(--touch-min);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+/* ---------- Pastilles de filtre ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--c-laiton) 20%, transparent);
+  color: var(--accent-strong);
+}

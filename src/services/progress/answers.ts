@@ -14,7 +14,8 @@ export type Answers = Readonly<Record<string, number>>
 
 export interface AnswersPersistence {
   load: () => Promise<Record<string, number>>
-  save: (answers: Answers) => Promise<void>
+  put: (key: string, choice: number) => Promise<void>
+  remove: (keys: readonly string[]) => Promise<void>
 }
 
 let answers: Answers = {}
@@ -28,7 +29,6 @@ function emit() {
 function commit(next: Answers) {
   answers = next
   emit()
-  persistence?.save(answers).catch(() => undefined)
 }
 
 export function subscribeAnswers(listener: () => void): () => void {
@@ -43,12 +43,14 @@ export function getAnswers(): Answers {
 export function recordAnswer(key: string, choice: number): void {
   if (answers[key] !== undefined) return
   commit({ ...answers, [key]: choice })
+  persistence?.put(key, choice).catch(() => undefined)
 }
 
 /** Efface les réponses dont la clé commence par `prefix` (recommencer un niveau, une enquête). */
 export function clearAnswers(prefix: string): void {
-  const next = Object.fromEntries(Object.entries(answers).filter(([k]) => !k.startsWith(prefix)))
-  commit(next)
+  const removed = Object.keys(answers).filter((k) => k.startsWith(prefix))
+  commit(Object.fromEntries(Object.entries(answers).filter(([k]) => !k.startsWith(prefix))))
+  persistence?.remove(removed).catch(() => undefined)
 }
 
 /**
@@ -59,8 +61,16 @@ export async function setPersistence(p: AnswersPersistence | null): Promise<void
   persistence = p
   if (!p) return
   const stored = await p.load()
+  // Réponses données avant la fin du chargement : enregistrées à leur tour.
+  const pending = Object.entries(answers).filter(([k]) => stored[k] === undefined)
   answers = { ...stored, ...answers }
   emit()
+  await Promise.all(pending.map(([k, v]) => p.put(k, v)))
+}
+
+/** Remplace toutes les réponses (restauration d'une sauvegarde déjà écrite dans la base). */
+export function replaceAnswers(next: Record<string, number>): void {
+  commit({ ...next })
 }
 
 export function useAnswers(): Answers {

@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb'
+import type { DocumentFileRecord, DocumentRecord, FavoriteRecord, InterventionRecord, MarkRecord, NoteRecord, StudyRecord } from './records'
 
 /**
  * Base IndexedDB locale de l'application (aucun serveur).
@@ -21,7 +22,42 @@ export interface WatchmakerDB extends DBSchema {
     key: string
     value: SettingRecord
   }
-  // Phases 4 à 6 : sauvegardes de simulation, progression, annotations, journal, favoris.
+  /** Réponses de l'Académie et des Chroniques (clé de question → choix). */
+  answers: {
+    key: string
+    value: { key: string; choice: number }
+  }
+  interventions: {
+    key: string
+    value: InterventionRecord
+    indexes: { updatedAt: number }
+  }
+  notes: {
+    key: string
+    value: NoteRecord
+    indexes: { updatedAt: number }
+  }
+  favorites: {
+    key: string
+    value: FavoriteRecord
+  }
+  documents: {
+    key: string
+    value: DocumentRecord
+  }
+  documentFiles: {
+    key: string
+    value: DocumentFileRecord
+  }
+  marks: {
+    key: string
+    value: MarkRecord
+    indexes: { documentId: string }
+  }
+  study: {
+    key: string
+    value: StudyRecord
+  }
 }
 
 type UpgradeTx = IDBPTransaction<WatchmakerDB, StoreNames<WatchmakerDB>[], 'versionchange'>
@@ -31,6 +67,17 @@ const MIGRATIONS: readonly Migration[] = [
   // v1 — magasin des préférences
   (db) => {
     db.createObjectStore('settings', { keyPath: 'key' })
+  },
+  // v2 — phase 6 : progression, interventions, notes, favoris, bibliothèque, calibres étudiés
+  (db) => {
+    db.createObjectStore('answers', { keyPath: 'key' })
+    db.createObjectStore('interventions', { keyPath: 'id' }).createIndex('updatedAt', 'updatedAt')
+    db.createObjectStore('notes', { keyPath: 'id' }).createIndex('updatedAt', 'updatedAt')
+    db.createObjectStore('favorites', { keyPath: 'key' })
+    db.createObjectStore('documents', { keyPath: 'id' })
+    db.createObjectStore('documentFiles', { keyPath: 'id' })
+    db.createObjectStore('marks', { keyPath: 'id' }).createIndex('documentId', 'documentId')
+    db.createObjectStore('study', { keyPath: 'calibreId' })
   },
 ]
 

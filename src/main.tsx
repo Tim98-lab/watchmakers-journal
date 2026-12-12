@@ -13,7 +13,9 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import './styles/global.css'
 
 import { router } from './router'
+import { setPersistence } from './services/progress/answers'
 import { requestPersistentStorage } from './services/storage/persistence'
+import { deleteAnswers, loadAnswers, putAnswer } from './services/storage/repositories'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Élément #root introuvable dans index.html')
@@ -27,5 +29,9 @@ createRoot(rootElement).render(
   </StrictMode>,
 )
 
-// Protège les futures données du Journal contre une purge automatique du navigateur.
+// Protège les données du Journal contre une purge automatique du navigateur.
 void requestPersistentStorage()
+
+// Progression de l'Académie et des Chroniques : conservée dans la base locale.
+// Si IndexedDB est indisponible (navigation privée stricte), elle reste valable pour la session.
+setPersistence({ load: loadAnswers, put: putAnswer, remove: deleteAnswers }).catch(() => undefined)

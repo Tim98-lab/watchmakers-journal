@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { BackLink } from '../../../components/ui/BackLink'
 import { EntryCard, EntryGrid } from '../../../components/ui/EntryCard'
@@ -8,7 +8,8 @@ import { getCalibre } from '../../../data/calibres'
 import { NotFoundPage } from '../../../pages/NotFoundPage'
 import { getIntervention, getMovement } from '../../../simulation/movements'
 import { getMovementLayout } from '../viewer/layout'
-import { Workbench } from './Workbench'
+import { getIntervention as loadSavedIntervention, newId } from '../../../services/storage/repositories'
+import { Workbench, type WorkbenchSession } from './Workbench'
 import './intervention.css'
 
 /** Intervention sur un calibre : choix d'un cas d'atelier, puis établi. */
@@ -17,6 +18,32 @@ export function InterventionPage() {
   const [params] = useSearchParams()
   // Renvoi depuis l'Académie ou les Chroniques (?cas=…) : le cas est ouvert directement.
   const [scenarioId, setScenarioId] = useState<string | null>(() => params.get('cas'))
+  const [session, setSession] = useState<WorkbenchSession>(() => ({ id: newId(), startedAt: Date.now(), finishedAt: null }))
+  const resumeId = params.get('reprise')
+  const [resumeError, setResumeError] = useState(false)
+
+  // Reprise depuis le Journal (?reprise=…) : l'état sauvegardé est rechargé sur l'établi.
+  useEffect(() => {
+    if (!resumeId) return
+    let cancelled = false
+    loadSavedIntervention(resumeId).then(
+      (record) => {
+        if (cancelled) return
+        if (!record) return setResumeError(true)
+        setSession({ id: record.id, startedAt: record.startedAt, initialState: record.state, finishedAt: record.finishedAt })
+        setScenarioId(record.scenarioId)
+      },
+      () => !cancelled && setResumeError(true),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [resumeId])
+
+  const startScenario = (id: string) => {
+    setSession({ id: newId(), startedAt: Date.now(), finishedAt: null })
+    setScenarioId(id)
+  }
   const calibre = getCalibre(calibreId)
   const movement = calibre ? getMovement(calibre.id) : undefined
   const intervention = calibre ? getIntervention(calibre.id) : undefined
@@ -30,9 +57,12 @@ export function InterventionPage() {
       <BackLink to={`/atelier/calibres/${calibre.id}`} label={calibre.name} />
       <PageHeader titleId="intervention-title" kicker="Intervention" title={calibre.name} tagline={movement.variant} />
 
+      {resumeError && <p className="notice">Intervention introuvable dans le Journal de cet appareil.</p>}
+
       {scenario ? (
         <Workbench
-          key={scenario.id}
+          key={session.id}
+          session={session}
           movement={movement}
           layout={layout}
           rules={intervention.rules}
@@ -55,7 +85,7 @@ export function InterventionPage() {
                 <EntryCard
                   title={s.title}
                   subtitle={s.complaint}
-                  onClick={() => setScenarioId(s.id)}
+                  onClick={() => startScenario(s.id)}
                   meta={<StatusBadge tone="accent">Fiction pédagogique</StatusBadge>}
                 />
               </li>

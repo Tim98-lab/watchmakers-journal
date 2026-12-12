@@ -53,9 +53,10 @@ export default defineConfig({
       },
       injectManifest: {
         // Tout le shell applicatif est pré-caché : fonctionnement hors connexion dès la 1re visite.
-        // Les modèles 3D et documents lourds (phases suivantes) seront mis en cache
-        // à la demande dans src/sw.ts plutôt que pré-cachés.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
+        // Le lecteur PDF (module et worker .mjs, décodeurs .wasm des numérisations JBIG2 et JPEG 2000)
+        // est pré-caché pour lire hors connexion. Les photographies et les polices standard PDF sont
+        // mises en cache à la demande dans src/sw.ts ; les PDF importés vivent dans IndexedDB.
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,woff2,webmanifest,wasm}'],
       },
       devOptions: {
         enabled: false,

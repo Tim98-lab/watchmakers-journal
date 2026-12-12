@@ -45,13 +45,11 @@ export const LIBRARY_DOCUMENTS: readonly LibraryDocument[] = [
   },
 ]
 
-/** Fonctions du lecteur prévues (CLAUDE.md §5.5). */
-export const LIBRARY_FEATURES = [
-  'Lecture PDF hors connexion, zoom et recherche',
-  'Signets et annotations',
-  'Classement et favoris',
-  'Liens entre documents et composants des calibres',
-] as const
+/** Types de documents, pour le classement (CLAUDE.md §5.5). */
+export const DOCUMENT_KINDS: readonly LibraryDocument['kind'][] = ['traité', 'brevet', 'dessin technique', 'catalogue', 'fiche de calibre']
+
+/** Taille au-delà de laquelle l'import est signalé comme lourd pour un iPhone. */
+export const LARGE_DOCUMENT_BYTES = 150 * 1024 * 1024
 
 export function getLibraryDocument(id: string): LibraryDocument | undefined {
   return LIBRARY_DOCUMENTS.find((d) => d.id === id)

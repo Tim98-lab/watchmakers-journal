@@ -7,6 +7,7 @@ import { StatusBadge } from '../../components/ui/PhaseBadge'
 import { StepList } from '../../components/ui/StepList'
 import { CALIBRE_STATUS_LABEL, WORKSHOP_STEPS, getCalibre, getCalibreStatus } from '../../data/calibres'
 import { NotFoundPage } from '../../pages/NotFoundPage'
+import { recordStudy } from '../../services/storage/repositories'
 import { getIntervention, getMovement } from '../../simulation/movements'
 import { componentAnchorId } from './movement/anchors'
 import { MovementNomenclature } from './movement/MovementNomenclature'
@@ -38,6 +39,10 @@ export function CalibrePage() {
     const frame = requestAnimationFrame(() => openComponentSheet(piece))
     return () => cancelAnimationFrame(frame)
   }, [piece])
+  // Journal : calibres étudiés.
+  useEffect(() => {
+    if (getMovement(calibreId)) recordStudy(calibreId).catch(() => undefined)
+  }, [calibreId])
   const calibre = getCalibre(calibreId)
   if (!calibre) return <NotFoundPage />
   const movement = getMovement(calibre.id)

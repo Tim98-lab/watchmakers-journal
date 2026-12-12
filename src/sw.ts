@@ -7,7 +7,6 @@
  * - Mise à jour à la demande : la nouvelle version attend l'accord de l'utilisateur
  *   (message SKIP_WAITING envoyé par le bandeau de mise à jour).
  *
- * Phases suivantes : ajouter ici le cache à la demande des modèles 3D et des PDF.
  */
 import { clientsClaim } from 'workbox-core'
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
@@ -28,11 +27,11 @@ cleanupOutdatedCaches()
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
 
 /**
- * Photographies du Musée et des Chroniques : trop lourdes pour le pré-cache, elles sont
- * gardées en cache à la première consultation, puis servies hors connexion.
+ * Photographies du Musée et des Chroniques, polices standard du lecteur PDF : trop lourdes
+ * pour le pré-cache, elles sont gardées en cache à la première utilisation, puis servies hors connexion.
  */
 const MEDIA_CACHE = 'media-v1'
-const MEDIA_PATH = /\/images\/(musee|chroniques)\/[^/]+\.jpg$/
+const MEDIA_PATH = /\/images\/(musee|chroniques)\/[^/]+\.jpg$|\/pdfjs\/standard_fonts\/[^/]+$/
 
 registerRoute(
   ({ url, request }) => request.method === 'GET' && url.origin === self.location.origin && MEDIA_PATH.test(url.pathname),

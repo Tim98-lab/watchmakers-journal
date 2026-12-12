@@ -1,18 +1,24 @@
 import { useParams } from 'react-router'
 import { BackLink } from '../../components/ui/BackLink'
+import { EntryCard, EntryGrid } from '../../components/ui/EntryCard'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { PaperCard } from '../../components/ui/PaperCard'
 import { getLibraryDocument } from '../../data/bibliotheque'
-import { getModule } from '../../data/modules'
 import { NotFoundPage } from '../../pages/NotFoundPage'
+import { listDocuments } from '../../services/storage/repositories'
+import { useLiveData } from '../../services/storage/useLiveData'
+import { formatBytes } from '../../utils/format'
+import { ImportForm } from './ImportForm'
 import { RightsBadge } from './RightsBadge'
+import './bibliotheque.css'
 
+/** Notice d'un ouvrage de référence, et exemplaires importés par l'utilisateur. */
 export function DocumentPage() {
   const { documentId = '' } = useParams()
+  const docs = useLiveData(listDocuments, ['documents'])
   const doc = getLibraryDocument(documentId)
   if (!doc) return <NotFoundPage />
-
-  const readerPhase = getModule('bibliotheque').featuresPhase
+  const copies = docs.status === 'ready' ? docs.data.filter((d) => d.catalogId === doc.id) : []
 
   return (
     <article className="page" aria-labelledby="doc-title">
@@ -33,18 +39,33 @@ export function DocumentPage() {
           <dd>{doc.kind}</dd>
           <dt>Droits</dt>
           <dd>
-            {doc.rights === 'verifie'
-              ? 'Texte relevant du domaine public ; conditions de réutilisation de la numérisation vérifiées.'
-              : 'Texte relevant du domaine public. Les conditions de réutilisation de la numérisation choisie restent à vérifier avant intégration.'}
+            Texte relevant du domaine public. Aucune numérisation n’est livrée avec l’application : leurs conditions de
+            réutilisation varient d’une bibliothèque à l’autre.
           </dd>
         </dl>
       </PaperCard>
 
-      <p className="notice">
-        {doc.file
-          ? `Lecture intégrée prévue en phase ${readerPhase}.`
-          : `Aucun fichier intégré pour l’instant. Le lecteur PDF (zoom, recherche, signets, annotations) est prévu en phase ${readerPhase}.`}
-      </p>
+      <section className="section" aria-labelledby="copies-title">
+        <h2 id="copies-title" className="section-title">
+          Votre exemplaire
+        </h2>
+        {copies.length > 0 && (
+          <EntryGrid label="Exemplaires importés">
+            {copies.map((c) => (
+              <li key={c.id}>
+                <EntryCard to={`/bibliotheque/lire/${c.id}`} title={c.fileName} subtitle={`${formatBytes(c.size)} · page ${c.lastPage}`} />
+              </li>
+            ))}
+          </EntryGrid>
+        )}
+        <div className="biblio-panel">
+          <p className="section-intro">
+            Importez une numérisation de cet ouvrage obtenue auprès d’une bibliothèque numérique, dans le respect de ses
+            conditions d’utilisation. Elle sera rangée sous cette notice.
+          </p>
+          <ImportForm catalogId={doc.id} />
+        </div>
+      </section>
     </article>
   )
 }

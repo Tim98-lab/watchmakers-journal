@@ -5,6 +5,7 @@ import { RichText } from '../../components/editorial/RichText'
 import { SourceList } from '../../components/editorial/SourceList'
 import '../../components/editorial/editorial.css'
 import { BackLink } from '../../components/ui/BackLink'
+import { FavoriteButton } from '../../components/ui/FavoriteButton'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { PaperCard } from '../../components/ui/PaperCard'
 import { DATE_KIND_LABEL, getMuseumCategory, getMuseumRecord } from '../../data/musee'
@@ -69,7 +70,9 @@ export function MuseumRecordPage() {
   return (
     <article className="page" aria-labelledby="record-title">
       <BackLink to="/musee" label="Musée" />
-      <PageHeader titleId="record-title" kicker={category?.title} title={record.name} tagline={record.year} />
+      <PageHeader titleId="record-title" kicker={category?.title} title={record.name} tagline={record.year}>
+        <FavoriteButton kind="musee" id={record.id} label={record.name} path={`/musee/${record.id}`} />
+      </PageHeader>
 
       {record.image && <LicensedImage image={record.image} />}
 

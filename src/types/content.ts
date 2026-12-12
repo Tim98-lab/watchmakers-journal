@@ -1,5 +1,4 @@
 import type { Block, Question } from './editorial'
-import type { DevelopmentPhase } from './module'
 
 /* ---------- Académie ---------- */
 
@@ -207,13 +206,4 @@ export interface LibraryDocument {
   rights: RightsStatus
   /** Chemin du PDF dans public/documents, absent tant que les droits ne sont pas vérifiés. */
   file: string | null
-}
-
-/* ---------- Journal ---------- */
-
-export interface JournalSection {
-  id: string
-  title: string
-  description: string
-  phase: DevelopmentPhase
 }
