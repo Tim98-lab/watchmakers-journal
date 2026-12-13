@@ -23,7 +23,8 @@ export function noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
 function envelope(g: GainNode, t: number, peak: number, attack: number, decay: number, sustain: number, hold: number, release: number) {
   const p = g.gain
   p.setValueAtTime(0.0001, t)
-  p.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + attack)
+  // Attaque linéaire : la rampe exponentielle monte presque d'un coup à la fin (petit clic).
+  p.linearRampToValueAtTime(Math.max(peak, 0.0002), t + attack)
   const s = Math.max(peak * sustain, 0.0001)
   p.exponentialRampToValueAtTime(s, t + attack + decay)
   const end = Math.max(t + attack + decay, t + hold)
@@ -35,7 +36,7 @@ function envelope(g: GainNode, t: number, peak: number, attack: number, decay: n
 /** Note « pincée » : attaque nette, extinction exponentielle. */
 function pluck(g: GainNode, t: number, peak: number, length: number) {
   g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(peak, t + 0.004)
+  g.gain.linearRampToValueAtTime(peak, t + 0.005)
   g.gain.exponentialRampToValueAtTime(0.0001, t + length)
   return t + length
 }
@@ -120,10 +121,10 @@ export function playNote(ctx: BaseAudioContext, dest: AudioNode, inst: Instrumen
     case 'boite': {
       const end = pluck(g, t, 0.16 * v, 1.4)
       osc(ctx, 'sine', freq, t, end, g)
+      // Harmonique métallique : elle s'éteint d'elle-même avant l'arrêt de l'oscillateur.
       const h = ctx.createGain()
-      h.gain.value = 0.25
       h.connect(g)
-      osc(ctx, 'sine', freq * 4.2, t, t + 0.35, h)
+      osc(ctx, 'sine', freq * 4.2, t, pluck(h, t, 0.25, 0.35), h)
       break
     }
     case 'piano': {
@@ -146,9 +147,8 @@ export function playNote(ctx: BaseAudioContext, dest: AudioNode, inst: Instrumen
       lfo(ctx, 5.8, 0.2, trem.gain, t, end)
       osc(ctx, 'sine', freq, t, end, trem)
       const h = ctx.createGain()
-      h.gain.value = 0.12
       h.connect(trem)
-      osc(ctx, 'sine', freq * 4, t, t + 0.4, h)
+      osc(ctx, 'sine', freq * 4, t, pluck(h, t, 0.12, 0.4), h)
       break
     }
     case 'basse': {
@@ -175,7 +175,7 @@ export function playNote(ctx: BaseAudioContext, dest: AudioNode, inst: Instrumen
       const bg = ctx.createGain()
       bg.gain.value = 0.04
       breath.connect(bg).connect(g)
-      noiseBurst(ctx, t, dur, breath)
+      noiseBurst(ctx, t, end - t, breath)
       break
     }
     case 'orgue': {

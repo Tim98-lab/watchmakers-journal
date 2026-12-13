@@ -41,7 +41,51 @@ async function render(seconds: number, draw: (ctx: OfflineAudioContext, out: Aud
   return ctx.startRendering()
 }
 
+/**
+ * Clics : une coupure brutale (oscillateur arrêté alors qu'il sonne encore) crée une
+ * discontinuité. On compare chaque pic de la dérivée seconde au niveau de son voisinage
+ * (± 5 ms) : un son continu reste vers 1 à 3, un clic dépasse nettement.
+ */
+function clickiness(buffer: AudioBuffer) {
+  const d = buffer.getChannelData(0)
+  const n = d.length
+  const d2 = new Float64Array(n)
+  for (let i = 2; i < n; i++) d2[i] = d[i]! - 2 * d[i - 1]! + d[i - 2]!
+  const sq = new Float64Array(n + 1)
+  for (let i = 0; i < n; i++) sq[i + 1] = sq[i]! + d2[i]! * d2[i]!
+  let peak = 0
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d2[i]!))
+  const W = Math.round(buffer.sampleRate * 0.005)
+  let worst = 0
+  let at = 0
+  let size = 0
+  for (let i = W + 3; i < n - W - 3; i++) {
+    const a = Math.abs(d2[i]!)
+    if (a < peak * 0.02) continue
+    const local = sq[i - 2]! - sq[i - W]! + (sq[i + W]! - sq[i + 3]!)
+    const rms = Math.sqrt(local / (2 * W - 5))
+    const ratio = a / Math.max(rms, peak * 1e-3)
+    if (ratio > worst) {
+      worst = ratio
+      at = i / buffer.sampleRate
+      size = a
+    }
+  }
+  return { ratio: Math.round(worst * 10) / 10, at: Math.round(at * 1000) / 1000, size: Number(size.toPrecision(2)) }
+}
+
+const INSTRUMENTS = ['accordeon', 'pizz', 'clavecin', 'boite', 'piano', 'vibra', 'basse', 'cordes', 'flute', 'orgue', 'cloche', 'tic', 'toc', 'balais', 'timbale'] as const
+
 async function run() {
+  const clicks: { id: string; ratio: number; at: number; size: number }[] = []
+  for (const inst of INSTRUMENTS) {
+    const ctx = new OfflineAudioContext(1, 44100 * 4, 44100)
+    playNote(ctx, ctx.destination, inst, 220, 0.05, 0.25, 1)
+    playNote(ctx, ctx.destination, inst, 440, 1.3, 0.5, 1)
+    playNote(ctx, ctx.destination, inst, 880, 2.6, 0.12, 1)
+    clicks.push({ id: inst, ...clickiness(await ctx.startRendering()) })
+  }
+
   const music: Measure[] = []
   for (const theme of Object.values(THEMES)) {
     const beat = 60 / theme.bpm
@@ -91,7 +135,7 @@ async function run() {
       voices.push(analyse(`${id}-${mood}`, buffer))
     }
   }
-  return { music, sfx, voices }
+  return { clicks, music, sfx, voices }
 }
 
 const w = window as unknown as { __audioReport?: unknown }
