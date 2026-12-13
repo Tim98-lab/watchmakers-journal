@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { View } from './controls'
 import { buildPrimitive } from './geometry'
+import { stageMetrics, TARGET_Y } from './layout/stage'
 import type { MovementLayout, PartLayout } from './layout/types'
 import { DIM_MATERIALS, HIGHLIGHT_MATERIALS, MATERIALS } from './materials'
 import './viewer.css'
@@ -13,11 +14,7 @@ const CAMERA: Record<View, [number, number, number]> = {
   ponts: [0, 44, 30],
   cadran: [0, -44, 30],
 }
-const TARGET: [number, number, number] = [0, 1.5, 0]
-/** Rayon (mm) de la sphère à cadrer : platine et marge pour la vue éclatée. */
-const FRAME_RADIUS = 21
-/** Écart vertical (mm) par rang d'éclatement, vue éclatée au maximum. */
-const EXPLODE_STEP = 2.4
+const TARGET: [number, number, number] = [0, TARGET_Y, 0]
 /** Au-delà de ce déplacement (px), un toucher est une rotation, pas une sélection. */
 const TAP_TOLERANCE = 6
 
@@ -49,6 +46,7 @@ export default function MovementStage(props: MovementStageProps) {
   const { layout, label, describedBy, visible, highlighted, explode, view, resetKey, onSelect, fallback } = props
   const [webgl] = useState(hasWebGL)
   const parts = visible ? layout.parts.filter((p) => visible.has(p.id)) : layout.parts
+  const { explodeStep, frameRadius } = useMemo(() => stageMetrics(layout), [layout])
 
   return (
     <div className="viewer__stage" role="region" aria-label={label} aria-describedby={describedBy}>
@@ -64,12 +62,12 @@ export default function MovementStage(props: MovementStageProps) {
             <directionalLight position={[20, 40, 25]} intensity={1.6} />
             <directionalLight position={[-25, -30, 10]} intensity={0.6} />
             <Environment />
-            <Controls view={view} resetKey={resetKey} />
+            <Controls view={view} resetKey={resetKey} frameRadius={frameRadius} />
             {parts.map((part) => (
               <Part
                 key={part.id}
                 part={part}
-                offset={part.layer * explode * EXPLODE_STEP}
+                offset={part.layer * explode * explodeStep}
                 state={highlighted.size === 0 ? 'normal' : highlighted.has(part.id) ? 'selected' : 'dimmed'}
                 onSelect={onSelect}
               />
@@ -116,7 +114,7 @@ function Part({
 }
 
 /** Commandes orbitales de Three.js (rotation, zoom, déplacement ; tactile compris). */
-function Controls({ view, resetKey }: { view: View; resetKey: number }) {
+function Controls({ view, resetKey, frameRadius }: { view: View; resetKey: number; frameRadius: number }) {
   const { camera, gl, invalidate } = useThree()
   const ref = useRef<OrbitControls | null>(null)
 
@@ -142,14 +140,14 @@ function Controls({ view, resetKey }: { view: View; resetKey: number }) {
     if (!controls || !(camera instanceof PerspectiveCamera)) return
     const vFov = (camera.fov * Math.PI) / 180
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect)
-    const distance = FRAME_RADIUS / Math.sin(Math.min(vFov, hFov) / 2)
+    const distance = frameRadius / Math.sin(Math.min(vFov, hFov) / 2)
     const dir = new Vector3(...CAMERA[view]).normalize()
     camera.position.copy(dir.multiplyScalar(distance).add(new Vector3(...TARGET)))
     controls.target.set(...TARGET)
     controls.maxDistance = distance * 2.5
     controls.update()
     invalidate()
-  }, [view, resetKey, aspect, camera, invalidate])
+  }, [view, resetKey, aspect, frameRadius, camera, invalidate])
 
   return null
 }

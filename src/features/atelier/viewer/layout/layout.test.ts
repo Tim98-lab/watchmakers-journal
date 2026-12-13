@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { ETA_2824 } from '../../../../simulation/movements/eta2824'
 import { UNITAS_6497 } from '../../../../simulation/movements/unitas6497'
+import { ETA_2824_LAYOUT } from './eta2824'
 import { convexHull, hullOfCircles } from './hull'
+import { getMovementLayout } from './index'
+import { stageMetrics, TARGET_Y } from './stage'
 import type { Primitive } from './types'
 import { UNITAS_6497_LAYOUT as L } from './unitas6497'
 
@@ -27,9 +31,25 @@ function primitiveCentres(p: Primitive): readonly (readonly [number, number])[] 
   }
 }
 
-describe('Implantation 3D du Unitas 6497', () => {
-  const ids = new Set(UNITAS_6497.components.map((c) => c.id))
+/** Sommet d'une primitive. */
+function primitiveTop(p: Primitive): number {
+  return p.kind === 'cylinder' ? p.y1 : p.kind === 'gear' || p.kind === 'slab' ? p.y + p.thickness : primitiveY(p)
+}
+
+const CASES = [
+  { movement: UNITAS_6497, layout: L, radius: 36.6 / 2, height: 4.5 },
+  { movement: ETA_2824, layout: ETA_2824_LAYOUT, radius: 25.6 / 2, height: 4.6 },
+]
+
+describe.each(CASES)('Implantation 3D : $movement.name', ({ movement, layout: L, radius, height }) => {
+  const ids = new Set(movement.components.map((c) => c.id))
   const layoutIds = L.parts.map((p) => p.id)
+
+  it('est enregistrée et porte le diamètre documenté', () => {
+    expect(getMovementLayout(movement.id)).toBe(L)
+    expect(L.movementId).toBe(movement.id)
+    expect(L.plateRadius).toBeCloseTo(radius, 1)
+  })
 
   it('ne référence que des composants existants, une seule fois chacun', () => {
     for (const id of layoutIds) expect(ids, id).toContain(id)
@@ -37,9 +57,9 @@ describe('Implantation 3D du Unitas 6497', () => {
   })
 
   it('représente chaque composant (directement ou par ses pièces constitutives)', () => {
-    for (const c of UNITAS_6497.components) {
+    for (const c of movement.components) {
       const drawn = layoutIds.includes(c.id)
-      const children = UNITAS_6497.components.filter((p) => p.partOf === c.id)
+      const children = movement.components.filter((p) => p.partOf === c.id)
       const drawnThroughChildren = children.length > 0 && children.every((p) => layoutIds.includes(p.id))
       expect(drawn || drawnThroughChildren, c.id).toBe(true)
     }
@@ -64,13 +84,56 @@ describe('Implantation 3D du Unitas 6497', () => {
     }
   })
 
-  it('reste dans la hauteur documentée côté ponts (4,50 mm, avec tolérance d’illustration)', () => {
-    const top = Math.max(
-      ...L.parts.flatMap((part) =>
-        part.primitives.map((p) => (p.kind === 'cylinder' ? p.y1 : p.kind === 'gear' || p.kind === 'slab' ? p.y + p.thickness : primitiveY(p))),
-      ),
-    )
-    expect(top).toBeLessThanOrEqual(5)
+  it('reste dans la hauteur documentée côté ponts (avec tolérance d’illustration de 0,5 mm)', () => {
+    const top = Math.max(...L.parts.flatMap((part) => part.primitives.map(primitiveTop)))
+    expect(top).toBeLessThanOrEqual(height + 0.5)
+  })
+})
+
+describe('Implantation 3D de l’ETA 2824-2 : architecture', () => {
+  const part = (id: string) => ETA_2824_LAYOUT.parts.find((p) => p.id === id)!
+  const axis = (id: string): readonly [number, number] => {
+    const p = part(id).primitives.find((q) => q.kind === 'gear')
+    if (!p || p.kind !== 'gear') throw new Error(id)
+    return p.at
+  }
+
+  it('place la roue de seconde au centre et la roue intermédiaire hors du centre', () => {
+    expect(axis('roue-seconde')).toEqual([0, 0])
+    expect(Math.hypot(...axis('roue-intermediaire'))).toBeGreaterThan(2)
+  })
+
+  it('donne à la chaussée côté cadran un pignon de la roue intermédiaire', () => {
+    const pinions = part('roue-intermediaire').primitives.filter((p) => p.kind === 'gear' && p.y < 0)
+    expect(pinions).toHaveLength(1)
+  })
+
+  it('empile le dispositif automatique et la masse au-dessus de tous les ponts', () => {
+    const bridges = ['pont-barillet', 'pont-rouage', 'pont-ancre', 'pont-balancier-seul']
+    const bridgeTop = Math.max(...bridges.flatMap((id) => part(id).primitives.map(primitiveTop)))
+    const auto = ['pont-inferieur-automatique', 'bati-automatique', 'masse']
+    for (const id of auto) {
+      const bottom = Math.min(...part(id).primitives.map(primitiveY))
+      expect(bottom, id).toBeGreaterThan(bridgeTop)
+    }
+    // La masse, première pièce déposée, est la plus haute de la vue éclatée.
+    expect(part('masse').layer).toBeGreaterThan(part('bati-automatique').layer)
+  })
+})
+
+describe('Réglages de la scène', () => {
+  it('laisse inchangés ceux du 6497, pour lequel ils ont été choisis', () => {
+    const m = stageMetrics(L)
+    expect(m.explodeStep).toBeCloseTo(2.4, 9)
+    expect(m.frameRadius).toBeCloseTo(21, 9)
+  })
+
+  it('proportionne ceux du 2824-2 et cadre sa vue éclatée côté ponts', () => {
+    const m = stageMetrics(ETA_2824_LAYOUT)
+    expect(m.explodeStep).toBeCloseTo((2.4 * 12.8) / 18.3, 9)
+    expect(m.frameRadius).toBeLessThan(21)
+    const masse = ETA_2824_LAYOUT.parts.find((p) => p.id === 'masse')!
+    expect(4.6 + masse.layer * m.explodeStep - TARGET_Y).toBeLessThanOrEqual(m.frameRadius)
   })
 })
 

@@ -21,8 +21,10 @@ physique du mouvement. C'est un **modèle à règles** :
 | `model.ts` | Grandeurs pédagogiques, toutes rassemblées et signalées |
 | `report.ts` | Bilan : origine de chaque problème |
 
-Les règles et les cas d'atelier propres au Unitas 6497 sont dans
-`src/simulation/movements/unitas6497/intervention.ts`.
+Les règles et les cas d'atelier propres à chaque calibre sont dans `src/simulation/movements/<calibre>/intervention.ts`
+(Unitas 6497, ETA 2824-2). Le moteur ne contient aucune valeur propre à un calibre : fréquence, angle de levée,
+pièces à ne pas laver, organes qui retiennent le cliquet et chaîne du remontage automatique sont des règles
+déclarées par le calibre (`InterventionRules`).
 
 ## Les quatre origines d'un problème (CLAUDE.md §5.1)
 
@@ -54,8 +56,16 @@ Chaque règle est rattachée à une base : source documentaire ou principe horlo
 - **Vis à pas à gauche (roue de couronne, 5420)** : elle se dévisse dans le sens horaire. Forcée dans
   l'autre sens, son filetage s'abîme. Base : CT 6497-1. Une vis ordinaire tournée dans le mauvais sens se
   serre, sans dommage.
-- **Barillet** : il ne se lave pas ; s'il est très sale, on le remplace par une fourniture prélubrifiée.
-  Base : CT 6497-2.
+- **Pièces à ne pas laver** (règle `noWash`, propre au calibre) : s'il est très sale, l'organe est remplacé par
+  une fourniture prélubrifiée. L'erreur n'est pas signalée sur le moment : elle se révèle au
+  chronocomparateur, puis au bilan.
+  - Unitas 6497 : le barillet (CT 6497-2). Lavé, le ressort perd sa lubrification : perte d'amplitude.
+  - ETA 2824-2 : les deux roues d'inversion (CT 2824-2 de 2022, p. 17). Lavées, elles ne redressent plus le
+    mouvement de la masse : le remontage automatique ne se fait plus, le remontage par la tige reste possible.
+- **Remontage par la masse** (calibres automatiques) : le geste « Tourner la masse » arme le ressort si la
+  chaîne déclarée est complète (masse, dispositif automatique, rochet, cliquet, barillet) et si aucune de ses
+  pièces ne porte un défaut qui l'en empêche (roue d'inversion grippée, roulement de masse usé). Base :
+  principe horloger du remontage automatique ; la chaîne suit la nomenclature ETA.
 - **Nettoyage, inspection, remplacement, démagnétisation** : uniquement sur une pièce déposée.
 - **Inspection** : l'usure ne se voit que sur une pièce propre. La fatigue du ressort-moteur ne se juge pas
   à l'œil, barillet fermé.
@@ -66,10 +76,10 @@ Chaque règle est rattachée à une base : source documentaire ou principe horlo
 
 ## Chronocomparateur : modèle pédagogique
 
-**Documenté** (CT 6497-1) :
+**Documenté**, par calibre (règle `timing`) :
 
-- la fréquence, 18 000 A/h, soit une période de 0,4 s ;
-- l'angle de levée, 44°.
+- Unitas 6497 (CT 6497-1) : 18 000 A/h, soit une période de 0,4 s ; angle de levée 44° ;
+- ETA 2824-2 (CT 2824-2) : 28 800 A/h, soit une période de 0,25 s ; angle de levée 50°.
 
 **Principe physique réel.** L'appareil ne voit pas le balancier. Il mesure la durée du bruit de levée et en
 déduit l'amplitude à partir de l'angle de levée saisi. Pour un mouvement harmonique d'amplitude A et de
@@ -100,12 +110,23 @@ aussi pédagogiques.
 Les quatre cas sont fictifs : clients et pannes sont inventés. Les défauts eux-mêmes viennent de la
 nomenclature.
 
+**Unitas 6497**
+
 | Cas | Défauts | Ce qu'il fait travailler |
 |-----|---------|--------------------------|
 | Révision complète | aucun | La méthode : désarmer, nettoyer, huiler juste, régler |
 | Montre arrêtée | ressort-moteur cassé | Le diagnostic par le symptôme (remontage dans le vide), le remplacement du barillet |
 | Réserve de marche écourtée | pivot usé (roue moyenne), ressort fatigué | Une usure visible à l'inspection, l'autre seulement au chronocomparateur |
 | Forte avance | spiral magnétisé | La lecture de la trace, la démagnétisation |
+
+**ETA 2824-2**
+
+| Cas | Défauts | Ce qu'il fait travailler |
+|-----|---------|--------------------------|
+| Révision complète | aucun | La méthode, et une règle propre au calibre : ne pas laver les roues d'inversion |
+| Arrêts pendant la nuit | roue d'inversion grippée (usure) | Distinguer remontage par la tige et par la masse ; remplacer l'inverseur |
+| Masse qui frotte | roulement de masse usé (usure) | Une usure cachée par la saleté, visible à l'inspection après nettoyage |
+| Forte avance | spiral magnétisé | La même lecture qu'au 6497, à 4 Hz |
 
 ## Ce qui n'est pas simulé
 
