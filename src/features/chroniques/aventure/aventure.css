@@ -312,6 +312,25 @@
   }
 }
 
+/* Promeneur qui flâne lentement d'un côté à l'autre d'une galerie. */
+.scene-stroll {
+  animation: stroll 22s ease-in-out infinite alternate;
+}
+
+.scene-stroll--rev {
+  animation-direction: alternate-reverse;
+  animation-duration: 27s;
+}
+
+@keyframes stroll {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 46px 0;
+  }
+}
+
 @keyframes zzz {
   0% {
     opacity: 0;
@@ -335,7 +354,8 @@
   .scene-pendulum,
   .scene-flame,
   .scene-zzz,
-  .scene-star {
+  .scene-star,
+  .scene-stroll {
     animation: none;
   }
 }
@@ -1055,5 +1075,26 @@
   .overlay__sheet {
     border-bottom: 1px solid #7a5f33;
     border-radius: 10px;
+  }
+}
+
+/* Balancier d'étude (atelier Breguet) : oscillation lente et ample, à but démonstratif. */
+.scene-balance {
+  transform-box: view-box;
+  animation: balance-swing 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes balance-swing {
+  from {
+    transform: rotate(-55deg);
+  }
+  to {
+    transform: rotate(55deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-balance {
+    animation: none;
   }
 }

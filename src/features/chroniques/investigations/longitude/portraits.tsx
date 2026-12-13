@@ -1,17 +1,6 @@
-import type { ReactNode } from 'react'
 import type { Mood } from '../../engine/types'
+import { Bust } from '../../scenes/Bust'
 import { Brows, Eyes, Mouth } from '../../scenes/Face'
-
-const OUT = '#3b2414'
-
-/** Buste de dialogue (viewBox 200 × 240), sans cadre : il se pose au-dessus de la bande de texte. */
-function Bust({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <svg viewBox="0 0 200 240" role="img" aria-label={label} className="bust" stroke={OUT} strokeLinejoin="round" strokeLinecap="round">
-      {children}
-    </svg>
-  )
-}
 
 /** Margaret Penrose (personnage inventé) : élancée, bonnet de mousseline, sourcil sceptique. */
 export function PenrosePortrait({ mood = 'neutre' }: { mood?: Mood }) {

@@ -46,6 +46,11 @@ describe('enquêtes au format aventure', () => {
     checkBundle(longitude)
   })
 
+  it('le tourbillon est valide : références, solutions, zones tactiles, aucune impasse', async () => {
+    expect(hasAdventure('tourbillon')).toBe(true)
+    checkBundle((await import('./tourbillon')).bundle)
+  })
+
   it('la longitude se joue de bout en bout comme le ferait un joueur', () => {
     const adv = longitude.adventure
     let s: AdventureState = createState(adv, 0)

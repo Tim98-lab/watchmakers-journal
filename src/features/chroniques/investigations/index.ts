@@ -6,6 +6,7 @@ import type { AdventureBundle } from './types'
  */
 const LOADERS: Readonly<Record<string, () => Promise<AdventureBundle>>> = {
   longitude: () => import('./longitude').then((m) => m.bundle),
+  tourbillon: () => import('./tourbillon').then((m) => m.bundle),
 }
 
 export function hasAdventure(id: string): boolean {

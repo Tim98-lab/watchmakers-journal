@@ -1,7 +1,8 @@
 # Chroniques — Conception de l'enquête 2 : « L'invention du tourbillon »
 
-**Statut : proposition à valider.** Aucune scène ne sera développée avant validation, et avant l'achèvement
-de « Le secret de la longitude », qui sert de référence (CLAUDE.md, phase 6).
+**Statut : réalisée et jouable (13 décembre 2026) ; 5 lieux, 7 personnages, 9 énigmes, vérifiée par tests automatiques et captures iPhone. Reste à la faire jouer par un humain.** Données de jeu :
+`src/features/chroniques/investigations/tourbillon/adventure.ts`. Les faits du §11 ont été vérifiés ; voir §13
+pour les résultats et les écarts avec la proposition initiale.
 
 Le moteur, la sauvegarde, le mérite, le carnet et l'interface sont ceux de la longitude
 (`conception-longitude.md`, §2). Cette enquête n'ajoute que des données, des décors et des portraits.
@@ -297,3 +298,25 @@ aides progressives.
 ## 12. Évolutions du moteur nécessaires
 
 Aucune : les types d'énigmes (numérique, sélection, preuves) et les présentations d'indices existent déjà.
+
+## 13. Résultats de la vérification (décembre 2026) et choix de réalisation
+
+| # | Question | Résultat | Choix dans le jeu |
+|---|---|---|---|
+| 1 | Numéro de l'atelier quai de l'Horloge | Présence en 1801 établie (installé depuis 1775, exil de 1793 à 1795) ; numéro divergent selon les sources (39 aujourd'hui, 51 cité ailleurs). | « Quai de l'Horloge », sans numéro. |
+| 2 | Antoine-Louis chez Arnold | Séjour en Angleterre mentionné, dates non établies. | Non évoqué. |
+| 3 | Berthoud en 1801 | Horloger mécanicien de la Marine (depuis 1770), membre de l'Institut (1795) ; mort à Groslay en 1807. Appartenance au Bureau des longitudes non établie ; résidence en 1801 non établie. | Fonctions établies seulement ; cabinet présenté comme reconstitution sans lieu. |
+| 4 | Bureau des brevets | Dépôt sous pli cacheté au secrétariat de la préfecture de la Seine, lettre au ministre de l'Intérieur (maison Breguet) ; délivrance sans examen préalable (loi de 1791). Localisation d'un « bureau » en 1801 non établie. | Lieu présenté comme reconstitution, sans adresse ; faits du dépôt dans la description. |
+| 5 | Canon du Palais-Royal ; temps moyen | Canon installé en 1786 (sources de vulgarisation concordantes) ; date du passage au temps moyen à Paris discutée (1816 ou 1826). | Non utilisés comme faits ; la pendule de Siffert est réglée « au signal que donne le soleil ». |
+| 6 | Dates du brevet ; Arnold n° 11 | Délivrance le 7 messidor an IX (26 juin 1801), pour dix ans : établi. Dépôt : 26 décembre 1800 (maison Breguet) ou 24 décembre (autre source). Date du montage du tourbillon sur l'Arnold n° 11 non établie. | Énigme 6 sur le 5 nivôse (26 décembre), avec une note signalant l'autre date. L'Arnold n° 11 n'apparaît qu'à l'épilogue (inscription de 1808). |
+| 7 | Suspension à la Cardan chez Berthoud | Établie au moins pour l'horloge marine n° 12 (1774, MIH, La Chaux-de-Fonds). | Principe présenté de façon générale ; l'horloge du décor est une reconstitution. |
+| 8 | Tourbillon avant le brevet | Le n° 282, premier tourbillon connu, commencé en 1796, achevé vers 1800, resté dans la maison jusqu'en 1832. 40 tourbillons produits de 1796 à 1829 ; 35 vendus de 1805 à 1823. | Note au registre de l'atelier ; chiffres à l'épilogue. |
+
+Sources lues : pages de la maison Breguet (brevet, *Quai de l'Horloge* n° 10, « The tourbillons of the inventor »,
+« Marine chronometry and maritime navigation »), Dictionnaire historique de la Suisse (Breguet, Berthoud), IMCCE
+(fondateurs du Bureau des longitudes), collection du MIH (horloge marine n° 12), notice du British Museum
+relayée par Google Arts & Culture.
+
+**Écart avec la proposition :** Lemaire annonçait « vingt secondes » par jour, alors que son carnet donne 10 s
+de jour et rien la nuit : il dit désormais « dix secondes ». Les 20 s/j restent la réponse de l'énigme 1
+(marche si la montre restait debout vingt-quatre heures).
