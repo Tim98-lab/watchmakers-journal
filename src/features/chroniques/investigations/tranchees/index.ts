@@ -26,4 +26,12 @@ export const bundle: AdventureBundle = {
     davies: DaviesPortrait,
   },
   map: SommeMap,
+  voices: {
+    germaine: { pitch: 210, wave: 'triangle', color: 1, rate: 0.95 },
+    hale: { pitch: 145, wave: 'triangle', color: 1.02, rate: 1.05 },
+    roussel: { pitch: 118, wave: 'square', color: 0.9 },
+    pike: { pitch: 100, wave: 'sawtooth', color: 0.85, rate: 0.95 },
+    laing: { pitch: 230, wave: 'triangle', color: 1.05 },
+    davies: { pitch: 150, wave: 'square', color: 1, rate: 1.15 },
+  },
 }

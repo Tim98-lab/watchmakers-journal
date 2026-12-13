@@ -25,4 +25,9 @@ export const bundle: AdventureBundle = {
     odile: OdilePortrait,
   },
   map: ArreteeMap,
+  voices: {
+    helene: { pitch: 220, wave: 'triangle', color: 1, rate: 1.05 },
+    julien: { pitch: 135, wave: 'triangle', color: 0.95, rate: 0.9 },
+    odile: { pitch: 200, wave: 'square', color: 0.95, rate: 0.95 },
+  },
 }

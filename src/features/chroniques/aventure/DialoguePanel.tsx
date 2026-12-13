@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { RichText } from '../../../components/editorial/RichText'
+import { audio, type VoiceProfile } from '../../../services/audio'
 import type { Character, Clue, Line, Mood, Topic } from '../engine/types'
 import type { Portrait } from '../investigations/types'
 import { NatureChip } from './NatureChip'
@@ -13,6 +14,8 @@ interface DialoguePanelProps {
   talked: readonly string[]
   clues: readonly Clue[]
   speakerName: (id: string) => string
+  /** Voix babillée de l'orateur (null : narration, sans voix). */
+  voiceOf: (id: string) => VoiceProfile | null
   onTopic: (topicId: string) => void
   onPresent: (clueId: string) => void
   onLinesDone: () => void
@@ -28,7 +31,7 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.
  * Réplique qui s'écrit progressivement. Un premier toucher l'affiche en entier,
  * le suivant passe à la réplique suivante. Remontée (clé) à chaque réplique.
  */
-function LineBubble({ line, speaker, last, onNext }: { line: Line; speaker: string; last: boolean; onNext: () => void }) {
+function LineBubble({ line, speaker, voice, last, onNext }: { line: Line; speaker: string; voice: VoiceProfile | null; last: boolean; onNext: () => void }) {
   const plain = line.text.replace(/\*\*|\*/g, '')
   const [count, setCount] = useState(() => (reducedMotion() ? plain.length : 0))
   const typing = count < plain.length
@@ -38,6 +41,14 @@ function LineBubble({ line, speaker, last, onNext }: { line: Line; speaker: stri
     const t = window.setInterval(() => setCount((c) => Math.min(plain.length, c + 1)), 1000 / CHARS_PER_SECOND)
     return () => window.clearInterval(t)
   }, [typing, plain.length])
+
+  // Voix babillée : une syllabe par lettre qui s'écrit ; les questions montent en fin de phrase.
+  useEffect(() => {
+    if (!voice || count === 0 || count > plain.length) return
+    const progress = count / plain.length
+    const rise = plain.trimEnd().endsWith('?') && progress > 0.7 ? (progress - 0.7) / 0.3 : 0
+    audio.babble(plain[count - 1]!, voice, line.mood ?? 'neutre', rise)
+  }, [count, plain, voice, line.mood])
 
   return (
     <button
@@ -101,7 +112,14 @@ export function DialoguePanel(props: DialoguePanelProps) {
       </div>
 
       {line ? (
-        <LineBubble key={`${index}-${line.text.length}`} line={line} speaker={speakerName(line.speaker)} last={!lines || index === lines.length - 1} onNext={next} />
+        <LineBubble
+          key={`${index}-${line.text.length}`}
+          line={line}
+          speaker={speakerName(line.speaker)}
+          voice={props.voiceOf(line.speaker)}
+          last={!lines || index === lines.length - 1}
+          onNext={next}
+        />
       ) : presenting ? (
         <div className="dialogue__choices">
           <p className="dialogue__prompt">Quel indice présenter ?</p>

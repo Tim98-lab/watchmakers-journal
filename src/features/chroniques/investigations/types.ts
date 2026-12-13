@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { VoiceProfile } from '../../../services/audio'
 import type { Adventure, Mood } from '../engine/types'
 
 /** Portrait de dialogue : buste dont l'expression suit la réplique. */
@@ -12,6 +13,8 @@ export interface AdventureBundle {
   portraits: Readonly<Record<string, Portrait>>
   /** Fond de carte ; les lieux y sont placés en pourcentage (Location.map). */
   map: ComponentType
+  /** Voix babillée de chaque personnage (à défaut : une voix déduite de son identifiant). */
+  voices?: Readonly<Record<string, VoiceProfile>>
 }
 
 /** Taille du repère des décors. */

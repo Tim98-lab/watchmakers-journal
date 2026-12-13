@@ -15,6 +15,7 @@ function checkBundle(b: AdventureBundle) {
   expect(validateAdventure(adv)).toEqual([])
   for (const l of adv.locations) expect(b.scenes[l.id], `décor ${l.id}`).toBeDefined()
   for (const c of adv.characters) expect(b.portraits[c.id], `portrait ${c.id}`).toBeDefined()
+  for (const c of adv.characters) expect(b.voices?.[c.id], `voix ${c.id}`).toBeDefined()
   const zones = [...adv.hotspots.map((h) => ({ id: h.id, shape: h.shape })), ...adv.characters.map((c) => ({ id: c.id, shape: c.figure ?? [] }))]
   for (const z of zones) {
     const xs = z.shape.map((p) => p[0])

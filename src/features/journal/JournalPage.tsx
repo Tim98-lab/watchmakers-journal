@@ -1,3 +1,4 @@
+import { SoundSettings } from '../../components/audio/SoundSettings'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { PaperCard } from '../../components/ui/PaperCard'
 import { getModule } from '../../data/modules'
@@ -69,6 +70,8 @@ export function JournalPage() {
           d’accueil protège mieux les données.
         </p>
       </PaperCard>
+
+      <SoundSettings />
 
       <section className="section" aria-labelledby="sauvegarde-title">
         <h2 id="sauvegarde-title" className="section-title">

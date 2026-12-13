@@ -22,6 +22,8 @@ import { ToolContext, ToolRail, type Pending } from './Toolbox'
 import { ToolIcon } from './ToolIcons'
 import { gesture, reachable, rootOf, trayReady, type Gesture, type ToolId } from './tools'
 import { TrayStrip } from './TrayStrip'
+import { audio } from '../../../services/audio'
+import { benchSound } from './sounds'
 import './bench.css'
 
 const MovementStage = lazy(() => import('../viewer/MovementStage'))
@@ -190,6 +192,10 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
     setState(s)
     setFlashes(next)
     if (fxTool && ops.length > 0) setFx({ id: flashId.current, tool: fxTool, reverse })
+    const sound = benchSound(movement, actions, entries)
+    if (sound) audio.sfx(sound)
+    if (next.some((f) => f.kind === 'objectif')) audio.sfx('objective', 0.4)
+    else if (next.some((f) => f.kind === 'serie')) audio.sfx('streak', 0.4)
   }
   const dispatch = (action: InterventionAction) => run([action], null)
 
@@ -205,6 +211,7 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
     setSheet((s) => (s === 'min' ? 'mi' : s))
   }
   const chooseTool = (t: ToolId) => {
+    if (t !== tool) audio.sfx('tap')
     setTool(t)
     setPending(null)
     if (t !== 'main') setSheet('min')

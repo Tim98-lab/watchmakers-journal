@@ -13,6 +13,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import './styles/global.css'
 
 import { router } from './router'
+import { audio } from './services/audio'
 import { setPersistence } from './services/progress/answers'
 import { requestPersistentStorage } from './services/storage/persistence'
 import { deleteAnswers, loadAnswers, putAnswer } from './services/storage/repositories'
@@ -35,3 +36,6 @@ void requestPersistentStorage()
 // Progression de l'Académie et des Chroniques : conservée dans la base locale.
 // Si IndexedDB est indisponible (navigation privée stricte), elle reste valable pour la session.
 setPersistence({ load: loadAnswers, put: putAnswer, remove: deleteAnswers }).catch(() => undefined)
+
+// Son synthétisé : réglages chargés maintenant, contexte audio créé au premier toucher.
+audio.install()

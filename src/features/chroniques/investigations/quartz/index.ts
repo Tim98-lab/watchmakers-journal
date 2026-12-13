@@ -26,4 +26,12 @@ export const bundle: AdventureBundle = {
     redacteur: RedacteurPortrait,
   },
   map: QuartzMap,
+  voices: {
+    fumiko: { pitch: 215, wave: 'triangle', color: 0.98, rate: 0.95 },
+    shota: { pitch: 160, wave: 'square', color: 1.08, rate: 1.2 },
+    tanabe: { pitch: 125, wave: 'triangle', color: 0.95, rate: 0.85 },
+    mori: { pitch: 235, wave: 'triangle', color: 1.05, rate: 1.1 },
+    jaquet: { pitch: 120, wave: 'triangle', color: 0.92, rate: 0.9 },
+    redacteur: { pitch: 108, wave: 'sawtooth', color: 0.88, rate: 1.15 },
+  },
 }

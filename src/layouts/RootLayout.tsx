@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router'
+import { SoundToggle } from '../components/audio/SoundToggle'
 import { TabBar } from '../components/navigation/TabBar'
+import { MUSIC_PRIORITY, useMusic } from '../services/audio'
 import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { UpdatePrompt } from '../services/pwa/UpdatePrompt'
 import './RootLayout.css'
@@ -11,6 +13,8 @@ export function RootLayout() {
   const online = useOnlineStatus()
   const loading = useNavigation().state === 'loading'
   const isHome = location.pathname === '/'
+  // Ambiance de fond : l'établi a la sienne ; les enquêtes et énigmes la remplacent (priorité plus haute).
+  useMusic(location.pathname.startsWith('/atelier') ? 'atelier' : 'accueil', MUSIC_PRIORITY.page)
 
   return (
     <div className="layout">
@@ -31,6 +35,7 @@ export function RootLayout() {
             Hors connexion
           </span>
         )}
+        <SoundToggle />
         {/* Chargement d'un module à la demande : filet de laiton sous l'en-tête. */}
         <span className={`layout__progress${loading ? ' layout__progress--active' : ''}`} aria-hidden="true" />
         {loading && <span className="visually-hidden" role="status">Chargement…</span>}

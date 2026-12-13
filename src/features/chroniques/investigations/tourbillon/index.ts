@@ -35,4 +35,13 @@ export const bundle: AdventureBundle = {
     berthoud: BerthoudPortrait,
   },
   map: ParisMap,
+  voices: {
+    lemaire: { pitch: 118, wave: 'sawtooth', color: 0.9, rate: 1.1 },
+    baptiste: { pitch: 150, wave: 'triangle', color: 1.05, rate: 1.15 },
+    siffert: { pitch: 125, wave: 'triangle', color: 0.95 },
+    breguet: { pitch: 115, wave: 'triangle', color: 0.92, rate: 0.85 },
+    antoine: { pitch: 145, wave: 'triangle', color: 1.02 },
+    commis: { pitch: 135, wave: 'square', color: 0.98, rate: 0.9 },
+    berthoud: { pitch: 105, wave: 'triangle', color: 0.88, rate: 0.8 },
+  },
 }

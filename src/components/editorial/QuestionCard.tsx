@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { audio } from '../../services/audio'
 import type { Question } from '../../types/editorial'
 import { RichText } from './RichText'
 import './editorial.css'
@@ -35,7 +36,10 @@ export function QuestionCard({ question, number, selected, onSelect }: QuestionC
                 className={`quiz__choice${state}`}
                 disabled={answered}
                 aria-pressed={selected === i}
-                onClick={() => onSelect(i)}
+                onClick={() => {
+                  audio.sfx(i === question.answer ? 'solved' : 'wrong')
+                  onSelect(i)
+                }}
               >
                 <span className="quiz__letter mono" aria-hidden="true">
                   {String.fromCharCode(65 + i)}

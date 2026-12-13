@@ -7,6 +7,7 @@ import { RichText } from '../../../components/editorial/RichText'
 import { SourceList } from '../../../components/editorial/SourceList'
 import '../../../components/editorial/editorial.css'
 import { NotFoundPage } from '../../../pages/NotFoundPage'
+import { MUSIC_PRIORITY, PLAYER_VOICE, audio, fallbackVoice, useMusic, type SfxId } from '../../../services/audio'
 import {
   charactersAt,
   currentChapter,
@@ -38,6 +39,26 @@ type Sheet = { kind: 'none' } | { kind: 'puzzle'; id: string } | { kind: 'notebo
 interface Toast {
   id: number
   text: string
+}
+
+/** Bruitage d'une action : l'événement le plus marquant l'emporte, sinon le geste lui-même. */
+function soundFor(a: AdventureAction, r: ActionResult | null): SfxId | null {
+  if (!r || r.refused) return null
+  const kinds = new Set(r.events.map((e) => e.kind))
+  for (const [kind, sound] of [
+    ['finished', 'finished'],
+    ['solved', 'solved'],
+    ['wrong', 'wrong'],
+    ['location', 'location'],
+    ['chapter', 'chapter'],
+    ['clue', 'clue'],
+  ] as const) {
+    if (kinds.has(kind)) return sound
+  }
+  if (a.type === 'hint') return 'hint'
+  if (a.type === 'reveal') return 'page'
+  if (a.type === 'examine') return 'examine'
+  return null
 }
 
 export function AventurePage() {
@@ -127,7 +148,28 @@ function GameView({ bundle, game, state }: { bundle: AdventureBundle; game: Adve
     [describe],
   )
 
-  const act = useCallback((a: AdventureAction) => announce(game.dispatch(a)), [announce, game])
+  const act = useCallback(
+    (a: AdventureAction) => {
+      const r = announce(game.dispatch(a))
+      const sound = soundFor(a, r)
+      if (sound) audio.sfx(sound)
+      return r
+    },
+    [announce, game],
+  )
+
+  // Ambiances : celle de l'époque, puis l'énigme ou la conclusion par-dessus.
+  useMusic(adv.id, MUSIC_PRIORITY.enquete)
+  useMusic('enigme', MUSIC_PRIORITY.enigme, sheet.kind === 'puzzle')
+  useMusic('fin', MUSIC_PRIORITY.fin, sheet.kind === 'ending')
+  useEffect(() => {
+    if (['notebook', 'map', 'document', 'puzzle'].includes(sheet.kind)) audio.sfx('page')
+  }, [sheet.kind])
+
+  const voiceOf = useCallback(
+    (id: string) => (id === 'recit' ? null : id === 'vous' ? PLAYER_VOICE : (bundle.voices?.[id] ?? fallbackVoice(id))),
+    [bundle],
+  )
 
   // Sur iPhone, le panneau (dialogue, examen) passe sous le décor : on l'amène à l'écran.
   const panelRef = useRef<HTMLDivElement>(null)
@@ -145,6 +187,7 @@ function GameView({ bundle, game, state }: { bundle: AdventureBundle; game: Adve
     setSheet({ kind: 'none' })
     setPanel({ kind: 'idle' })
     setJourney(dest?.journey ?? `En route vers ${dest?.name ?? ''}…`)
+    audio.sfx('travel')
     window.setTimeout(() => {
       act({ type: 'travel', location: id })
       setJourney(null)
@@ -247,6 +290,7 @@ function GameView({ bundle, game, state }: { bundle: AdventureBundle; game: Adve
             talked={state.talked}
             clues={ownedClues}
             speakerName={speakerName}
+            voiceOf={voiceOf}
             onTopic={(t) => {
               const r = act({ type: 'talk', character: talking.id, topic: t })
               if (r && !r.refused) setPanel({ kind: 'talk', id: talking.id, lines: r.lines ?? null })

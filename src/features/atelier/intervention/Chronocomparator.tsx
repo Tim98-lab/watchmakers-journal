@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { audio } from '../../../services/audio'
 import { checkAction } from '../../../simulation/engine/intervention'
 import { LIFT_ANGLE_DEG } from '../../../simulation/engine/model'
 import { POSITION_LABEL, measure, type Position, type TimingResult } from '../../../simulation/engine/timing'
@@ -29,6 +30,14 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
 
   const result = listening ? measure(movement, rules, scenario, state, { position, liftAngle, sample }) : null
   const reason = (action: InterventionAction) => checkAction(movement, rules, state, action)
+
+  // Battements audibles : tic et tac à la fréquence du calibre, le tac décalé du défaut de repère.
+  const frequency = movement.specs.find((s) => s.label === 'Fréquence')?.value ?? ''
+  // « 18 000 alternances/heure (2,5 Hz) » : seul le premier nombre compte.
+  const beatsPerHour = Number(/^[\d\s ]+/.exec(frequency)?.[0].replace(/\D/g, '')) || 18000
+  const running = result?.running ?? false
+  const beatError = result?.beatError ?? 0
+  useEffect(() => (running ? audio.ticking(beatsPerHour, beatError) : undefined), [running, beatsPerHour, beatError])
 
   return (
     <section className="section chrono" aria-labelledby="chrono-title">
