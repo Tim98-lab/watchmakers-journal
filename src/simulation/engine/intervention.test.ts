@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { UNITAS_6497 as M } from '../movements/unitas6497'
 import { UNITAS_6497_RULES as R, UNITAS_6497_SCENARIOS } from '../movements/unitas6497/intervention'
 import { applyAction, checkAction, createIntervention } from './intervention'
-import { LIFT_ANGLE_DEG, REFERENCE_AMPLITUDE, REGULATOR_STEP_RATE, VERTICAL_AMPLITUDE_LOSS } from './model'
+import { REFERENCE_AMPLITUDE, REGULATOR_STEP_RATE, VERTICAL_AMPLITUDE_LOSS } from './model'
 import { buildReport } from './report'
 import { amplitudeFromLift, liftDurationMs, measure } from './timing'
 import type { LubricantId } from '../types'
@@ -273,10 +273,11 @@ describe('Bilan', () => {
 
 describe('Chronocomparateur', () => {
   it('déduit l’amplitude de la durée de levée et de l’angle de levée saisi', () => {
-    const t = liftDurationMs(270)
-    expect(amplitudeFromLift(t, LIFT_ANGLE_DEG)).toBeCloseTo(270, 6)
+    const { liftAngleDeg: LIFT, periodS: T } = R.timing
+    const t = liftDurationMs(270, LIFT, T)
+    expect(amplitudeFromLift(t, LIFT, T)).toBeCloseTo(270, 6)
     // Angle de levée saisi trop grand : amplitude affichée surestimée, proportionnellement.
-    expect(amplitudeFromLift(t, 52)).toBeCloseTo((270 * 52) / LIFT_ANGLE_DEG, 6)
+    expect(amplitudeFromLift(t, 52, T)).toBeCloseTo((270 * 52) / LIFT, 6)
   })
 
   it('affiche une amplitude faussée si l’angle de levée saisi est erroné', () => {

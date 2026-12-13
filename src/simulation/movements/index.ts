@@ -2,6 +2,7 @@ import type { CalibreId } from '../../types/calibre'
 import type { ComponentCategory, DefectOrigin, LinkKind, MovementDefinition } from '../types'
 import type { InterventionRules, Scenario } from '../engine/types'
 import { ETA_2824 } from './eta2824'
+import { ETA_2824_RULES, ETA_2824_SCENARIOS } from './eta2824/intervention'
 import { UNITAS_6497 } from './unitas6497'
 import { UNITAS_6497_RULES, UNITAS_6497_SCENARIOS } from './unitas6497/intervention'
 
@@ -22,6 +23,7 @@ export interface MovementIntervention {
 
 const INTERVENTIONS: Partial<Record<CalibreId, MovementIntervention>> = {
   'unitas-6497': { rules: UNITAS_6497_RULES, scenarios: UNITAS_6497_SCENARIOS },
+  'eta-2824-2': { rules: ETA_2824_RULES, scenarios: ETA_2824_SCENARIOS },
 }
 
 /** Règles et cas d'atelier d'un calibre, s'il est ouvert à l'intervention. */

@@ -1,3 +1,4 @@
+import { WASHED_BARREL_LOSS } from '../../engine/model'
 import type { InterventionRules, Scenario } from '../../engine/types'
 
 /**
@@ -14,14 +15,21 @@ export const UNITAS_6497_RULES: InterventionRules = {
   escapeWheel: 'roue-echappement',
   trainBridge: 'pont-rouage',
   trainBridgeVictim: 'roue-moyenne',
-  barrel: {
-    id: 'barillet',
-    washingBasis: {
-      kind: 'source',
-      sourceId: 'ct-6497-2',
-      detail: 'barillet : ne pas laver ; remplacer par une fourniture prélubrifiée s’il est très sale',
+  barrel: { id: 'barillet' },
+  noWash: [
+    {
+      id: 'barillet',
+      basis: {
+        kind: 'source',
+        sourceId: 'ct-6497-2',
+        detail: 'barillet : ne pas laver ; remplacer par une fourniture prélubrifiée s’il est très sale',
+      },
+      error: 'barillet-lave',
+      text: 'Barillet lavé : la source prescrit de ne pas le laver et de le remplacer par une fourniture prélubrifiée s’il est très sale.',
+      amplitudeLoss: WASHED_BARREL_LOSS,
+      amplitudeLabel: 'Barillet lavé : ressort privé de sa lubrification',
     },
-  },
+  ],
   stem: 'tige-remontoir',
   windingChain: [
     'tige-remontoir',
@@ -65,6 +73,8 @@ export const UNITAS_6497_RULES: InterventionRules = {
   balance: 'balancier',
   balanceBridge: 'pont-balancier',
   leftHandScrews: ['vis-roue-couronne'],
+  // 18 000 A/h : 2,5 périodes par seconde, soit 0,4 s ; angle de levée de 44°.
+  timing: { periodS: 0.4, liftAngleDeg: 44, basis: { kind: 'source', sourceId: 'ct-6497-1', detail: '18’000 A/h ; angle de levée 44°' } },
 }
 
 /**

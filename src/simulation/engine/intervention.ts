@@ -114,6 +114,15 @@ export function checkAction(
       return null
     }
 
+    case 'masse': {
+      if (!rules.automatic) return 'Ce calibre n’a pas de remontage automatique.'
+      if (!mounted.has(rules.automatic.weight)) return 'La masse oscillante n’est pas en place.'
+      if (state.wound) return 'Le ressort-moteur est déjà armé.'
+      const missing = rules.automatic.chain.filter((id) => !mounted.has(id))
+      if (missing.length > 0) return `Remontage automatique impossible : manque ${names(movement, missing)}.`
+      return null
+    }
+
     case 'raquette':
     case 'porte-piton':
       if (!mounted.has(rules.balance) || !mounted.has(rules.balanceBridge))
@@ -235,6 +244,18 @@ export function applyAction(
       break
     }
 
+    case 'masse': {
+      const blocking = autoWindingBlock(movement, rules, s)
+      if (blocking) {
+        if (blocking.defect) blocking.defect.discovered = true
+        d.log('constat', blocking.message, blocking.componentId)
+      } else {
+        s.wound = true
+        d.log('operation', 'Masse tournée à la main : le dispositif automatique arme le ressort-moteur.', rules.automatic?.weight)
+      }
+      break
+    }
+
     case 'raquette':
       s.regulatorSteps += action.delta
       d.log('operation', `Raquette déplacée d’un cran vers ${action.delta > 0 ? 'l’avance' : 'le retard'}.`)
@@ -258,7 +279,7 @@ export function applyAction(
       break
 
     case 'inspecter':
-      inspect(d, action.componentId)
+      inspect(d, rules, action.componentId)
       break
 
     case 'remplacer':
@@ -340,8 +361,15 @@ function remove(d: Draft, rules: InterventionRules, id: string, direction: 'anti
 
   // Dépose sous tension : le ressort-moteur se libère de façon incontrôlée.
   if (s.wound) {
-    if (id === rules.click) {
-      d.error('depose-sous-tension', id, 'Cliquet déposé ressort armé : le rochet repart violemment.', true)
+    if ((rules.clickHolders ?? [rules.click]).includes(id)) {
+      d.error(
+        'depose-sous-tension',
+        id,
+        id === rules.click
+          ? 'Cliquet déposé ressort armé : le rochet repart violemment.'
+          : `${c.name} déposé ressort armé : le cliquet n’est plus tenu, le rochet repart violemment.`,
+        true,
+      )
       d.damage(rules.clickSpring, 'ressort-perdu', 'Le ressort de cliquet est déformé par le désarmement brutal.')
       s.wound = false
     } else if (id === rules.pallet) {
@@ -363,7 +391,7 @@ function install(d: Draft, rules: InterventionRules, id: string) {
   const { movement, state: s } = d
   const c = getComponent(movement, id)!
   const part = s.parts[id]!
-  if (!part.clean && id !== rules.barrel.id) {
+  if (!part.clean && !rules.noWash.some((r) => r.id === id)) {
     d.error('piece-sale-remontee', id, `${c.name} remonté sans nettoyage.`, true)
   }
   const known = withSubparts(movement, id).flatMap((pid) => s.parts[pid]!.defects.filter((x) => x.discovered))
@@ -380,20 +408,16 @@ function clean(d: Draft, rules: InterventionRules, id: string) {
     p.contaminated = false
     p.lubrication = p.lubrication.map(() => 'sec')
   })
-  if (id === rules.barrel.id) {
+  const rule = rules.noWash.find((r) => r.id === id)
+  if (rule) {
     d.each(id, (p) => (p.washed = true))
-    d.error(
-      'barillet-lave',
-      id,
-      'Barillet lavé : la source prescrit de ne pas le laver et de le remplacer par une fourniture prélubrifiée s’il est très sale.',
-      false,
-      rules.barrel.washingBasis,
-    )
+    // Pas de signal immédiat : l'erreur apparaît au bilan (et ses effets à l'usage).
+    d.error(rule.error, id, rule.text, false, rule.basis)
   }
   d.log('operation', `${c.name} nettoyé.`, id)
 }
 
-function inspect(d: Draft, id: string) {
+function inspect(d: Draft, rules: InterventionRules, id: string) {
   const { movement, state: s } = d
   const c = getComponent(movement, id)!
   let found = 0
@@ -406,8 +430,9 @@ function inspect(d: Draft, id: string) {
       if (!def) continue
       // Le ressort-moteur fatigué ne se juge pas à l'œil, barillet fermé.
       if (defect.id === 'ressort-fatigue') continue
-      // L'usure fine ne se voit pas sur une pièce encrassée.
-      if (defect.origin === 'usure' && !part.clean) {
+      // L'usure fine ne se voit pas sur une pièce encrassée. Une pièce qu'on ne lave pas se juge
+      // à son fonctionnement (une roue d'inversion tourne librement dans un sens, pas dans l'autre).
+      if (defect.origin === 'usure' && !part.clean && !rules.noWash.some((r) => r.id === id)) {
         hiddenByDirt = true
         continue
       }
@@ -430,6 +455,26 @@ function windingBlock(movement: MovementDefinition, rules: InterventionRules, s:
       const effect = DEFECT_EFFECTS[defect.id]
       if (effect?.preventsWinding) return { componentId: id, defect, message: effect.preventsWinding }
     }
+  }
+  return null
+}
+
+/** Défaut qui empêche la masse d'armer le ressort (remontage automatique). */
+function autoWindingBlock(movement: MovementDefinition, rules: InterventionRules, s: InterventionState) {
+  if (!rules.automatic) return null
+  for (const id of rules.automatic.chain) {
+    for (const pid of withSubparts(movement, id)) {
+      for (const defect of s.parts[pid]?.defects ?? []) {
+        // Défauts du dispositif automatique, et ceux du barillet ou du cliquet qui empêchent tout armage.
+        const effect = DEFECT_EFFECTS[defect.id]
+        const message = effect?.preventsAutoWinding ?? effect?.preventsWinding
+        if (message) return { componentId: pid, defect, message }
+      }
+    }
+  }
+  for (const rule of rules.noWash) {
+    if (rule.preventsAutoWinding && s.parts[rule.id]?.mounted && s.parts[rule.id]?.washed)
+      return { componentId: rule.id, defect: null, message: rule.preventsAutoWinding }
   }
   return null
 }

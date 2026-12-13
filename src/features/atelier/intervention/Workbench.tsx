@@ -481,6 +481,8 @@ export function Workbench({ session, movement, layout, rules, scenario, onLeave 
           wound={state.wound}
           onDesarmer={() => run([{ type: 'desarmer' }], 'cle')}
           onRemonter={() => run([{ type: 'remonter' }], 'cle')}
+          automatic={!!rules.automatic}
+          onMasse={() => run([{ type: 'masse' }], 'cle')}
         />
         <ToolRail tool={tool} onTool={chooseTool} />
         <TrayStrip

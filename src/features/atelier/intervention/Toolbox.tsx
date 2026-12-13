@@ -46,6 +46,9 @@ interface ToolContextProps {
   wound: boolean
   onDesarmer: () => void
   onRemonter: () => void
+  /** Calibre automatique : la masse peut être tournée à la main. */
+  automatic: boolean
+  onMasse: () => void
 }
 
 /**
@@ -135,6 +138,11 @@ export function ToolContext(p: ToolContextProps) {
           <button type="button" className={`toolctx__btn${p.wound ? ' is-unavailable' : ''}`} aria-disabled={p.wound} onClick={p.onRemonter}>
             Armer
           </button>
+          {p.automatic && (
+            <button type="button" className={`toolctx__btn${p.wound ? ' is-unavailable' : ''}`} aria-disabled={p.wound} onClick={p.onMasse}>
+              Tourner la masse
+            </button>
+          )}
         </div>
       )}
 

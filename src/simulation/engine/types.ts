@@ -24,8 +24,18 @@ export interface InterventionRules {
   /** Pont de rouage : sa dépose sous tension met les pivots en charge. */
   trainBridge: string
   trainBridgeVictim: string
-  /** Barillet complet : ne se lave pas ; se remplace par une fourniture prélubrifiée. */
-  barrel: { id: string; washingBasis: Basis }
+  /** Barillet complet (organe moteur : ses défauts bloquent le remontage). */
+  barrel: { id: string }
+  /**
+   * Pièces que la source interdit de laver (6497 : barillet ; 2824-2 : roues d'inversion).
+   * Elles se remontent telles quelles ou se remplacent par une fourniture prélubrifiée.
+   */
+  noWash: readonly NoWashRule[]
+  /**
+   * Pièces dont la dépose, ressort armé, libère le cliquet (le cliquet lui-même, et son
+   * ressort quand il se pose après lui). Par défaut : le cliquet seul.
+   */
+  clickHolders?: readonly string[]
   stem: string
   /** Pièces nécessaires pour remonter le ressort par la tige. */
   windingChain: readonly string[]
@@ -38,6 +48,30 @@ export interface InterventionRules {
   balanceBridge: string
   /** Vis à pas à gauche. */
   leftHandScrews: readonly string[]
+  /** Données documentées du balancier, pour le chronocomparateur. */
+  timing: {
+    /** Période d'oscillation (s) : 2 alternances par période. */
+    periodS: number
+    /** Angle de levée (°). */
+    liftAngleDeg: number
+    basis: Basis
+  }
+  /** Remontage automatique, s'il existe : pièces nécessaires pour armer par la masse. */
+  automatic?: { weight: string; chain: readonly string[] }
+}
+
+export interface NoWashRule {
+  id: string
+  basis: Basis
+  /** Code d'erreur au bilan. */
+  error: 'barillet-lave' | 'lavage-proscrit'
+  /** Explication de l'erreur. */
+  text: string
+  /** Perte d'amplitude si la pièce lavée est remontée (°). Pédagogique. */
+  amplitudeLoss?: number
+  amplitudeLabel?: string
+  /** La pièce lavée empêche le remontage automatique (message du constat). Pédagogique. */
+  preventsAutoWinding?: string
 }
 
 /* ---------- Scénarios ---------- */
@@ -119,6 +153,7 @@ export interface UserError {
     | 'huile-sur-piece-sale'
     | 'mauvais-lubrifiant'
     | 'barillet-lave'
+    | 'lavage-proscrit'
   componentId: string
   text: string
   /** Signalée immédiatement (événement visible) ou seulement au bilan. */
@@ -157,6 +192,8 @@ export type InterventionAction =
   | { type: 'lubrifier'; componentId: string; point: number; lubricant: LubricantId }
   | { type: 'desarmer' }
   | { type: 'remonter' }
+  /** Faire tourner la masse oscillante à la main : contrôle du remontage automatique. */
+  | { type: 'masse' }
   | { type: 'raquette'; delta: 1 | -1 }
   | { type: 'porte-piton'; delta: 1 | -1 }
 

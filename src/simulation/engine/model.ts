@@ -1,23 +1,16 @@
 /**
  * Modèle pédagogique du chronocomparateur virtuel (CLAUDE.md §7).
  *
- * AVERTISSEMENT — Les grandeurs de ce fichier ne sont pas des spécifications ETA :
- * les communications techniques consultées ne publient ni amplitude ni tolérance de
- * marche pour ce calibre. Ce sont des ordres de grandeur pédagogiques, choisis pour que
- * les conséquences des défauts soient cohérentes entre elles et dans le bon sens.
- * Elles ne doivent jamais être présentées comme des mesures physiques réelles.
+ * AVERTISSEMENT — Les grandeurs de ce fichier ne sont pas des spécifications ETA : ce sont
+ * des ordres de grandeur pédagogiques, choisis pour que les conséquences des défauts soient
+ * cohérentes entre elles et dans le bon sens. Elles ne doivent jamais être présentées comme
+ * des mesures physiques réelles.
  *
- * Seules deux données sont documentées : la fréquence (18 000 A/h, soit une période de
- * 0,4 s) et l'angle de levée (44°), tous deux tirés de la CT 6497-1.
+ * Les données documentées propres à chaque calibre (fréquence, angle de levée) sont dans
+ * ses règles d'intervention (`InterventionRules.timing`), avec leur source.
  */
 
 import type { ComponentCategory } from '../types'
-
-/** Période d'oscillation du balancier (s) : 18 000 A/h = 2,5 Hz (CT 6497-1). */
-export const BALANCE_PERIOD_S = 0.4
-
-/** Angle de levée du balancier (°), CT 6497-1. */
-export const LIFT_ANGLE_DEG = 44
 
 /** Amplitude d'un mouvement sain, propre, bien huilé, plein armage, à plat. Pédagogique. */
 export const REFERENCE_AMPLITUDE = 280
@@ -91,6 +84,8 @@ export interface DefectEffect {
   beatError?: number
   /** Le ressort ne peut pas être armé ou ne reste pas armé. */
   preventsWinding?: string
+  /** La masse oscillante n'arme pas le ressort (remontage automatique). */
+  preventsAutoWinding?: string
 }
 
 export const DEFECT_EFFECTS: Readonly<Record<string, DefectEffect>> = {
@@ -114,4 +109,9 @@ export const DEFECT_EFFECTS: Readonly<Record<string, DefectEffect>> = {
   'denture-usee': { preventsWinding: 'Le remontage patine : denture usée.' },
   'bec-use': { preventsWinding: 'Le cliquet ne retient pas : le ressort se désarme aussitôt.' },
   'ressort-perdu': { preventsWinding: 'Ressort de cliquet ou de bascule hors d’usage : le remontage ne tient pas.' },
+  'inverseur-grippe': {
+    preventsAutoWinding: 'La masse tourne, mais le ressort ne s’arme pas : une roue d’inversion grippée ne redresse plus le mouvement.',
+  },
+  'roulement-use': { preventsAutoWinding: 'La masse frotte et accroche : le roulement à billes usé freine le remontage automatique.' },
+  'levier-stop-deforme': { amplitudeLoss: 30, rateScatter: 15 },
 }

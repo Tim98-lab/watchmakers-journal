@@ -16,19 +16,16 @@
 import { getComponent } from '../mechanics/dependencies'
 import type { MovementDefinition } from '../types'
 import {
-  BALANCE_PERIOD_S,
   BEAT_STEP_MS,
   DEFECT_EFFECTS,
   DIRT_SENSITIVE,
   DIRTY_PART_LOSS,
-  LIFT_ANGLE_DEG,
   LUBRICATION_FAULT,
   LUBRICATION_WEIGHT,
   REFERENCE_AMPLITUDE,
   REGULATOR_STEP_RATE,
   STOP_AMPLITUDE,
   VERTICAL_AMPLITUDE_LOSS,
-  WASHED_BARREL_LOSS,
 } from './model'
 import type { InterventionRules, InterventionState, Scenario } from './types'
 
@@ -79,13 +76,13 @@ export interface MeasureOptions {
 }
 
 /** Durée de levée (ms) pour une amplitude donnée, selon l'angle de levée réel. */
-export function liftDurationMs(amplitude: number, lift = LIFT_ANGLE_DEG, period = BALANCE_PERIOD_S): number {
+export function liftDurationMs(amplitude: number, lift: number, period: number): number {
   const ratio = Math.min(1, lift / (2 * amplitude))
   return ((period / Math.PI) * Math.asin(ratio)) * 1000
 }
 
 /** Amplitude déduite d'une durée de levée et d'un angle de levée saisi (calcul de l'appareil). */
-export function amplitudeFromLift(durationMs: number, liftSetting: number, period = BALANCE_PERIOD_S): number {
+export function amplitudeFromLift(durationMs: number, liftSetting: number, period: number): number {
   return liftSetting / (2 * Math.sin((Math.PI * (durationMs / 1000)) / period))
 }
 
@@ -102,7 +99,9 @@ export function measure(
   state: InterventionState,
   options: MeasureOptions,
 ): TimingResult {
-  const { position, liftAngle = LIFT_ANGLE_DEG, sample = 0 } = options
+  const { periodS, liftAngleDeg } = rules.timing
+  const { position, liftAngle = liftAngleDeg, sample = 0 } = options
+  const noWash = new Set(rules.noWash.map((r) => r.id))
   const parts = state.parts
   const mounted = (id: string) => parts[id]?.mounted ?? false
   const stopReasons: string[] = []
@@ -165,15 +164,17 @@ export function measure(
       else if (st !== point.lubricant) factor = LUBRICATION_FAULT.mauvais
       lubricationLoss += weight * factor
     })
-    if (!c.partOf && !part.clean && c.id !== rules.barrel.id && DIRT_SENSITIVE.has(c.category)) dirtLoss += DIRTY_PART_LOSS
+    if (!c.partOf && !part.clean && !noWash.has(c.id) && DIRT_SENSITIVE.has(c.category)) dirtLoss += DIRTY_PART_LOSS
   }
   if (lubricationLoss > 0) contributions.push({ label: 'Lubrification (points secs, anciens ou inadaptés)', loss: lubricationLoss })
   if (dirtLoss > 0) contributions.push({ label: 'Pièces encrassées', loss: dirtLoss })
 
+  // Pièce lavée malgré la prescription (6497 : barillet privé de la lubrification de son ressort).
   let washedLoss = 0
-  if (parts[rules.barrel.id]?.mounted && parts[rules.barrel.id]?.washed) {
-    washedLoss = WASHED_BARREL_LOSS
-    contributions.push({ label: 'Barillet lavé : ressort privé de sa lubrification', loss: washedLoss })
+  for (const rule of rules.noWash) {
+    if (!rule.amplitudeLoss || !parts[rule.id]?.mounted || !parts[rule.id]?.washed) continue
+    washedLoss += rule.amplitudeLoss
+    contributions.push({ label: rule.amplitudeLabel ?? rule.text, loss: rule.amplitudeLoss })
   }
 
   const positionLoss = isVertical(position) ? VERTICAL_AMPLITUDE_LOSS + verticalDefectLoss : 0
@@ -188,14 +189,14 @@ export function measure(
   }
 
   const running = stopReasons.length === 0
-  const lift = running ? liftDurationMs(amplitude) : 0
+  const lift = running ? liftDurationMs(amplitude, liftAngleDeg, periodS) : 0
   rate += scatter * noise(sample + 1)
 
   return {
     running,
     stopReasons,
     amplitude: running ? Math.round(amplitude) : 0,
-    displayedAmplitude: running ? Math.round(amplitudeFromLift(lift, liftAngle)) : 0,
+    displayedAmplitude: running ? Math.round(amplitudeFromLift(lift, liftAngle, periodS)) : 0,
     liftDurationMs: lift,
     rate: running ? Math.round(rate) : 0,
     beatError: running ? Math.round(beatError * 10) / 10 : 0,

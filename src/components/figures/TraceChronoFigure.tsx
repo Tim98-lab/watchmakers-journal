@@ -15,7 +15,7 @@ export function TraceChronoFigure() {
   const preset = PRESETS[index]!
   return (
     <div className="plate__interactive">
-      <TimingTrace rate={preset.rate} beatError={preset.beatError} scatter={preset.scatter} />
+      <TimingTrace rate={preset.rate} beatError={preset.beatError} scatter={preset.scatter} beatInterval={0.2} />
       <div className="plate__segmented" role="group" aria-label="Cas type">
         {PRESETS.map((p, i) => (
           <button key={p.id} type="button" className="plate__seg" aria-pressed={i === index} onClick={() => setIndex(i)}>

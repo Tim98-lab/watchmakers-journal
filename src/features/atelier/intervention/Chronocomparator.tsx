@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { audio } from '../../../services/audio'
 import { checkAction } from '../../../simulation/engine/intervention'
-import { LIFT_ANGLE_DEG } from '../../../simulation/engine/model'
 import { POSITION_LABEL, measure, type Position, type TimingResult } from '../../../simulation/engine/timing'
 import type { InterventionAction, InterventionRules, InterventionState, Scenario } from '../../../simulation/engine/types'
 import type { MovementDefinition } from '../../../simulation/types'
@@ -24,7 +23,8 @@ interface ChronocomparatorProps {
 export function Chronocomparator({ movement, rules, scenario, state, dispatch }: ChronocomparatorProps) {
   const [listening, setListening] = useState(false)
   const [position, setPosition] = useState<Position>('CH')
-  const [liftAngle, setLiftAngle] = useState(LIFT_ANGLE_DEG)
+  const documented = rules.timing.liftAngleDeg
+  const [liftAngle, setLiftAngle] = useState(documented)
   const [sample, setSample] = useState(0)
   const ids = { position: useId(), lift: useId() }
 
@@ -32,9 +32,10 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
   const reason = (action: InterventionAction) => checkAction(movement, rules, state, action)
 
   // Battements audibles : tic et tac à la fréquence du calibre, le tac décalé du défaut de repère.
-  const frequency = movement.specs.find((s) => s.label === 'Fréquence')?.value ?? ''
-  // « 18 000 alternances/heure (2,5 Hz) » : seul le premier nombre compte.
-  const beatsPerHour = Number(/^[\d\s ]+/.exec(frequency)?.[0].replace(/\D/g, '')) || 18000
+  // Deux alternances par période d'oscillation.
+  const beatsPerHour = Math.round(7200 / rules.timing.periodS)
+  const basis = rules.timing.basis
+  const sourceLabel = basis.kind === 'source' ? (movement.sources.find((x) => x.id === basis.sourceId)?.shortTitle ?? 'La source') : 'La source'
   const running = result?.running ?? false
   const beatError = result?.beatError ?? 0
   useEffect(() => (running ? audio.ticking(beatsPerHour, beatError) : undefined), [running, beatsPerHour, beatError])
@@ -45,8 +46,8 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
         Chronocomparateur
       </h2>
       <p className="section-intro">
-        Appareil virtuel : il écoute les battements à {movement.specs.find((s) => s.label === 'Fréquence')?.value ?? '18 000 A/h'}
-        . Ses valeurs viennent d’un modèle pédagogique cohérent avec l’état du mouvement ; ce ne sont pas des mesures
+        Appareil virtuel : il écoute les battements à{' '}
+        {beatsPerHour.toLocaleString('fr-FR')} alternances par heure. Ses valeurs viennent d’un modèle pédagogique cohérent avec l’état du mouvement ; ce ne sont pas des mesures
         physiques.
       </p>
 
@@ -96,7 +97,9 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
         </div>
       </div>
 
-      {result && <Readout result={result} liftAngle={liftAngle} />}
+      {result && (
+        <Readout result={result} liftAngle={liftAngle} documented={documented} sourceLabel={sourceLabel} beatInterval={rules.timing.periodS / 2} />
+      )}
 
       <div className="chrono__regulation">
         <h3 className="chrono__subtitle">Réglage</h3>
@@ -127,7 +130,17 @@ function signed(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0'
 }
 
-function Readout({ result, liftAngle }: { result: TimingResult; liftAngle: number }) {
+interface ReadoutProps {
+  result: TimingResult
+  liftAngle: number
+  /** Angle de levée documenté, et document qui l'indique. */
+  documented: number
+  sourceLabel: string
+  /** Intervalle entre deux battements (s). */
+  beatInterval: number
+}
+
+function Readout({ result, liftAngle, documented, sourceLabel, beatInterval }: ReadoutProps) {
   if (!result.running) {
     return (
       <div className="chrono__readout chrono__readout--silent" role="status">
@@ -157,9 +170,9 @@ function Readout({ result, liftAngle }: { result: TimingResult; liftAngle: numbe
           <dd className="mono">{result.beatError.toLocaleString('fr-FR')} ms</dd>
         </div>
       </dl>
-      <TimingTrace rate={result.rate} beatError={result.beatError} scatter={result.scatter} />
+      <TimingTrace rate={result.rate} beatError={result.beatError} scatter={result.scatter} beatInterval={beatInterval} />
       <ul className="chrono__hints">
-        {hints(result, liftAngle).map((h) => (
+        {hints(result, liftAngle, documented, sourceLabel).map((h) => (
           <li key={h}>{h}</li>
         ))}
       </ul>
@@ -171,11 +184,11 @@ function Readout({ result, liftAngle }: { result: TimingResult; liftAngle: numbe
  * Lectures possibles du résultat. Seuils pédagogiques (non issus d'ETA), formulés comme
  * des pistes, pas comme des diagnostics.
  */
-function hints(r: TimingResult, liftAngle: number): string[] {
+function hints(r: TimingResult, liftAngle: number, documented: number, sourceLabel: string): string[] {
   const out: string[] = []
-  if (liftAngle !== LIFT_ANGLE_DEG) {
+  if (liftAngle !== documented) {
     out.push(
-      `Angle de levée saisi : ${liftAngle}°. La CT 6497-1 indique ${LIFT_ANGLE_DEG}° : l’appareil déduit l’amplitude de la durée de levée (${r.liftDurationMs.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ms), l’amplitude affichée est donc faussée.`,
+      `Angle de levée saisi : ${liftAngle}°. La ${sourceLabel} indique ${documented}° : l’appareil déduit l’amplitude de la durée de levée (${r.liftDurationMs.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ms), l’amplitude affichée est donc faussée.`,
     )
   }
   if (r.displayedAmplitude < 200)

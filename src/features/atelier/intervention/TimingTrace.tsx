@@ -3,11 +3,10 @@
  * ou son retard cumulés. La pente donne la marche ; l'écart entre la ligne des « tic » et
  * celle des « tac » donne le repère ; la dispersion, l'irrégularité.
  */
-export function TimingTrace({ rate, beatError, scatter }: { rate: number; beatError: number; scatter: number }) {
+export function TimingTrace({ rate, beatError, scatter, beatInterval }: { rate: number; beatError: number; scatter: number; beatInterval: number }) {
   const W = 320
   const H = 120
   const duration = 10 // s affichées
-  const beatInterval = 0.2 // s : 18 000 A/h
   const beats = Math.round(duration / beatInterval)
 
   const points: { x: number; y: number; tac: boolean }[] = []

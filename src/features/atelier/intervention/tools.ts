@@ -21,7 +21,7 @@ export interface ToolDef {
 
 export const TOOLS: readonly ToolDef[] = [
   { id: 'main', name: 'Main', usage: 'Touchez une pièce pour lire sa fiche. Prenez un outil pour intervenir.' },
-  { id: 'cle', name: 'Remontoir', usage: 'Armez ou désarmez le ressort-moteur, par la tige et le cliquet.' },
+  { id: 'cle', name: 'Remontoir', usage: 'Armez ou désarmez le ressort-moteur, par la tige et le cliquet ; sur un calibre automatique, tournez aussi la masse pour contrôler son remontage.' },
   { id: 'tournevis', name: 'Tournevis', usage: 'Touchez une vis en surbrillance pour la dévisser, ou une vis du plateau pour la revisser.' },
   { id: 'brucelles', name: 'Brucelles', usage: 'Touchez une pièce en surbrillance pour la déposer, ou une pièce du plateau pour la poser.' },
   { id: 'lavage', name: 'Lavage', usage: 'Chargez le panier avec les pièces du plateau, puis lancez le cycle.' },

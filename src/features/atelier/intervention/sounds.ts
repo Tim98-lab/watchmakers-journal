@@ -27,6 +27,7 @@ export function benchSound(movement: MovementDefinition, actions: readonly Inter
     case 'lubrifier':
       return 'oil'
     case 'remonter':
+    case 'masse':
       return 'wind'
     case 'desarmer':
       return 'release'
