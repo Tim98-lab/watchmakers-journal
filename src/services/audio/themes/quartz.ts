@@ -14,7 +14,7 @@ export const QUARTZ: Theme = {
   id: 'quartz',
   title: '8 192 Hz',
   bpm: 104,
-  gain: 0.6,
+  gain: 1.25,
   beatsPerBar: 4,
   bars: 16,
   swing: 0.16,

@@ -12,7 +12,7 @@ export const ACCUEIL: Theme = {
   id: 'accueil',
   title: 'La valse du carnet',
   bpm: 106,
-  gain: 0.65,
+  gain: 1.25,
   beatsPerBar: 3,
   bars: 16,
   tracks: [

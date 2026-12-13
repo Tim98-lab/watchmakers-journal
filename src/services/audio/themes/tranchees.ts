@@ -14,7 +14,7 @@ export const TRANCHEES: Theme = {
   id: 'tranchees',
   title: 'Lettre du front',
   bpm: 62,
-  gain: 1.15,
+  gain: 1.65,
   beatsPerBar: 4,
   bars: 16,
   tracks: [

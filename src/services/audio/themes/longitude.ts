@@ -13,6 +13,7 @@ export const LONGITUDE: Theme = {
   id: 'longitude',
   title: 'Menuet pour un chronomètre',
   bpm: 108,
+  gain: 1.9,
   beatsPerBar: 3,
   bars: 16,
   tracks: [

@@ -4,7 +4,7 @@
  * on mesure le niveau crête et le niveau moyen pour détecter un silence, une saturation ou un NaN.
  */
 import { playNote } from '../src/services/audio/instruments'
-import { midiToFrequency, parseTrack, themeLength } from '../src/services/audio/notes'
+import { CHUNK, renderTheme } from '../src/services/audio/music'
 import { playSfx, type SfxId } from '../src/services/audio/sfx'
 import { THEMES } from '../src/services/audio/themes'
 import { playSyllable } from '../src/services/audio/voice'
@@ -32,7 +32,7 @@ function analyse(id: string, buffer: AudioBuffer): Measure {
       sum += v * v
     }
   }
-  return { id, peak: Math.round(peak * 1000) / 1000, rms: Math.round(Math.sqrt(sum / (buffer.length * buffer.numberOfChannels)) * 1000) / 1000, nan }
+  return { id, peak: Math.round(peak * 1e5) / 1e5, rms: Math.round(Math.sqrt(sum / (buffer.length * buffer.numberOfChannels)) * 1e5) / 1e5, nan }
 }
 
 async function render(seconds: number, draw: (ctx: OfflineAudioContext, out: AudioNode) => void) {
@@ -86,20 +86,49 @@ async function run() {
     clicks.push({ id: inst, ...clickiness(await ctx.startRendering()) })
   }
 
-  const music: Measure[] = []
+  // Musique : rendu exactement comme dans l'application (renderTheme), puis contrôle du
+  // raccord de la boucle (fin → début) et du temps de calcul.
+  type Click = ReturnType<typeof clickiness>
+  const music: (Measure & { firstMs: number; totalMs: number; seconds: number; seams: Click[]; inside: Click })[] = []
   for (const theme of Object.values(THEMES)) {
-    const beat = 60 / theme.bpm
-    const seconds = themeLength(theme) * beat
-    // Gain du bus musique par défaut (0,5 × 0,7), comme dans le moteur.
-    const buffer = await render(seconds + 2, (ctx, out) => {
-      const bus = ctx.createGain()
-      bus.gain.value = 0.35
-      bus.connect(out)
-      for (const tr of theme.tracks)
-        for (const e of parseTrack(tr.notes))
-          for (const m of e.midis) playNote(ctx, bus, tr.instrument, midiToFrequency(m), 0.05 + e.time * beat, e.duration * beat, tr.volume * (theme.gain ?? 1))
+    const t0 = performance.now()
+    const { loop, chunks } = renderTheme(theme)
+    const first = await chunks[0]!
+    const firstMs = Math.round(performance.now() - t0)
+    const parts = await Promise.all(chunks)
+    const totalMs = Math.round(performance.now() - t0)
+    // Régime établi de la lecture : chaque tranche posée à son instant, résonance repliée
+    // sur le tour suivant (exactement ce qu'entend l'auditeur en boucle).
+    const rate = first.sampleRate
+    const frames = Math.round(loop * rate)
+    const full = new AudioBuffer({ length: frames, sampleRate: rate, numberOfChannels: 1 })
+    const mix = full.getChannelData(0)
+    parts.forEach((b, k) => {
+      const d = b.getChannelData(0)
+      const offset = Math.round(k * CHUNK * rate)
+      for (let i = 0; i < d.length; i++) mix[(offset + i) % frames]! += d[i]!
     })
-    music.push(analyse(theme.id, buffer))
+    const half = Math.round(rate * 0.5)
+    const excerpt = (centre: number) => {
+      const b = new AudioBuffer({ length: 2 * half, sampleRate: rate, numberOfChannels: 1 })
+      const dst = b.getChannelData(0)
+      for (let i = 0; i < 2 * half; i++) dst[i] = mix[(centre - half + i + frames) % frames]!
+      return b
+    }
+    // Jonctions entre tranches, et retour au début de la boucle (instant 0).
+    const seams = parts.map((_, k) => clickiness(excerpt(Math.round(k * CHUNK * rate))))
+    // Gain du bus musique par défaut (0,5 × 0,7), comme dans le moteur.
+    const m = analyse(theme.id, full)
+    music.push({
+      ...m,
+      peak: Math.round(m.peak * 0.35 * 1e4) / 1e4,
+      rms: Math.round(m.rms * 0.35 * 1e4) / 1e4,
+      firstMs,
+      totalMs,
+      seconds: Math.round(loop * 10) / 10,
+      seams,
+      inside: clickiness(excerpt(Math.round(frames / 2 + rate))),
+    })
   }
 
   const ids: SfxId[] = ['tap', 'examine', 'clue', 'location', 'chapter', 'solved', 'wrong', 'hint', 'page', 'travel', 'finished', 'screw', 'remove', 'place', 'wind', 'release', 'oil', 'wash', 'inspect', 'error', 'damage', 'objective', 'streak', 'tic', 'tac']

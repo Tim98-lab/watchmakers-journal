@@ -14,17 +14,6 @@ type Ctor = typeof AudioContext
 const AudioCtor: Ctor | undefined =
   typeof window === 'undefined' ? undefined : (window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext)
 
-/** Réverbération synthétique : une réponse impulsionnelle de bruit qui s'éteint. */
-function impulse(ctx: AudioContext, seconds: number) {
-  const length = Math.floor(ctx.sampleRate * seconds)
-  const buffer = ctx.createBuffer(2, length, ctx.sampleRate)
-  for (let ch = 0; ch < 2; ch++) {
-    const d = buffer.getChannelData(ch)
-    for (let i = 0; i < length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 2.5
-  }
-  return buffer
-}
-
 /**
  * Moteur audio de l'application (un seul par page).
  *
@@ -78,12 +67,9 @@ class AudioEngine {
       const music = ctx.createGain()
       const voices = ctx.createGain()
       const effects = ctx.createGain()
-      const reverb = ctx.createConvolver()
-      reverb.buffer = impulse(ctx, 1.6)
-      const wet = ctx.createGain()
-      wet.gain.value = 0.22
+      // La réverbération de la musique est incluse dans son rendu (voir music.ts) : aucune
+      // convolution ne tourne en temps réel.
       music.connect(this.master)
-      music.connect(reverb).connect(wet).connect(this.master)
       voices.connect(this.master)
       effects.connect(this.master)
       this.buses = { music, voices, effects }
@@ -161,7 +147,7 @@ class AudioEngine {
     }
     this.player?.stop()
     this.player = wanted ? new MusicPlayer(this.ctx, this.buses.music, wanted) : null
-    this.player?.play()
+    void this.player?.play()
   }
 
   /* ---------- Effets ---------- */

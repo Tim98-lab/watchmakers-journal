@@ -19,15 +19,21 @@ export function noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
   return buffer
 }
 
-/** Enveloppe attaque–décroissance–maintien–relâchement sur un gain. */
-function envelope(g: GainNode, t: number, peak: number, attack: number, decay: number, sustain: number, hold: number, release: number) {
+/**
+ * Enveloppe attaque–décroissance–maintien–relâchement sur un gain.
+ * @param holdUntil instant ABSOLU (horloge audio) de la fin du maintien, en général `t + durée`.
+ */
+function envelope(g: GainNode, t: number, peak: number, attack: number, decay: number, sustain: number, holdUntil: number, release: number) {
   const p = g.gain
   p.setValueAtTime(0.0001, t)
   // Attaque linéaire : la rampe exponentielle monte presque d'un coup à la fin (petit clic).
   p.linearRampToValueAtTime(Math.max(peak, 0.0002), t + attack)
   const s = Math.max(peak * sustain, 0.0001)
   p.exponentialRampToValueAtTime(s, t + attack + decay)
-  const end = Math.max(t + attack + decay, t + hold)
+  // `holdUntil` est déjà un instant absolu : y ajouter `t` faisait tenir chaque note jusqu'à
+  // 2t + durée. Une minute après le début d'un morceau, chaque note tenue durait une minute,
+  // les oscillateurs s'empilaient et le fil audio saturait : la musique hachait.
+  const end = Math.max(t + attack + decay, holdUntil)
   p.setValueAtTime(s, end)
   p.exponentialRampToValueAtTime(0.0001, end + release)
   return end + release

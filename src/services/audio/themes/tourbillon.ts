@@ -12,7 +12,7 @@ export const TOURBILLON: Theme = {
   id: 'tourbillon',
   title: 'La cage qui tourne',
   bpm: 63,
-  gain: 2.5,
+  gain: 2.3,
   beatsPerBar: 2,
   bars: 16,
   tracks: [

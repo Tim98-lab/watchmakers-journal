@@ -13,7 +13,7 @@ export const ENIGME: Theme = {
   id: 'enigme',
   title: 'Le rouage manquant',
   bpm: 96,
-  gain: 0.9,
+  gain: 2.3,
   beatsPerBar: 4,
   bars: 16,
   tracks: [

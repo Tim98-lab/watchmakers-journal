@@ -12,7 +12,7 @@ export const FIN: Theme = {
   id: 'fin',
   title: "L'affaire est close",
   bpm: 84,
-  gain: 2.6,
+  gain: 2.4,
   beatsPerBar: 4,
   bars: 8,
   tracks: [

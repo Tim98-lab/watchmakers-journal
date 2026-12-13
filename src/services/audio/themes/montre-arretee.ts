@@ -14,7 +14,7 @@ export const MONTRE_ARRETEE: Theme = {
   id: 'montre-arretee',
   title: "L'aiguille immobile",
   bpm: 80,
-  gain: 2.6,
+  gain: 3,
   beatsPerBar: 4,
   bars: 16,
   tracks: [

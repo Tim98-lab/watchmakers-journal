@@ -14,7 +14,7 @@ export const ATELIER: Theme = {
   id: 'atelier',
   title: "Sur l'établi",
   bpm: 76,
-  gain: 2.6,
+  gain: 2.9,
   beatsPerBar: 4,
   bars: 16,
   tracks: [
