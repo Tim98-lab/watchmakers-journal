@@ -3,8 +3,8 @@ import { midiToFrequency, parseTrack, themeLength, type NoteEvent } from './note
 import type { InstrumentId, Theme } from './types'
 
 /** Avance de programmation (s) : les notes sont confiées à l'horloge audio un peu à l'avance. */
-const LOOKAHEAD = 0.3
-const INTERVAL_MS = 80
+const LOOKAHEAD = 1.5
+const INTERVAL_MS = 200
 const FADE = 1.6
 
 interface PreparedTrack {
@@ -17,7 +17,7 @@ interface PreparedTrack {
 
 /**
  * Lecture en boucle d'un morceau. L'horloge de l'AudioContext fait foi : la minuterie
- * JavaScript ne sert qu'à programmer les notes des 300 prochaines millisecondes, ce qui
+ * JavaScript ne sert qu'à programmer les notes des 1,5 prochaines secondes, ce qui
  * garde un tempo stable même si la page est chargée.
  */
 export class MusicPlayer {
@@ -73,15 +73,21 @@ export class MusicPlayer {
   }
 
   private schedule() {
-    const horizon = this.ctx.currentTime + LOOKAHEAD
-    const late = this.ctx.currentTime - 0.05
+    const now = this.ctx.currentTime
+    // Page restée bloquée plus longtemps que l'avance de programmation : plutôt que de
+    // sauter les notes en retard (ce qui hache la mélodie), on décale toute la partition.
+    // Toutes les pistes partagent `start` : elles restent synchrones.
+    let earliest = Infinity
+    for (const tr of this.tracks) if (tr.events.length) earliest = Math.min(earliest, this.when(tr.events[tr.next]!, tr.loop))
+    if (earliest < now + 0.02) this.start += now + 0.06 - earliest
+    const horizon = now + LOOKAHEAD
     for (const tr of this.tracks) {
       if (tr.events.length === 0) continue
       for (let guard = 0; guard < 256; guard++) {
         const e = tr.events[tr.next]!
         const t = this.when(e, tr.loop)
         if (t > horizon) break
-        if (t >= late && e.midis.length) {
+        if (e.midis.length) {
           // Légères variations d'intensité : un jeu moins mécanique.
           const vel = tr.volume * (0.9 + Math.random() * 0.1)
           for (const m of e.midis) playNote(this.ctx, this.gain, tr.instrument, midiToFrequency(m), t, e.duration * this.beat, vel)

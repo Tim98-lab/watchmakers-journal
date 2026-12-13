@@ -69,7 +69,9 @@ class AudioEngine {
   private unlock() {
     if (!AudioCtor || !this.settings.enabled) return
     if (!this.ctx) {
-      const ctx = new AudioCtor()
+      // « playback » : tampon audio plus long. Quelques centièmes de seconde de latence en
+      // plus, mais plus de micro-coupures quand l'appareil est chargé (iPhone, vue 3D).
+      const ctx = new AudioCtor({ latencyHint: 'playback' })
       this.ctx = ctx
       this.master = ctx.createGain()
       this.master.connect(ctx.destination)
@@ -77,7 +79,7 @@ class AudioEngine {
       const voices = ctx.createGain()
       const effects = ctx.createGain()
       const reverb = ctx.createConvolver()
-      reverb.buffer = impulse(ctx, 2.2)
+      reverb.buffer = impulse(ctx, 1.6)
       const wet = ctx.createGain()
       wet.gain.value = 0.22
       music.connect(this.master)
@@ -189,18 +191,27 @@ class AudioEngine {
     const period = 3600 / beatsPerHour
     let next = 0
     let n = 0
+    // Les battements sont programmés à l'avance : un gain propre permet de les couper net.
+    let out: GainNode | null = null
     const timer = window.setInterval(() => {
       if (!this.audible || this.settings.effects === 0) return
       const ctx = this.ctx!
+      if (!out) {
+        out = ctx.createGain()
+        out.connect(this.buses.effects)
+      }
       if (next < ctx.currentTime) next = ctx.currentTime + 0.05
-      while (next < ctx.currentTime + 0.3) {
+      while (next < ctx.currentTime + 0.8) {
         const odd = n % 2 === 1
-        playSfx(ctx, this.buses.effects, odd ? 'tac' : 'tic', next + (odd ? beatErrorMs / 1000 : 0))
+        playSfx(ctx, out, odd ? 'tac' : 'tic', next + (odd ? beatErrorMs / 1000 : 0))
         next += period
         n++
       }
     }, 100)
-    return () => window.clearInterval(timer)
+    return () => {
+      window.clearInterval(timer)
+      out?.disconnect()
+    }
   }
 }
 
