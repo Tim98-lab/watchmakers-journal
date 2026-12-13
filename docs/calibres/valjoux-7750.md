@@ -214,6 +214,13 @@ Ce qui demande un choix et du code nouveau :
   Aucune « Information habillage » 7750 n'a été trouvée ; sans elle, le chronocomparateur
   n'affichera pas de tolérances pour ce calibre.
 
+### Décisions de l'utilisateur (13 décembre 2026)
+
+- **Chronographe : fonctionnel.** Départ, arrêt et remise à zéro sont simulés. Les réglages du sautoir
+  (46, excentrique 18-1) et du pignon oscillant (39, excentrique 34-1) sont des interventions.
+- **Calendrier : dépose et repose**, comme pour le 2824-2, étendu au jour. Pas de correction rapide
+  simulée.
+
 ## Points à confirmer
 
 1. Attribution des trois mentions « Ne pas laver » (schémas p. 9, 15, 19).
