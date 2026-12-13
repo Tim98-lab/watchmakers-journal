@@ -56,6 +56,16 @@ describe('enquêtes au format aventure', () => {
     checkBundle((await import('./tranchees')).bundle)
   })
 
+  it('le quartz est valide : références, solutions, zones tactiles, aucune impasse', async () => {
+    expect(hasAdventure('quartz')).toBe(true)
+    checkBundle((await import('./quartz')).bundle)
+  })
+
+  it('la montre arrêtée est valide : références, solutions, zones tactiles, aucune impasse', async () => {
+    expect(hasAdventure('montre-arretee')).toBe(true)
+    checkBundle((await import('./montre-arretee')).bundle)
+  })
+
   it('la longitude se joue de bout en bout comme le ferait un joueur', () => {
     const adv = longitude.adventure
     let s: AdventureState = createState(adv, 0)

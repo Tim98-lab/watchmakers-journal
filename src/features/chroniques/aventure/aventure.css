@@ -1178,3 +1178,134 @@
     animation: none;
   }
 }
+
+/* La révolution du quartz : plateau de tourne-disque (33 tours par minute, environ 1,8 s par tour). */
+.scene-turntable {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: turntable 1.8s linear infinite;
+}
+
+@keyframes turntable {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Néon de Ginza : très léger papillotement, irrégulier. */
+.scene-neon {
+  animation: neon 7s steps(1) infinite;
+}
+
+@keyframes neon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0.72;
+  }
+  64% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 0.8;
+  }
+  68% {
+    opacity: 1;
+  }
+}
+
+/* Trace d'oscilloscope : la sinusoïde défile d'une période, en boucle. */
+.scene-trace {
+  animation: trace 1.4s linear infinite;
+}
+
+@keyframes trace {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -40px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-turntable,
+  .scene-neon,
+  .scene-trace {
+    animation: none;
+  }
+}
+/* La révolution du quartz : balancier de chronomètre à 18 000 alternances par heure
+   (2,5 Hz : un aller en 0,2 s), amplitude proche de 280°. */
+.scene-qz-balance {
+  transform-box: view-box;
+  animation: qz-balance 0.2s ease-in-out infinite alternate;
+}
+
+@keyframes qz-balance {
+  from {
+    transform: rotate(-140deg);
+  }
+  to {
+    transform: rotate(140deg);
+  }
+}
+
+/* Télex : la feuille et le ruban avancent ligne à ligne pendant l'impression. */
+.scene-qz-telex {
+  animation: qz-telex 4s steps(8) infinite;
+}
+
+@keyframes qz-telex {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-qz-balance,
+  .scene-qz-telex {
+    animation: none;
+  }
+}
+/* Le mystère de la montre arrêtée : trace du chronocomparateur, les points défilent d'un pas. */
+.scene-ma-trace {
+  animation: ma-trace 0.6s linear infinite;
+}
+
+@keyframes ma-trace {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -12px 0;
+  }
+}
+
+/* Balancier du 6497 vu à la caméra : 18 000 alternances par heure (un aller en 0,2 s),
+   amplitude visuelle réduite à ±120° pour rester lisible (250 à 300° en réalité). */
+.scene-ma-balance {
+  transform-box: view-box;
+  animation: ma-balance 0.2s ease-in-out infinite alternate;
+}
+
+@keyframes ma-balance {
+  from {
+    transform: rotate(-120deg);
+  }
+  to {
+    transform: rotate(120deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-ma-trace,
+  .scene-ma-balance {
+    animation: none;
+  }
+}

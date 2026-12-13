@@ -1,7 +1,7 @@
 # Chroniques — Conception de l'enquête 5 : « Le mystère de la montre arrêtée »
 
-**Statut : proposition à valider.** Aucune scène ne sera développée avant validation, et avant l'achèvement
-de « Le secret de la longitude » (CLAUDE.md, phase 6). Moteur et interface : ceux de la longitude.
+**Statut : réalisée et jouable** (`src/features/chroniques/investigations/montre-arretee`). Les écarts avec la
+proposition ci-dessous sont décrits au §13. Moteur et interface : ceux de la longitude.
 
 ---
 
@@ -244,3 +244,32 @@ vient de la documentation du 6497, et propose de refaire l'intervention complèt
   Elle demande une petite extension du moteur (condition fournie par l'application, toujours sans négation pour
   garder la validation exhaustive). Sans elle, l'enquête reste jouable de bout en bout, le cas d'atelier
   restant proposé en complément.
+
+## 13. Vérification (13 décembre 2026) et choix de réalisation
+
+**Points du §11 :**
+
+1. **Sourcé.** Wikipédia (en), article *Mainspring*, sections « Broken mainsprings » et « The myth of
+   overwinding ». Jusqu'aux années 1960, les ressorts cassaient par fatigue du métal, souvent en fin de remontage,
+   quand le ressort est le plus serré autour de l'arbre. Ils cassaient le plus souvent à leur accroche sur l'arbre.
+   Les alliages modernes ont rendu la casse rare. Le « surremontage » est un mythe, car une montre est faite pour être
+   remontée jusqu'au bout. Enfin, le ressort se contrôle à chaque révision et se remplace s'il est fatigué.
+   **Nuance ajoutée :** la casse étant devenue rare, le scénario la justifie par un ressort d'origine conservé à
+   la révision de 2006 (pratique normale), puis vingt ans de remontages quotidiens.
+2. **Confirmé.** La nomenclature du projet place le rochet, la roue de couronne et le cliquet sur le pont de
+   barillet, côté ponts ; le pas à gauche ne concerne que la vis de roue de couronne.
+3. **Écart assumé.** Le chronocomparateur de l'Atelier ne fait varier selon la position que l'amplitude, pas la
+   marche. Les six valeurs de l'énigme 8 restent des données construites propres à l'enquête, et une note le dit.
+
+**Écarts avec la proposition :**
+
+- **Dates de fiction**, vérifiées dans `montre-arretee.test.ts` : achat en 1999, révision Verdier en mars 2006
+  (ressort contrôlé et conservé), port quotidien jusqu'en 2019, soit treize ans après la révision.
+- **Indices ajoutés :** « Quand un ressort casse » (manuel souligné du père, faits sourcés), « Cassé à l'œil » et
+  « Toutes les pièces conformes » (salle d'expertise), qui fondent l'énigme 7.
+- **Personnages :** Hélène au comptoir, Julien au bureau du père, Odile à l'établi. Julien n'apparaît au bilan que
+  dans le récit, puisqu'un personnage n'occupe qu'un lieu.
+- **Lien avec l'Atelier :** l'extension facultative du moteur (§12) n'est pas faite. Le cas « Montre arrêtée » est
+  signalé à l'établi et dans la suite de l'enquête, sans condition externe.
+- **Décors :** dessin au trait net, couleurs froides et lumière LED ; le bureau du père est la seule pièce chaude.
+  Le 6497 est dessiné d'après la disposition du modèle 3D de l'Atelier, sans gravure ni marque.

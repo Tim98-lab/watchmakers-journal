@@ -8,6 +8,8 @@ const LOADERS: Readonly<Record<string, () => Promise<AdventureBundle>>> = {
   longitude: () => import('./longitude').then((m) => m.bundle),
   tourbillon: () => import('./tourbillon').then((m) => m.bundle),
   tranchees: () => import('./tranchees').then((m) => m.bundle),
+  quartz: () => import('./quartz').then((m) => m.bundle),
+  'montre-arretee': () => import('./montre-arretee').then((m) => m.bundle),
 }
 
 export function hasAdventure(id: string): boolean {

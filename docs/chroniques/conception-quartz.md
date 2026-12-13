@@ -1,7 +1,7 @@
 # Chroniques — Conception de l'enquête 4 : « La révolution du quartz »
 
-**Statut : proposition à valider.** Aucune scène ne sera développée avant validation, et avant l'achèvement
-de « Le secret de la longitude » (CLAUDE.md, phase 6). Moteur et interface : ceux de la longitude.
+**Statut : réalisée et jouable** (`src/features/chroniques/investigations/quartz`). Les écarts avec la
+proposition ci-dessous sont décrits au §13. Moteur et interface : ceux de la longitude.
 
 ---
 
@@ -262,3 +262,32 @@ crise et les effectifs de l'horlogerie suisse ; la fusion ASUAG-SSIH (1983) ; la
 Aucune pour les énigmes ; l'énigme 5 utilise l'ordonnancement existant, l'association pouvant être posée en
 sélection. Une **carte à deux régions** (Japon, Europe) demande seulement deux composants de carte dans le
 paquet de l'enquête.
+
+## 13. Vérification (13 décembre 2026) et choix de réalisation
+
+**Faits du §11 :**
+
+1. **Confirmé.** L'Astron a été mise au point par Suwa Seikosha, l'actuelle Seiko Epson ; les travaux sur la
+   montre à quartz y commencent en 1959 (Seiko Epson, page « 35SQ » ; Seiko, « Quartz Astron 50th anniversary story »).
+2. **Confirmé.** Quartz à 8 192 Hz, diviseur, moteur pas à pas qui fait sauter l'aiguille des secondes une fois
+   par seconde (mêmes sources).
+3. **Non retenu.** Le jeu ne dit pas où l'Astron a été mise en vente : la boutique de Ginza est inventée, et
+   présentée comme telle.
+4. **Propos de personnage.** La comparaison avec le prix d'une voiture reste dans la bouche de Fumiko (« me
+   dit-on ») ; elle n'est pas présentée comme un fait.
+5. **Confirmé pour le mois.** Le Beta 21 est présenté à la foire de Bâle le 10 avril 1970 ; le jeu dit
+   « avril 1970 ».
+6. **Sourcé.** La sensibilité du moteur aux aimants s'appuie sur la documentation de maintenance d'Orient
+   (Seiko Epson), « Effect of Magnetism » : un champ fort peut arrêter le moteur, qui repart une fois éloigné.
+
+**Écarts avec la proposition :**
+
+- **Anachronismes retirés.** La norme ISO 3159 (1976) n'apparaît qu'en note, comme une norme postérieure ; les
+  effectifs des années 1980 ne figurent que dans la suite historique, affichée après la conclusion ; le lac Suwa
+  n'est pas dit gelé, faute de source pour décembre 1969.
+- **Données construites, vérifiées dans `quartz.test.ts` :** démonstrations de 10 h 00 à 10 h 20 et de
+  14 h 00 à 14 h 27, enceinte contre la vitrine (20 + 27 = 47 min) ; à 17 h, enceinte au fond de la boutique,
+  aucun retard. Seul l'aimant proche explique les 47 minutes ; la piste du son est écartée par la séance de 17 h.
+- **Décors.** Une illustration d'imprimé de la fin des années 1960, en aplats (ocre, sarcelle, orange brûlé, teck),
+  distincte des quatre autres enquêtes. Le schéma du diviseur, au laboratoire, ne montre pas toutes les étapes,
+  pour ne pas donner la réponse de l'énigme 3. Aucun logo de marque réelle.
