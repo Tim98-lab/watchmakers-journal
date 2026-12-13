@@ -69,6 +69,26 @@ export const ETA_2824_RULES: InterventionRules = {
   leftHandScrews: ['vis-roue-couronne'],
   // 28 800 A/h = 4 Hz : période de 0,25 s ; angle de levée de 50°.
   timing: { periodS: 0.25, liftAngleDeg: 50, basis: { kind: 'source', sourceId: 'ct-2824-25', detail: '28’800 A/h ; angle de levée 50°' } },
+  // Information habillage ETA 2824-2 (FDE 478720 14, 2016), § 8 et 8.1, p. 3-4 et renvois 1) à 3).
+  tolerances: {
+    basis: { kind: 'source', sourceId: 'ih-2824', detail: '§ 8 et 8.1, p. 3-4 : « données indicatives »' },
+    conditions:
+      'Mesures à armage haut (« 0 h »), 1 à 3 heures après le remontage complet, calendrier hors prise. Limites indicatives : 95 % des pièces d’un lot doivent s’y tenir.',
+    grades: [
+      { id: 'standard', label: 'Standard', positions: 'CH, 6H', meanRate: { target: 12, spread: 12 }, maxPositionSpread: 30, isochronism: 20, maxBeatErrorMs: 0.8, maxAmplitude: 315, minAmplitude24h: 200 },
+      { id: 'elabore', label: 'Élaboré', positions: 'CH, 6H, 9H', meanRate: { target: 7, spread: 7 }, maxPositionSpread: 20, isochronism: 15, maxBeatErrorMs: 0.8, maxAmplitude: 315, minAmplitude24h: 200 },
+      { id: 'top', label: 'Top', positions: 'CH, FH, 6H, 9H, 3H', meanRate: { target: 4, spread: 4 }, maxPositionSpread: 15, isochronism: 10, maxBeatErrorMs: 0.6, maxAmplitude: 315, minAmplitude24h: 200 },
+      {
+        id: 'chronometre',
+        label: 'Chronomètre',
+        positions: 'CH, FH, 6H, 9H, 3H',
+        maxBeatErrorMs: 0.6,
+        maxAmplitude: 315,
+        minAmplitude24h: 200,
+        note: 'Critères COSC : la source ne les chiffre pas',
+      },
+    ],
+  },
   automatic: {
     weight: 'masse-oscillante',
     // De la masse au ressort : dispositif automatique, rochet, cliquet et barillet.

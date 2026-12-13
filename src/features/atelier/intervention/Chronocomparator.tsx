@@ -3,7 +3,8 @@ import { audio } from '../../../services/audio'
 import { checkAction } from '../../../simulation/engine/intervention'
 import { POSITION_LABEL, measure, type Position, type TimingResult } from '../../../simulation/engine/timing'
 import type { InterventionAction, InterventionRules, InterventionState, Scenario } from '../../../simulation/engine/types'
-import type { MovementDefinition } from '../../../simulation/types'
+import { checkTolerances, type Verdict } from '../../../simulation/engine/tolerances'
+import type { Basis, MovementDefinition } from '../../../simulation/types'
 import { ActionButton } from './ActionButton'
 import { formatRate } from './labels'
 import { TimingTrace } from './TimingTrace'
@@ -35,7 +36,7 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
   // Deux alternances par période d'oscillation.
   const beatsPerHour = Math.round(7200 / rules.timing.periodS)
   const basis = rules.timing.basis
-  const sourceLabel = basis.kind === 'source' ? (movement.sources.find((x) => x.id === basis.sourceId)?.shortTitle ?? 'La source') : 'La source'
+  const sourceLabel = sourceOf(movement, basis)
   const running = result?.running ?? false
   const beatError = result?.beatError ?? 0
   useEffect(() => (running ? audio.ticking(beatsPerHour, beatError) : undefined), [running, beatsPerHour, beatError])
@@ -101,6 +102,14 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
         <Readout result={result} liftAngle={liftAngle} documented={documented} sourceLabel={sourceLabel} beatInterval={rules.timing.periodS / 2} />
       )}
 
+      {result?.running && rules.tolerances && (
+        <TolerancePanel
+          tolerances={rules.tolerances}
+          sourceLabel={sourceOf(movement, rules.tolerances.basis)}
+          ch={measure(movement, rules, scenario, state, { position: 'CH', liftAngle, sample })}
+        />
+      )}
+
       <div className="chrono__regulation">
         <h3 className="chrono__subtitle">Réglage</h3>
         <p className="viewer__panel-note">
@@ -123,6 +132,61 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
         </div>
       </div>
     </section>
+  )
+}
+
+function sourceOf(movement: MovementDefinition, basis: Basis): string {
+  return basis.kind === 'source' ? (movement.sources.find((x) => x.id === basis.sourceId)?.shortTitle ?? 'La source') : 'La source'
+}
+
+const VERDICT_LABEL: Record<Verdict, string> = {
+  conforme: 'Dans la tolérance',
+  'hors-tolerance': 'Hors tolérance',
+  'non-simule': 'Non simulé',
+  'non-chiffre': 'Non chiffré',
+}
+
+/**
+ * Lecture « dans les tolérances du fabricant », quand une source les publie (2824-2 : IH ETA).
+ * Mesure prise cadran en haut, comme le prescrit la source.
+ */
+function TolerancePanel({ tolerances, sourceLabel, ch }: { tolerances: NonNullable<InterventionRules['tolerances']>; sourceLabel: string; ch: TimingResult }) {
+  const [gradeId, setGradeId] = useState(tolerances.grades[0]!.id)
+  const id = useId()
+  const grade = tolerances.grades.find((g) => g.id === gradeId) ?? tolerances.grades[0]!
+  const checks = checkTolerances(ch, grade)
+  return (
+    <div className="chrono__tolerances">
+      <h3 className="chrono__subtitle">Tolérances du fabricant</h3>
+      <p className="viewer__panel-note">
+        {sourceLabel}
+        {tolerances.basis.kind === 'source' && tolerances.basis.detail ? ` (${tolerances.basis.detail})` : ''}. {tolerances.conditions} Lecture
+        faite cadran en haut ; le jugement porte sur les valeurs du modèle pédagogique, pas sur une mesure réelle.
+      </p>
+      <div className="viewer__field">
+        <label htmlFor={id}>Exécution</label>
+        <select id={id} value={grade.id} onChange={(e) => setGradeId(e.target.value)}>
+          {tolerances.grades.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.label} · positions réglées : {g.positions}
+            </option>
+          ))}
+        </select>
+      </div>
+      <ul className="chrono__checks">
+        {checks.map((c) => (
+          <li key={c.criterion} className={`chrono__check chrono__check--${c.verdict}`}>
+            <span className="chrono__check-name">{c.criterion}</span>
+            <span className="mono">
+              {c.value ? `${c.value} · ` : ''}
+              {c.limit}
+            </span>
+            <span className="chrono__check-verdict">{VERDICT_LABEL[c.verdict]}</span>
+            {c.note && <span className="chrono__check-note">{c.note}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

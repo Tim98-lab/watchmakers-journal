@@ -102,6 +102,12 @@ Ces valeurs sont calibrées pour que les tendances soient justes et cohérentes 
 - un spiral magnétisé fait fortement avancer la montre ;
 - une pièce usée réduit l'amplitude.
 
+**Tolérances du fabricant** (règle `tolerances`, si une source les publie ; aujourd'hui le seul ETA 2824-2,
+d'après l'IH ETA) : `engine/tolerances.ts` confronte la mesure cadran en haut aux tolérances de l'exécution
+choisie. Seuls la marche moyenne, le repère et l'amplitude maximale sont jugés ; les critères qui dépendent
+de ce que le modèle ne simule pas (marche selon la position, réserve de marche) ne sont jamais déclarés
+conformes.
+
 Les seuils des pistes de lecture (amplitude « faible » sous 200°, repère « élevé » au-dessus de 1 ms) sont
 aussi pédagogiques.
 

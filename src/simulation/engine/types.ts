@@ -58,6 +58,33 @@ export interface InterventionRules {
   }
   /** Remontage automatique, s'il existe : pièces nécessaires pour armer par la masse. */
   automatic?: { weight: string; chain: readonly string[] }
+  /** Tolérances de marche publiées par le fabricant, par exécution (si une source les donne). */
+  tolerances?: { basis: Basis; conditions: string; grades: readonly ToleranceGrade[] }
+}
+
+/**
+ * Une exécution (qualité) du calibre et ses tolérances publiées. Un champ absent signifie
+ * que la source ne donne pas de valeur chiffrée : rien n'est inventé.
+ */
+export interface ToleranceGrade {
+  id: string
+  label: string
+  /** Marche moyenne : valeur visée ± écart admis (s/j). */
+  meanRate?: { target: number; spread: number }
+  /** Écart maximal entre positions (s/j). */
+  maxPositionSpread?: number
+  /** Isochronisme cadran en haut, de 0 à 24 h (± s/j). */
+  isochronism?: number
+  /** Repère maximal, cadran en haut à 0 h (ms). */
+  maxBeatErrorMs: number
+  /** Amplitude maximale, cadran en haut à 0 h (°). */
+  maxAmplitude: number
+  /** Amplitude minimale, 6 h en haut après 24 h (°). */
+  minAmplitude24h: number
+  /** Positions réglées. */
+  positions: string
+  /** Critères renvoyés à un autre référentiel (ex. COSC), sans valeur dans la source. */
+  note?: string
 }
 
 export interface NoWashRule {
