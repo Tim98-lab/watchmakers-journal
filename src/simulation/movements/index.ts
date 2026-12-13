@@ -1,12 +1,14 @@
 import type { CalibreId } from '../../types/calibre'
 import type { ComponentCategory, DefectOrigin, LinkKind, MovementDefinition } from '../types'
 import type { InterventionRules, Scenario } from '../engine/types'
+import { ETA_2824 } from './eta2824'
 import { UNITAS_6497 } from './unitas6497'
 import { UNITAS_6497_RULES, UNITAS_6497_SCENARIOS } from './unitas6497/intervention'
 
-/** Mouvements documentés, par calibre du catalogue. Un seul calibre à la fois (CLAUDE.md §6). */
+/** Mouvements documentés, par calibre du catalogue, ouverts un par un (CLAUDE.md §5.1). */
 const MOVEMENTS: Partial<Record<CalibreId, MovementDefinition>> = {
   'unitas-6497': UNITAS_6497,
+  'eta-2824-2': ETA_2824,
 }
 
 export function getMovement(calibreId: string): MovementDefinition | undefined {

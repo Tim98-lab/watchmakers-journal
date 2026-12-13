@@ -68,9 +68,7 @@ export function MovementNomenclature({ movement }: { movement: MovementDefinitio
           Ordre d’assemblage de référence
         </h2>
         <p className="section-intro">
-          Listes d’assemblage de la CT 6497-1, ajustées d’après la CT 6497-2 : mise à l’heure montée d’abord, tige posée
-          après ses pignons, chaussée et roue des heures en fin de montage. Les pièces préassemblées suivent leur
-          sous-ensemble. Le moteur vérifie les dépendances de montage : d’autres ordres compatibles restent possibles.
+          {movement.assemblyNote} Les pièces préassemblées suivent leur sous-ensemble. Le moteur vérifie les dépendances de montage : d’autres ordres compatibles restent possibles.
         </p>
         <ol className="assembly-order">
           {movement.referenceAssemblyOrder.map((id) => (
@@ -87,7 +85,7 @@ export function MovementNomenclature({ movement }: { movement: MovementDefinitio
             <SpecRow key={l.id} label={l.label} value={l.products.join(' ou ')} />
           ))}
         </dl>
-        <p className="paper-card__note">Désignations de la légende de la CT 6497-1.</p>
+        <p className="paper-card__note">{movement.lubricantNote}</p>
       </PaperCard>
 
       <section className="section" aria-labelledby="sources-title">

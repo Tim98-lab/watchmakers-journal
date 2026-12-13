@@ -37,7 +37,7 @@ export const TECHNOLOGIES: Parcours = {
         {
           kind: 'note',
           tone: 'principe',
-          text: 'Le remontage automatique est l’objet du second calibre prévu dans l’Atelier, l’ETA 2824-2, qui ne sera ouvert qu’après validation du 6497.',
+          text: 'Le remontage automatique est l’objet du second calibre prévu dans l’Atelier, l’ETA 2824-2, ouvert après la validation du 6497.',
         },
       ],
       keyPoints: [

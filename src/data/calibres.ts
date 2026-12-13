@@ -40,7 +40,10 @@ export const CALIBRES: readonly Calibre[] = [
  * Calibres dont la simulation a été validée.
  * Ne compléter cette liste qu'une fois un calibre réellement terminé et vérifié.
  */
-export const VALIDATED_CALIBRES: ReadonlySet<CalibreId> = new Set<CalibreId>()
+export const VALIDATED_CALIBRES: ReadonlySet<CalibreId> = new Set<CalibreId>([
+  // Validé le 13 décembre 2026 : tests automatiques et essai de l'utilisateur sur iPhone.
+  'unitas-6497',
+])
 
 export function getCalibre(id: string): Calibre | undefined {
   return CALIBRES.find((c) => c.id === id)

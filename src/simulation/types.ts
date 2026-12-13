@@ -129,6 +129,10 @@ export interface MovementDefinition {
   components: readonly MovementComponent[]
   /** Ordre d'assemblage de référence (identifiants de composants principaux). */
   referenceAssemblyOrder: readonly string[]
+  /** D'où vient cet ordre, et comment il a été ajusté. */
+  assemblyNote: string
+  /** Provenance des désignations de lubrifiants. */
+  lubricantNote: string
   sources: readonly SourceRef[]
   lubricants: readonly Lubricant[]
 }

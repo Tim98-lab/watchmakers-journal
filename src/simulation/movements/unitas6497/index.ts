@@ -65,6 +65,9 @@ export const UNITAS_6497: MovementDefinition = {
   specs: SPECS,
   components: COMPONENTS,
   referenceAssemblyOrder: REFERENCE_ASSEMBLY_ORDER,
+  assemblyNote:
+    'Listes d’assemblage de la CT 6497-1, ajustées d’après la CT 6497-2 : mise à l’heure montée d’abord, tige posée après ses pignons, chaussée et roue des heures en fin de montage.',
+  lubricantNote: 'Désignations de la légende de la CT 6497-1.',
   sources: SOURCES,
   lubricants: LUBRICANTS,
 }
