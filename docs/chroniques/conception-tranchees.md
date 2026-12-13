@@ -1,7 +1,8 @@
 # Chroniques — Conception de l'enquête 3 : « Le temps des tranchées »
 
-**Statut : proposition à valider.** Aucune scène ne sera développée avant validation, et avant l'achèvement
-de « Le secret de la longitude » (CLAUDE.md, phase 6). Moteur et interface : ceux de la longitude.
+**Statut : réalisée et jouable (13 décembre 2026) ; 5 lieux, 6 personnages, 9 énigmes, vérifiée par tests automatiques et captures iPhone. Reste à la faire jouer par un humain.** Données de jeu :
+`src/features/chroniques/investigations/tranchees/adventure.ts`. Les faits du §11 ont été vérifiés ; voir §13
+pour les résultats et les écarts avec la proposition ci-dessous. Moteur et interface : ceux de la longitude.
 
 ---
 
@@ -260,3 +261,36 @@ fiction sur le fond d'un événement réel.
 ## 12. Évolutions du moteur nécessaires
 
 Aucune. Le registre plus sobre se règle dans les décors et le CSS de l'enquête.
+
+## 13. Vérification (13 décembre 2026) et choix de réalisation
+
+**Faits du §11 :**
+
+1. **Confirmé.** La France passe à l'heure d'été le 14 juin 1916 à 23 h. Le Royaume-Uni avait avancé ses horloges le 21 mai, après la loi votée le 17 mai.
+2. **Confirmé.** L'ordre G.R.O. 2334 du 14 juin 1916 fait adopter aux armées britanniques en France l'heure fixée par le décret français : « at 11:00 p.m. on the 14 June 1916, the time will be advanced sixty minutes » (Western Front Association, D. Tattersfield, 2020).
+3. **Partiellement confirmé.** Des tranchées d'exercice étaient creusées pour l'entraînement, parfois pour répéter une opération précise (Historic England). Le « terrain balisé de rubans » n'a pas été trouvé dans les sources : il est remplacé par des tranchées d'exercice.
+4. **Non documenté pour le 1er juillet 1916.** Des ordres de 1917, cités sur un forum, décrivent l'heure prise au quartier général de brigade. La procédure de l'énigme 8 est donc présentée comme une reconstitution déduite du principe, et non comme un ordre réel.
+5. **Confirmé.** Hawthorn Ridge saute à 7 h 20 ; les autres mines, dont Lochnagar, à 7 h 28 ; l'heure H est 7 h 30.
+6. **Confirmé.** 57 470 pertes britanniques, dont 19 240 tués (Wikipédia, « First day on the Somme »).
+7. **Distance non retenue.** Albert est sur la route principale et la voie ferrée directe d'Amiens (guide Michelin des champs de bataille, *The Somme, Volume 1*, Projet Gutenberg). Aucune distance chiffrée n'est donnée dans le jeu.
+8. **Usage non retenu.** L'origine de la montre d'infirmière épinglée à l'envers n'est pas documentée pour 1916. L'infirmière porte une montre-bracelet ; l'Australian War Memorial conserve celle d'une infirmière, datée d'environ 1918.
+
+**Fait ajouté :** selon la loi du 9 mars 1911, l'heure légale française est le temps moyen de Paris retardé de 9 min 21 s, c'est-à-dire l'heure de Greenwich. Avant le 21 mai 1916, Londres et Amiens marquaient donc la même heure.
+
+**Écarts avec la proposition :**
+
+- **Cinq lieux au lieu de six.** Le boyau du 30 juin est supprimé : l'enquête ne se déroule pas à la veille de l'attaque, et la conclusion est remise à Hale dans l'atelier. Ce choix est plus sobre, et il évite qu'un même personnage soit présent dans deux lieux.
+- **Neuf énigmes.** La nouvelle énigme 4, « Le rapport de l'observateur », est une déduction sur les heures de départ constatées : 8 h 58 et 9 h 01. Elle confirme indépendamment le calcul de l'énigme 7. La confrontation des références devient l'énigme 6, au poste de commandement, puisque l'heure de la brigade s'y apprend.
+- **Données construites, recalculées pour concorder :**
+
+  | Relevé | Valeur |
+  |---|---|
+  | Réglage de A | le 15 à 9 h |
+  | Réglage de B | le 17 à 9 h, sur la montre de Pike mise à l'heure de la gare le 16 au soir |
+  | Hale (cahier de l'infirmière) | +48 s le 17, +96 s le 19, donc +24 s/j |
+  | Capitaine de B (carnet de Pike) | −20 s le 18, −40 s le 19, donc −20 s/j |
+  | Écart le 20 à 9 h | 120 s + 60 s = 180 s, ce qu'a constaté l'observateur |
+
+  Le test `tranchees.test.ts` vérifie ces calculs.
+- **Hale a remis sa montre à l'heure le 15.** C'est cohérent avec le cahier de Davies, et l'heure d'été reste une fausse piste.
+- **Vitrine.** Les bandes de papier collées sur la vitrine sont retirées : cette pratique est surtout attestée plus tard, et rien n'indique qu'Amiens en ait eu besoin en juin 1916.

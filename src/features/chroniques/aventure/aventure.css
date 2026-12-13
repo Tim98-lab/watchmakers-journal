@@ -1098,3 +1098,83 @@
     animation: none;
   }
 }
+
+/* Le temps des tranchées : nuages qui dérivent lentement sous un ciel couvert. */
+.scene-drift {
+  animation: drift 48s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 70px 0;
+  }
+}
+
+/* Halo d'une lampe tempête : léger vacillement de l'éclairage. */
+.scene-glow {
+  animation: glow 3.2s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.86;
+  }
+  60% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.88;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-drift,
+  .scene-glow {
+    animation: none;
+  }
+}
+/* Vapeur et fumée qui montent et se dissipent lentement (gare des Tranchées). */
+.scene-steam > * {
+  animation: steam 10s ease-in-out infinite;
+}
+
+@keyframes steam {
+  0%,
+  100% {
+    translate: 0 0;
+    opacity: 0.55;
+  }
+  50% {
+    translate: -18px -22px;
+    opacity: 1;
+  }
+}
+
+/* Trotteuse d'horloge : un tour par minute, de seconde en seconde. */
+.scene-seconds {
+  transform-box: view-box;
+  animation: seconds 60s steps(60) infinite;
+}
+
+@keyframes seconds {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-steam > *,
+  .scene-seconds {
+    animation: none;
+  }
+}

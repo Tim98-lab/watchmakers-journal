@@ -51,6 +51,11 @@ describe('enquêtes au format aventure', () => {
     checkBundle((await import('./tourbillon')).bundle)
   })
 
+  it('les tranchées sont valides : références, solutions, zones tactiles, aucune impasse', async () => {
+    expect(hasAdventure('tranchees')).toBe(true)
+    checkBundle((await import('./tranchees')).bundle)
+  })
+
   it('la longitude se joue de bout en bout comme le ferait un joueur', () => {
     const adv = longitude.adventure
     let s: AdventureState = createState(adv, 0)
