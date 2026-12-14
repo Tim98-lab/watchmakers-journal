@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router'
 import { BackLink } from '../../components/ui/BackLink'
 import { FavoriteButton } from '../../components/ui/FavoriteButton'
 import { getLibraryDocument } from '../../data/bibliotheque'
+import { getCalibre } from '../../data/calibres'
+import { countByCalibre } from '../../services/library/componentLinks'
 import { openPdf, type PdfDocument } from '../../services/pdf/pdf'
 import { getDocument, getDocumentFile, updateDocument } from '../../services/storage/repositories'
 import type { DocumentRecord } from '../../services/storage/records'
@@ -168,8 +170,14 @@ export function ReaderPage() {
 
       {loaded.meta.components.length > 0 && panel !== 'fiche' && (
         <p className="reader__linked">
-          Lié à {loaded.meta.components.length} composant{loaded.meta.components.length > 1 ? 's' : ''} du{' '}
-          <Link to="/atelier/calibres/unitas-6497">6497</Link> (onglet « Fiche et liens »).
+          Lié à{' '}
+          {countByCalibre(loaded.meta.components).map(({ calibreId, count }, i) => (
+            <span key={calibreId}>
+              {i > 0 && ', '}
+              {count} composant{count > 1 ? 's' : ''} du <Link to={`/atelier/calibres/${calibreId}`}>{getCalibre(calibreId)?.name ?? calibreId}</Link>
+            </span>
+          ))}{' '}
+          (onglet « Fiche et liens »).
         </p>
       )}
     </article>

@@ -222,6 +222,13 @@ try {
     await until(`document.querySelector('#piece-ancre')?.textContent.includes('Documents de la Bibliothèque')`, 'fiche Ancre')
   })
 
+  await step('le lien ne déborde pas sur l’ancre d’un autre calibre (2824-2)', async () => {
+    await go('/atelier/calibres/eta-2824-2?piece=ancre')
+    await until(`!!document.querySelector('#piece-ancre')?.open`, 'fiche Ancre du 2824-2')
+    await sleep(800)
+    await until(`!document.querySelector('#piece-ancre').textContent.includes('Documents de la Bibliothèque')`, 'pas de document')
+  })
+
   await step('Académie : réponse conservée après rechargement', async () => {
     await go('/academie/anatomie/bati')
     await until(`!!document.querySelector('.quiz__choice')`, 'leçon')

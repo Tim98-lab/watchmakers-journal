@@ -1,26 +1,35 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { CALIBRES, getCalibreStatus } from '../../data/calibres'
 import { DOCUMENT_KINDS } from '../../data/bibliotheque'
 import { topLevelComponents } from '../../simulation/mechanics/dependencies'
 import { getMovement } from '../../simulation/movements'
+import { isLinked, linkKey, normalizeLinks, parseLink } from '../../services/library/componentLinks'
 import { deleteDocument, updateDocument } from '../../services/storage/repositories'
 import type { DocumentRecord } from '../../services/storage/records'
 import type { LibraryDocument } from '../../types/content'
 import { formatBytes } from '../../utils/format'
 
-/** Le calibre documenté de l'Atelier, auquel les documents peuvent être rattachés. */
-const CALIBRE_ID = 'unitas-6497'
+/** Calibres de l'Atelier ouverts (non verrouillés) et documentés, auxquels un document peut être rattaché. */
+function linkableCalibres() {
+  return CALIBRES.filter((c) => getCalibreStatus(c) !== 'verrouille' && getMovement(c.id))
+}
 
 /** Fiche du document : classement, liens vers les composants, suppression. */
 export function DocumentSettings({ meta, onSaved }: { meta: DocumentRecord; onSaved: (m: DocumentRecord) => void }) {
   const navigate = useNavigate()
-  const movement = getMovement(CALIBRE_ID)
+  const calibres = linkableCalibres()
+  // Calibre affiché d'emblée : celui du premier lien existant, sinon le premier ouvert.
+  const firstLinked = meta.components.length > 0 ? parseLink(meta.components[0]!).calibreId : undefined
+  const [calibreId, setCalibreId] = useState(calibres.find((c) => c.id === firstLinked)?.id ?? calibres[0]?.id ?? '')
+  const movement = getMovement(calibreId)
   const components = movement ? topLevelComponents(movement) : []
   const [title, setTitle] = useState(meta.title)
   const [author, setAuthor] = useState(meta.author)
   const [year, setYear] = useState(meta.year ? String(meta.year) : '')
   const [kind, setKind] = useState(meta.kind)
-  const [linked, setLinked] = useState<string[]>(meta.components)
+  // Les liens vers les autres calibres (même verrouillés) sont conservés tels quels.
+  const [linked, setLinked] = useState<string[]>(() => normalizeLinks(meta.components))
   const [saved, setSaved] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
@@ -39,9 +48,10 @@ export function DocumentSettings({ meta, onSaved }: { meta: DocumentRecord; onSa
     setSaved(true)
   }
 
-  const toggle = (id: string) => {
+  const toggle = (componentId: string) => {
     setSaved(false)
-    setLinked((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]))
+    const key = linkKey(calibreId, componentId)
+    setLinked((l) => (l.includes(key) ? l.filter((x) => x !== key) : [...l, key]))
   }
 
   return (
@@ -78,22 +88,42 @@ export function DocumentSettings({ meta, onSaved }: { meta: DocumentRecord; onSa
           </label>
         </div>
 
+        {calibres.length > 1 && (
+          <label className="field">
+            <span className="field__label">Calibre</span>
+            <select value={calibreId} onChange={(e) => setCalibreId(e.target.value)}>
+              {calibres.map((c) => {
+                const n = linked.filter((k) => parseLink(k).calibreId === c.id).length
+                return (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                    {n > 0 ? ` · ${n} lié${n > 1 ? 's' : ''}` : ''}
+                  </option>
+                )
+              })}
+            </select>
+          </label>
+        )}
+
         {movement && (
           <fieldset className="doc-settings__links">
             <legend className="field__label">Composants du {movement.name} traités par ce document</legend>
             <ul>
-              {components.map((c) => (
-                <li key={c.id}>
-                  <label>
-                    <input type="checkbox" checked={linked.includes(c.id)} onChange={() => toggle(c.id)} /> {c.name}
-                  </label>
-                  {linked.includes(c.id) && (
-                    <Link className="doc-settings__open" to={`/atelier/calibres/${CALIBRE_ID}?piece=${c.id}`}>
-                      fiche ›
-                    </Link>
-                  )}
-                </li>
-              ))}
+              {components.map((c) => {
+                const checked = isLinked(linked, calibreId, c.id)
+                return (
+                  <li key={c.id}>
+                    <label>
+                      <input type="checkbox" checked={checked} onChange={() => toggle(c.id)} /> {c.name}
+                    </label>
+                    {checked && (
+                      <Link className="doc-settings__open" to={`/atelier/calibres/${calibreId}?piece=${c.id}`}>
+                        fiche ›
+                      </Link>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </fieldset>
         )}

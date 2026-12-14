@@ -261,7 +261,7 @@ function ComponentEntry({ component: c, movement, nameOf, lubricantLabel }: Comp
 
         {open && (
           <>
-            <ComponentDocuments componentId={c.id} />
+            <ComponentDocuments calibreId={movement.id} componentId={c.id} />
             <FavoriteButton kind="piece" id={`${movement.id}/${c.id}`} label={`${c.name} (${movement.name})`} path={`/atelier/calibres/${movement.id}?piece=${c.id}`} />
           </>
         )}
