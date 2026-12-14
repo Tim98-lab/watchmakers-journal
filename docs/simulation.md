@@ -62,6 +62,8 @@ Chaque règle est rattachée à une base : source documentaire ou principe horlo
   - Unitas 6497 : le barillet (CT 6497-2). Lavé, le ressort perd sa lubrification : perte d'amplitude.
   - ETA 2824-2 : les deux roues d'inversion (CT 2824-2 de 2022, p. 17). Lavées, elles ne redressent plus le
     mouvement de la masse : le remontage automatique ne se fait plus, le remontage par la tige reste possible.
+  - Valjoux 7750 : le barillet, la roue d'inversion et la chaussée entraîneuse (CT 7750 de 2022, schémas
+    p. 8, 14 et 18).
 - **Remontage par la masse** (calibres automatiques) : le geste « Tourner la masse » arme le ressort si la
   chaîne déclarée est complète (masse, dispositif automatique, rochet, cliquet, barillet) et si aucune de ses
   pièces ne porte un défaut qui l'en empêche (roue d'inversion grippée, roulement de masse usé). Base :
@@ -73,13 +75,26 @@ Chaque règle est rattachée à une base : source documentaire ou principe horlo
   l'intervention ; la nomenclature l'indique.
 - **Réglage** : la raquette agit sur la marche, le porte-piton sur le repère. Les deux exigent le balancier
   monté sous son pont.
+- **Chronographe** (règle `chronograph`, Valjoux 7750 ; `engine/chronograph.ts`) :
+  - les poussoirs n'agissent que si la chaîne du chronographe est complète ; A démarre et arrête ;
+    B remet à zéro, refusé chronographe en marche ;
+  - l'excentrique d'embrayage règle la pénétration du pignon oscillant dans la roue de chronographe,
+    comptée en sixièmes de hauteur de dent ; tolérance 2/3 à 3/3 h (CT 7750, p. 25) ;
+  - l'excentrique du sautoir de compteur ne se règle que chronographe à zéro (CT 7750, p. 24) ;
+  - chaque excentrique exige son pont en place ;
+  - ce que l'on voit est décrit, sans verdict : trotteuse qui hésite (pénétration trop faible), amplitude
+    qui chute (trop forte), compteur qui saute mal (sautoir décentré), trotteuse qui tremble (ressort de
+    friction affaibli) ;
+  - au bilan, un réglage hors tolérance à l'arrivée est une panne préexistante ; un réglage sorti de la
+    tolérance pendant l'intervention est une erreur de l'utilisateur.
 
 ## Chronocomparateur : modèle pédagogique
 
 **Documenté**, par calibre (règle `timing`) :
 
 - Unitas 6497 (CT 6497-1) : 18 000 A/h, soit une période de 0,4 s ; angle de levée 44° ;
-- ETA 2824-2 (CT 2824-2) : 28 800 A/h, soit une période de 0,25 s ; angle de levée 50°.
+- ETA 2824-2 (CT 2824-2) : 28 800 A/h, soit une période de 0,25 s ; angle de levée 50° ;
+- Valjoux 7750 (CT 7750) : 28 800 A/h ; angle de levée 49°.
 
 **Principe physique réel.** L'appareil ne voit pas le balancier. Il mesure la durée du bruit de levée et en
 déduit l'amplitude à partir de l'angle de levée saisi. Pour un mouvement harmonique d'amplitude A et de
@@ -94,7 +109,9 @@ période T, la levée dure `t = (T/π)·arcsin(λ/2A)`. Un angle de levée mal s
 - l'effet d'un cran de raquette : 3 s/j ;
 - l'effet d'un cran de porte-piton : 0,2 ms ;
 - les pertes dues à la lubrification et à l'encrassement ;
-- les effets chiffrés des défauts.
+- les effets chiffrés des défauts ;
+- les pertes d'amplitude du chronographe en marche : 10° de charge, 25° par sixième de pénétration
+  au-delà de la tolérance, et la part de la lubrification du mécanisme.
 
 Ces valeurs sont calibrées pour que les tendances soient justes et cohérentes entre elles :
 
@@ -113,7 +130,7 @@ aussi pédagogiques.
 
 ## Cas d'atelier
 
-Les quatre cas sont fictifs : clients et pannes sont inventés. Les défauts eux-mêmes viennent de la
+Les cas sont fictifs : clients et pannes sont inventés. Les défauts eux-mêmes viennent de la
 nomenclature.
 
 **Unitas 6497**
@@ -133,6 +150,16 @@ nomenclature.
 | Arrêts pendant la nuit | roue d'inversion grippée (usure) | Distinguer remontage par la tige et par la masse ; remplacer l'inverseur |
 | Masse qui frotte | roulement de masse usé (usure) | Une usure cachée par la saleté, visible à l'inspection après nettoyage |
 | Forte avance | spiral magnétisé | La même lecture qu'au 6497, à 4 Hz |
+
+**Valjoux 7750** (verrouillé dans le catalogue tant que le 2824-2 n'est pas validé)
+
+| Cas | Réglage ou défaut à l'arrivée | Ce qu'il fait travailler |
+|-----|-------------------------------|--------------------------|
+| Révision complète | aucun | La méthode, et trois pièces à ne pas laver |
+| Trotteuse qui saute | pénétration 1/2 h | L'excentrique d'embrayage, réglé jusqu'à la tolérance |
+| Compteur de minutes imprécis | sautoir décentré de deux crans | Le réglage du sautoir, chronographe à zéro |
+| Amplitude qui s'effondre | pénétration au-delà de la hauteur de dent | Relier une perte d'amplitude au chronographe en marche |
+| Trotteuse qui tremble | ressort de friction affaibli (usure) | Un défaut de pièce, qu'aucun réglage ne corrige |
 
 ## Ce qui n'est pas simulé
 

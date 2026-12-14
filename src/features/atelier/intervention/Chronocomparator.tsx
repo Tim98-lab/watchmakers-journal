@@ -6,6 +6,7 @@ import type { InterventionAction, InterventionRules, InterventionState, Scenario
 import { checkTolerances, type Verdict } from '../../../simulation/engine/tolerances'
 import type { Basis, MovementDefinition } from '../../../simulation/types'
 import { ActionButton } from './ActionButton'
+import { ChronographPanel } from './ChronographPanel'
 import { formatRate } from './labels'
 import { TimingTrace } from './TimingTrace'
 
@@ -113,8 +114,8 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
       <div className="chrono__regulation">
         <h3 className="chrono__subtitle">Réglage</h3>
         <p className="viewer__panel-note">
-          Raquette : marche (crans depuis l’origine : <span className="mono">{signed(state.regulatorSteps)}</span>). Porte-piton
-          ETACHRON : repère (crans : <span className="mono">{signed(state.beatSteps)}</span>).
+          Raquette : marche (crans depuis l’origine : <span className="mono">{signed(state.regulatorSteps)}</span>). Porte-piton :
+          repère (crans : <span className="mono">{signed(state.beatSteps)}</span>).
         </p>
         <div className="part-panel__actions">
           <ActionButton label="Raquette −" reason={reason({ type: 'raquette', delta: -1 })} onClick={() => dispatch({ type: 'raquette', delta: -1 })} />
@@ -131,6 +132,16 @@ export function Chronocomparator({ movement, rules, scenario, state, dispatch }:
           />
         </div>
       </div>
+
+      {rules.chronograph && (
+        <ChronographPanel
+          movement={movement}
+          rules={rules}
+          state={state}
+          beating={measure(movement, rules, scenario, state, { position: 'CH', liftAngle: documented, sample: 0 }).running}
+          dispatch={dispatch}
+        />
+      )}
     </section>
   )
 }

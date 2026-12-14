@@ -40,5 +40,6 @@ export function stageMetrics(layout: MovementLayout): StageMetrics {
   const scale = layout.plateRadius / REFERENCE_RADIUS
   const explodeStep = REFERENCE_STEP * scale
   const explodedTop = Math.max(...layout.parts.flatMap((part) => part.primitives.map((p) => top(p) + Math.max(0, part.layer) * explodeStep)))
-  return { explodeStep, frameRadius: Math.max(REFERENCE_FRAME * scale, explodedTop - TARGET_Y + PERSPECTIVE_MARGIN) }
+  const frameRadius = Math.max(REFERENCE_FRAME * scale, explodedTop - TARGET_Y + PERSPECTIVE_MARGIN)
+  return { explodeStep, frameRadius: frameRadius * (layout.frameScale ?? 1) }
 }

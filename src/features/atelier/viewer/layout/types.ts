@@ -72,4 +72,9 @@ export interface MovementLayout {
   parts: readonly PartLayout[]
   /** Ce qui est à l'échelle, et ce qui ne l'est pas. */
   fidelityNote: string
+  /**
+   * Agrandissement du cadrage (1 par défaut), pour un mouvement dont la vue éclatée déborde
+   * par ses bords (masse large au sommet d'un éclaté haut).
+   */
+  frameScale?: number
 }

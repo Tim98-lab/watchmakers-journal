@@ -1,8 +1,8 @@
 # Valjoux 7750 : dossier de documentation
 
-**Statut : documentation en cours (13 décembre 2026).** Rien n'est encore intégré à l'application.
-Le dossier suit la méthode du 2824-2 : les sources d'abord, puis la nomenclature, puis les règles du
-moteur. L'intégration attend les décisions listées en fin de document.
+**Statut : intégré, verrouillé dans le catalogue (14 décembre 2026).** Voir « État de
+l'intégration » en fin de document. Le dossier suit la méthode du 2824-2 : les sources d'abord, puis la
+nomenclature, puis les règles du moteur.
 
 ## Sources
 
@@ -157,23 +157,40 @@ chronographe ensemble, calendrier et compteur d'heures ensemble) sans changer la
 
 | Lubrifiant | Usage d'après la CT |
 |---|---|
-| Moebius 9010 | Mise à l'heure et mouvement de base, « très petite quantité » |
-| Moebius HP-1300 / HP-1300 SC | Mouvement de base et chronographe ; friction de la roue compteuse d'heures (56) |
-| Graisse Moebius 9504 ou Molycote DX | Chronographe et calendrier ; friction de la chaussée entraîneuse (49) |
+| Moebius 9010 | Mouvement de base (amortisseurs, roulement de masse), embrayage (40) ; « très petite quantité » |
+| Moebius HP-1300 / HP-1300 SC | Mouvement de base, mise à l'heure et chronographe ; friction de la roue compteuse d'heures (56) |
+| Graisse Moebius 9504 ou Molycote DX | Pignon de remontoir, chronographe et calendrier ; friction de la chaussée entraîneuse (49) |
 | Moebius 9415 | Levées de l'ancre |
 | Épilame Fixodrop ES/BS 8981 | Après lavage (alternatives : ES/WR-S 7061, ES/WR-P 7071) |
 
-La mention « grande quantité » apparaît sur la planche du chronographe B (p. 15). L'attribution
-pièce par pièce des points de lubrification n'existe que sur les schémas, pas dans le texte extrait
-(**point à confirmer** à la lecture visuelle des planches).
+Points relevés sur les schémas de la CT 2022 (rendu des pages, lecture visuelle) :
+
+| Page | Points |
+|---|---|
+| p. 6 | HP-1300 sur 2, 3, 4, 5, 6, 8, 10, 11 et platine (détail B) ; graisse 9504 sur le pignon de remontoir ; épilame sur 2, 3, 4, 5, 6, 8 |
+| p. 8 | Arbre de barillet HP-1300 ; pont 18 HP-1300 et 9010 ; platine (détail A) HP-1300 et 9010, astérisque = très petite quantité |
+| p. 10 | Roue de couronne HP-1300 ; levées 9415 ; amortisseurs 9010 |
+| p. 12 | Graisse sur 28, 29, 30, 35, 36 ; épilame sur 30 |
+| p. 14 | Embrayage 40 : 9010 ; marteau 42 : graisse ; ressort de marteau 45 : HP-1300 ; pont 44 : HP-1300 SC dessus, HP-1300 dessous avec le pictogramme « grande quantité » |
+| p. 16 | Roulement de la masse 9010, très petite quantité |
+| p. 18 | Graisse sur 49, 57, 58, 59 ; HP-1300 sur 50 et 56 (détail A) |
+| p. 20 | HP-1300 SC sur 63, 64, 67 ; épilame sur 63 et 64 |
+
+Correction d'une version précédente de ce dossier : la mise à l'heure n'est pas lubrifiée au 9010
+mais au HP-1300, avec la graisse 9504 sur le pignon de remontoir.
 
 ## Ne pas laver
 
 La mention « Ne pas laver, échanger si besoin par une fourniture d'origine prélubrifiée par ETA SA »
-figure trois fois : p. 9 (mouvement de base), p. 15 (chronographe B / automatique), p. 19
-(calendrier). Les numéros de position ne sont donnés que par les schémas. La roue d'inversion (43) est
-le candidat probable de la p. 15, par analogie avec le 2824-2, mais **aucune attribution n'est retenue
-avant lecture des planches**.
+figure trois fois. Le pictogramme est attaché sur les schémas à :
+
+- p. 8 : le **barillet (12)** ;
+- p. 14 : la **roue d'inversion (43)** ;
+- p. 18 : la **chaussée entraîneuse (49)**.
+
+(Une version précédente de ce dossier citait les pages 9, 15 et 19, d'après le texte extrait ; la
+numérotation ci-dessus est celle des pages rendues où figurent les schémas.) Le moteur reprend ces trois pièces : barillet lavé = perte d'amplitude, roue
+d'inversion lavée = remontage automatique compromis, chaussée entraîneuse lavée = erreur.
 
 ## Nettoyage (CT 2022, p. 23)
 
@@ -191,14 +208,14 @@ avant lecture des planches**.
 - **Sautoir du compteur de minutes (46)** : se règle par l'excentrique 18-1, chronographe en position
   de remise à zéro. Jeu de 0,02 mm entre le bec du sautoir de la roue 37 et la roue 19 ; force minimale.
 - **Pénétration du pignon oscillant (39) dans la roue de chronographe (37)** : se règle par
-  l'excentrique 34-1 et se contrôle sur un tour complet.
+  l'excentrique 34-1 et se contrôle sur un tour complet ; elle doit être comprise entre 2/3 et 3/3
+  de la hauteur de dent (p. 25).
 
 ## Conséquences pour le moteur (à décider)
 
 Ce qui se transpose sans nouveau code, sur le modèle du 2824-2 :
 
-- nomenclature, dépendances de dépose et repose, vis et ML, lubrification, liste « ne pas laver » une
-  fois confirmée ;
+- nomenclature, dépendances de dépose et repose, vis et ML, lubrification, liste « ne pas laver » ;
 - remontage automatique (masse 48, roue d'inversion 43, roue de réduction 41) ;
 - quantième (même logique de dépose et repose qu'au 2824-2), étendu au jour ;
 - chronocomparateur : 4 Hz, angle de levée 49°.
@@ -221,12 +238,29 @@ Ce qui demande un choix et du code nouveau :
 - **Calendrier : dépose et repose**, comme pour le 2824-2, étendu au jour. Pas de correction rapide
   simulée.
 
+## État de l'intégration (14 décembre 2026)
+
+Réalisé et testé :
+
+- nomenclature (environ 80 composants, 17 types de vis avec ML), ordre d'assemblage en huit étapes ;
+- règles d'intervention : cliquet, pièces à ne pas laver, remontage automatique, chronographe ;
+- chronographe fonctionnel : poussoirs A (départ, arrêt) et B (remise à zéro, refusée en marche),
+  excentrique d'embrayage (pénétration, tolérance 2/3 à 3/3 h) et excentrique du sautoir (réglable
+  chronographe à zéro seulement) ; pertes d'amplitude pédagogiques du chronographe en marche ;
+- bilan : réglage hors tolérance à l'arrivée = panne préexistante ; réglage déréglé pendant
+  l'intervention = erreur de l'utilisateur ;
+- cinq cas d'atelier (fiction pédagogique) ;
+- vue 3D illustrative (Ø 30,00 mm et hauteur 7,90 mm seuls documentés).
+
+Le calibre reste **verrouillé** dans le catalogue tant que le 2824-2 n'est pas validé par
+l'utilisateur. Les pages restent accessibles par leur adresse pour la vérification.
+
+Non simulé : tolérances de marche (aucune source), correction rapide du calendrier (décision),
+compteur d'heures au-delà de la dépose et de la repose.
+
 ## Points à confirmer
 
-1. Attribution des trois mentions « Ne pas laver » (schémas p. 9, 15, 19).
-2. Points de lubrification pièce par pièce (schémas).
-3. Pièces internes du barillet.
-4. Contenu des notes IS 29 (roue d'échappement) et IS 53 (indicateur du jour).
-5. Historique du calibre (date de lancement, concepteur) à recouper sur deux sources.
-6. Dimensions des mobiles pour la vue 3D : seuls Ø et hauteur sont documentés ; comme pour le 2824-2,
-   la disposition sera une représentation et le dira.
+1. Pièces internes du barillet.
+2. Contenu des notes IS 29 (roue d'échappement) et IS 53 (indicateur du jour).
+3. Historique du calibre (date de lancement, concepteur) à recouper sur deux sources.
+4. Positions des axes : non publiées ; la vue 3D est une représentation et le dit.

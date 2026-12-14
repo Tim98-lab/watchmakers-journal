@@ -296,6 +296,15 @@
   font-size: var(--fs-lg);
 }
 
+/* Chronographe : ce qui est vu en manœuvrant les poussoirs. */
+.chrono__chronograph .chrono__hints {
+  margin-bottom: var(--space-3);
+}
+
+.chrono__note--defaut {
+  color: #d08a70;
+}
+
 /* ---------- Bilan ---------- */
 .report__title {
   margin: var(--space-5) 0 var(--space-2);

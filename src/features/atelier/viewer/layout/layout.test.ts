@@ -7,6 +7,8 @@ import { getMovementLayout } from './index'
 import { stageMetrics, TARGET_Y } from './stage'
 import type { Primitive } from './types'
 import { UNITAS_6497_LAYOUT as L } from './unitas6497'
+import { VALJOUX_7750 } from '../../../../simulation/movements/valjoux7750'
+import { VALJOUX_7750_LAYOUT } from './valjoux7750'
 
 /** Hauteur de référence d'une primitive (pour savoir de quel côté de la platine elle est). */
 function primitiveY(p: Primitive): number {
@@ -39,6 +41,7 @@ function primitiveTop(p: Primitive): number {
 const CASES = [
   { movement: UNITAS_6497, layout: L, radius: 36.6 / 2, height: 4.5 },
   { movement: ETA_2824, layout: ETA_2824_LAYOUT, radius: 25.6 / 2, height: 4.6 },
+  { movement: VALJOUX_7750, layout: VALJOUX_7750_LAYOUT, radius: 30.0 / 2, height: 7.9 },
 ]
 
 describe.each(CASES)('Implantation 3D : $movement.name', ({ movement, layout: L, radius, height }) => {
@@ -118,6 +121,47 @@ describe('Implantation 3D de l’ETA 2824-2 : architecture', () => {
     }
     // La masse, première pièce déposée, est la plus haute de la vue éclatée.
     expect(part('masse').layer).toBeGreaterThan(part('bati-automatique').layer)
+  })
+})
+
+describe('Implantation 3D du Valjoux 7750 : architecture', () => {
+  const part = (id: string) => VALJOUX_7750_LAYOUT.parts.find((p) => p.id === id)!
+  const axis = (id: string): readonly [number, number] => {
+    const p = part(id).primitives.find((q) => q.kind === 'gear')
+    if (!p || p.kind !== 'gear') throw new Error(id)
+    return p.at
+  }
+  const top = (id: string) => Math.max(...part(id).primitives.map(primitiveTop))
+  const bottom = (id: string) => Math.min(...part(id).primitives.map(primitiveY))
+
+  it('place la roue de chronographe au centre et la petite seconde hors du centre', () => {
+    expect(axis('roue-chronographe')).toEqual([0, 0])
+    expect(Math.hypot(...axis('roue-seconde'))).toBeGreaterThan(5)
+  })
+
+  it('met le pignon oscillant à portée de la roue de seconde et de la roue de chronographe', () => {
+    const osc = axis('pignon-oscillant')
+    const dist = (a: readonly [number, number]) => Math.hypot(osc[0] - a[0], osc[1] - a[1])
+    // Rayon du pignon (0,8) + rayon de la roue, à ±0,4 mm près.
+    expect(dist(axis('roue-chronographe'))).toBeCloseTo(0.8 + 4.0, 0)
+    expect(Math.abs(dist(axis('roue-seconde')) - (0.8 + 2.4))).toBeLessThan(0.4)
+  })
+
+  it('construit le chronographe au-dessus du pont de barillet, puis le pont automatique et la masse', () => {
+    const chrono = ['came', 'detente', 'pont-chronographe', 'embrayage', 'marteau']
+    for (const id of chrono) expect(bottom(id), id).toBeGreaterThan(top('pont-barillet'))
+    // La roue de chronographe a un long axe traversant : on compare sa planche (denture).
+    const wheel = part('roue-chronographe').primitives.find((p) => p.kind === 'gear')!
+    expect(primitiveY(wheel)).toBeGreaterThan(top('pont-barillet'))
+    expect(bottom('pont-automatique')).toBeGreaterThan(top('pont-chronographe'))
+    expect(bottom('masse')).toBeGreaterThan(top('pont-automatique'))
+    expect(part('masse').layer).toBeGreaterThan(part('pont-automatique').layer)
+  })
+
+  it('place le compteur d’heures et le calendrier côté cadran', () => {
+    for (const id of ['roue-compteuse-heures', 'planche-calendrier', 'indicateur-quantieme', 'indicateur-jour']) {
+      expect(part(id).layer, id).toBeLessThan(0)
+    }
   })
 })
 
