@@ -6,6 +6,7 @@ import { ETA_2824_RULES, ETA_2824_SCENARIOS } from './eta2824/intervention'
 import { UNITAS_6497 } from './unitas6497'
 import { UNITAS_6497_RULES, UNITAS_6497_SCENARIOS } from './unitas6497/intervention'
 import { VALJOUX_7750 } from './valjoux7750'
+import { VALJOUX_7750_RULES, VALJOUX_7750_SCENARIOS } from './valjoux7750/intervention'
 
 /** Mouvements documentés, par calibre du catalogue, ouverts un par un (CLAUDE.md §5.1). */
 const MOVEMENTS: Partial<Record<CalibreId, MovementDefinition>> = {
@@ -26,6 +27,7 @@ export interface MovementIntervention {
 const INTERVENTIONS: Partial<Record<CalibreId, MovementIntervention>> = {
   'unitas-6497': { rules: UNITAS_6497_RULES, scenarios: UNITAS_6497_SCENARIOS },
   'eta-2824-2': { rules: ETA_2824_RULES, scenarios: ETA_2824_SCENARIOS },
+  'valjoux-7750': { rules: VALJOUX_7750_RULES, scenarios: VALJOUX_7750_SCENARIOS },
 }
 
 /** Règles et cas d'atelier d'un calibre, s'il est ouvert à l'intervention. */

@@ -63,6 +63,21 @@ export const DIRTY_PART_LOSS = 3
 /** Catégories dont l'encrassement freine le mouvement. */
 export const DIRT_SENSITIVE: ReadonlySet<ComponentCategory> = new Set(['bati', 'rouage', 'echappement', 'reglant'])
 
+/**
+ * Chronographe en marche : le rouage entraîne en plus la roue de chronographe et ses
+ * compteurs, l'amplitude baisse (principe connu ; la valeur est pédagogique).
+ */
+export const CHRONO_RUNNING_LOSS = 10
+
+/** Perte par sixième de hauteur de dent au-delà de la pénétration maximale (dentures qui talonnent). Pédagogique. */
+export const CHRONO_DEPTH_EXCESS_LOSS = 25
+
+/** Poids d'un point de lubrification du chronographe, quand il est en marche (°). Pédagogique. */
+export const CHRONO_LUBRICATION_WEIGHT = 3
+
+/** Course des excentriques du chronographe dans le simulateur (crans). */
+export const ECCENTRIC_RANGE = { depth: { min: 1, max: 9 }, jumper: { min: -3, max: 3 } } as const
+
 /** Perte d'amplitude d'un barillet lavé : lubrification interne du ressort éliminée. Pédagogique. */
 export const WASHED_BARREL_LOSS = 45
 

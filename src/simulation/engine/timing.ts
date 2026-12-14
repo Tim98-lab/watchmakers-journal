@@ -14,6 +14,7 @@
  */
 
 import { getComponent } from '../mechanics/dependencies'
+import { chronoLosses } from './chronograph'
 import type { MovementDefinition } from '../types'
 import {
   BEAT_STEP_MS,
@@ -177,12 +178,17 @@ export function measure(
     contributions.push({ label: rule.amplitudeLabel ?? rule.text, loss: rule.amplitudeLoss })
   }
 
+  // Chronographe en marche : charge supplémentaire sur le rouage (7750).
+  const chrono = chronoLosses(movement, rules, state)
+  const chronoLoss = chrono.reduce((sum, x) => sum + x.loss, 0)
+  contributions.push(...chrono)
+
   const positionLoss = isVertical(position) ? VERTICAL_AMPLITUDE_LOSS + verticalDefectLoss : 0
   if (positionLoss > 0) contributions.push({ label: 'Position verticale', loss: positionLoss })
 
   const amplitude = Math.max(
     0,
-    REFERENCE_AMPLITUDE - defectLoss - lubricationLoss - dirtLoss - washedLoss - positionLoss,
+    REFERENCE_AMPLITUDE - defectLoss - lubricationLoss - dirtLoss - washedLoss - chronoLoss - positionLoss,
   )
   if (stopReasons.length === 0 && amplitude <= STOP_AMPLITUDE) {
     stopReasons.push('Amplitude insuffisante : l’échappement ne s’entretient plus.')

@@ -60,6 +60,37 @@ export interface InterventionRules {
   automatic?: { weight: string; chain: readonly string[] }
   /** Tolérances de marche publiées par le fabricant, par exécution (si une source les donne). */
   tolerances?: { basis: Basis; conditions: string; grades: readonly ToleranceGrade[] }
+  /** Chronographe, s'il existe : commande par poussoirs et réglages par excentriques. */
+  chronograph?: ChronographRules
+}
+
+/**
+ * Chronographe à pignon oscillant (Valjoux 7750). Les réglages et leurs tolérances viennent
+ * de la source ; leurs effets chiffrés sont pédagogiques (voir `model.ts`).
+ */
+export interface ChronographRules {
+  /** Pièces nécessaires pour que le chronographe fonctionne. */
+  chain: readonly string[]
+  /**
+   * Pénétration du pignon oscillant dans la roue de chronographe, en sixièmes de hauteur de
+   * dent (h), réglée par un excentrique. Tolérance documentée : de `min` à `max`.
+   */
+  depth: { eccentric: string; min: number; max: number; basis: Basis }
+  /** Sautoir du compteur de minutes : centré entre deux dents, chronographe à zéro. */
+  jumper: { eccentric: string; basis: Basis }
+}
+
+/** Position de la commande du chronographe. */
+export type ChronoMode = 'zero' | 'marche' | 'arret'
+
+export interface ChronoState {
+  mode: ChronoMode
+  /** Pénétration du pignon oscillant (sixièmes de h). */
+  depth: number
+  /** Décalage du sautoir du compteur de minutes (crans d'excentrique ; 0 = centré). */
+  jumper: number
+  /** Le chronographe a été essayé au moins une fois. */
+  tested: boolean
 }
 
 /**
@@ -123,6 +154,8 @@ export interface Scenario {
   /** Repère initial (ms). Valeur pédagogique. */
   initialBeatError: number
   defects: readonly ScenarioDefect[]
+  /** Réglages du chronographe à l'arrivée (par défaut : dans la tolérance). Pédagogique. */
+  chrono?: { depth?: number; jumper?: number }
 }
 
 /* ---------- État d'une intervention ---------- */
@@ -181,6 +214,7 @@ export interface UserError {
     | 'mauvais-lubrifiant'
     | 'barillet-lave'
     | 'lavage-proscrit'
+    | 'reglage-chronographe'
   componentId: string
   text: string
   /** Signalée immédiatement (événement visible) ou seulement au bilan. */
@@ -199,6 +233,8 @@ export interface InterventionState {
   regulatorSteps: number
   /** Crans de correction du porte-piton depuis l'origine. */
   beatSteps: number
+  /** Chronographe (calibres qui en ont un). */
+  chrono?: ChronoState
   errors: UserError[]
   /** Dommages causés pendant l'intervention (historique, même s'ils ont été réparés). */
   damages: { step: number; componentId: string; defectId: string }[]
@@ -223,6 +259,10 @@ export type InterventionAction =
   | { type: 'masse' }
   | { type: 'raquette'; delta: 1 | -1 }
   | { type: 'porte-piton'; delta: 1 | -1 }
+  /** Poussoir A (départ, arrêt) ou B (remise à zéro). */
+  | { type: 'poussoir'; button: 'A' | 'B' }
+  /** Excentrique de réglage du chronographe, tourné d'un cran. */
+  | { type: 'excentrique'; componentId: string; delta: 1 | -1 }
 
 /** Réponse du moteur : nouvel état et entrées de journal produites par l'action. */
 export interface ActionResult {

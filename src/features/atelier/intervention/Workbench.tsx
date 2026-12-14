@@ -101,7 +101,7 @@ function guidanceOf(progress: BenchProgress): string {
  * décide d'aucune règle mécanique. Chaque opération est sauvegardée dans la base locale.
  */
 export function Workbench({ session, movement, layout, rules, scenario, onLeave }: WorkbenchProps) {
-  const [state, setState] = useState<InterventionState>(() => session.initialState ?? createIntervention(movement, scenario))
+  const [state, setState] = useState<InterventionState>(() => session.initialState ?? createIntervention(movement, scenario, rules))
   const [selected, setSelected] = useState<string | null>(null)
   const [tool, setTool] = useState<ToolId>('main')
   const [pot, setPot] = useState<LubricantId | null>(null)

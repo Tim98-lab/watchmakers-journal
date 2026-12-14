@@ -23,6 +23,7 @@ export const ERROR_LABEL: Record<UserError['code'], string> = {
   'mauvais-lubrifiant': 'Lubrifiant inadapté',
   'barillet-lave': 'Barillet lavé',
   'lavage-proscrit': 'Pièce lavée malgré la prescription',
+  'reglage-chronographe': 'Chronographe déréglé',
 }
 
 export function pointStateLabel(movement: MovementDefinition, state: PointState): string {

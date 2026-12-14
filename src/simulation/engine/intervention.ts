@@ -13,6 +13,7 @@
 
 import { blockersForRemoval, getComponent, missingForInstall } from '../mechanics/dependencies'
 import type { Basis, MovementComponent, MovementDefinition } from '../types'
+import { checkChronoAction, depthLabel, initialChrono } from './chronograph'
 import { DEFECT_EFFECTS } from './model'
 import type {
   ActionResult,
@@ -30,7 +31,7 @@ const PRINCIPE: Basis = { kind: 'principe' }
 /* ---------- Création ---------- */
 
 /** Mouvement tel qu'il arrive à l'établi : complet, encrassé, huiles anciennes. */
-export function createIntervention(movement: MovementDefinition, scenario: Scenario): InterventionState {
+export function createIntervention(movement: MovementDefinition, scenario: Scenario, rules?: InterventionRules): InterventionState {
   const parts: Record<string, PartState> = {}
   for (const c of movement.components) {
     parts[c.id] = {
@@ -56,6 +57,7 @@ export function createIntervention(movement: MovementDefinition, scenario: Scena
     wound: scenario.woundOnArrival,
     regulatorSteps: 0,
     beatSteps: 0,
+    ...(rules?.chronograph ? { chrono: initialChrono(rules, scenario) } : {}),
     errors: [],
     damages: [],
     log: [],
@@ -122,6 +124,10 @@ export function checkAction(
       if (missing.length > 0) return `Remontage automatique impossible : manque ${names(movement, missing)}.`
       return null
     }
+
+    case 'poussoir':
+    case 'excentrique':
+      return checkChronoAction(movement, rules, state, action)
 
     case 'raquette':
     case 'porte-piton':
@@ -264,6 +270,14 @@ export function applyAction(
     case 'porte-piton':
       s.beatSteps += action.delta
       d.log('operation', `Porte-piton tourné d’un cran (${action.delta > 0 ? '+' : '−'}).`)
+      break
+
+    case 'poussoir':
+      pushButton(d, action.button)
+      break
+
+    case 'excentrique':
+      turnEccentric(d, rules, action.componentId, action.delta)
       break
 
     case 'deposer':
@@ -477,4 +491,39 @@ function autoWindingBlock(movement: MovementDefinition, rules: InterventionRules
       return { componentId: rule.id, defect: null, message: rule.preventsAutoWinding }
   }
   return null
+}
+
+/* ---------- Chronographe ---------- */
+
+function pushButton(d: Draft, button: 'A' | 'B') {
+  const chrono = d.state.chrono!
+  chrono.tested = true
+  if (button === 'B') {
+    chrono.mode = 'zero'
+    d.log('operation', 'Poussoir B : remise à zéro du chronographe.')
+    return
+  }
+  const before = chrono.mode
+  chrono.mode = before === 'marche' ? 'arret' : 'marche'
+  d.log(
+    'operation',
+    before === 'marche' ? 'Poussoir A : arrêt du chronographe.' : before === 'zero' ? 'Poussoir A : départ du chronographe.' : 'Poussoir A : nouveau départ, le temps s’ajoute.',
+  )
+}
+
+function turnEccentric(d: Draft, rules: InterventionRules, componentId: string, delta: 1 | -1) {
+  const chrono = d.state.chrono!
+  const cfg = rules.chronograph!
+  const name = nameOf(d.movement, componentId)
+  if (componentId === cfg.depth.eccentric) {
+    chrono.depth += delta
+    d.log('operation', `${name} tourné d’un cran : pénétration lue à la loupe, ${depthLabel(chrono.depth)}.`, componentId)
+  } else {
+    chrono.jumper += delta
+    d.log(
+      'operation',
+      `${name} tourné d’un cran : bec du sautoir ${chrono.jumper === 0 ? 'centré entre deux dents' : 'décentré'}.`,
+      componentId,
+    )
+  }
 }
