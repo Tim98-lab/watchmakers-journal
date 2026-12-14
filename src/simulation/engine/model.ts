@@ -40,6 +40,8 @@ export const LUBRICATION_WEIGHT: Record<ComponentCategory, number> = {
   remontage: 0,
   'mise-a-l-heure': 0,
   minuterie: 0,
+  // Le chronographe ne freine le balancier que lorsqu'il est en marche : voir `CHRONO_LUBRICATION_WEIGHT`.
+  chronographe: 0,
   visserie: 0,
 }
 

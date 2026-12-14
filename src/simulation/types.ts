@@ -37,6 +37,7 @@ export type ComponentCategory =
   | 'remontage'
   | 'mise-a-l-heure'
   | 'minuterie'
+  | 'chronographe'
   | 'visserie'
 
 /** Lubrifiants tels que désignés par la communication technique ETA. */
