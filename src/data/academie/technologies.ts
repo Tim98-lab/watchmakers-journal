@@ -376,6 +376,11 @@ export const TECHNOLOGIES: Parcours = {
           ],
         },
         {
+          kind: 'figure',
+          figure: 'trotteuses',
+          caption: 'La trotteuse en temps réel : sauts à chaque alternance, saut d’une seconde, ou glissement continu.',
+        },
+        {
           kind: 'note',
           tone: 'pedagogique',
           text: 'Ce sont des indices, pas des preuves : une montre à quartz peut avoir une trotteuse continue, et seule l’ouverture du fond confirme le diagnostic.',

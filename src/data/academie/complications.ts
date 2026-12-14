@@ -156,6 +156,11 @@ export const COMPLICATIONS: Parcours = {
           ],
         },
         {
+          kind: 'figure',
+          figure: 'gmt',
+          caption: 'Aiguilles liées et lunette tournante : tourner la lunette du décalage horaire pour lire un autre fuseau.',
+        },
+        {
           kind: 'note',
           tone: 'fait',
           text: 'La Rolex GMT-Master, référence 6542, a été conçue au milieu des années 1950 pour les équipages de la compagnie Pan Am (1954 ou 1955 selon les sources). Son aiguille des 24 heures était liée à l’aiguille des heures ; une lunette tournante graduée sur 24 heures donnait le second fuseau.',

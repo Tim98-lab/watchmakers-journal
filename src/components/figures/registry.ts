@@ -5,6 +5,8 @@ import { BalourdAmplitudeFigure } from './BalourdAmplitudeFigure'
 import { CoupleBarilletFigure } from './CoupleBarilletFigure'
 import { DiviseurQuartzFigure } from './DiviseurQuartzFigure'
 import { EchappementAncreFigure } from './EchappementAncreFigure'
+import { GmtFigure } from './GmtFigure'
+import { TrotteusesFigure } from './TrotteusesFigure'
 import { OrganesFigure } from './OrganesFigure'
 import { PhaseLuneFigure } from './PhaseLuneFigure'
 import { RouageFigure } from './RouageFigure'
@@ -23,4 +25,6 @@ export const FIGURES: Record<FigureId, ComponentType> = {
   'phase-lune': PhaseLuneFigure,
   tourbillon: TourbillonFigure,
   'diviseur-quartz': DiviseurQuartzFigure,
+  trotteuses: TrotteusesFigure,
+  gmt: GmtFigure,
 }

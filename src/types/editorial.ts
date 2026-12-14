@@ -41,6 +41,8 @@ export type FigureId =
   | 'phase-lune'
   | 'tourbillon'
   | 'diviseur-quartz'
+  | 'trotteuses'
+  | 'gmt'
 
 export type Block =
   | { kind: 'p'; text: string }

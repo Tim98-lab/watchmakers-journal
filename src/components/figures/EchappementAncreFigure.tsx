@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+const PHASE_MS = 2200
 
 interface Phase {
   id: string
@@ -58,7 +60,16 @@ const PHASES: Phase[] = [
 /** Phases de l'échappement à ancre suisse : schéma, non à l'échelle. */
 export function EchappementAncreFigure() {
   const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
   const phase = PHASES[index]!
+
+  // Lecture du cycle, une phase toutes les 2,2 s (temps de lire le commentaire). Lancée
+  // seulement à la demande : le réglage « réduire les animations » est ainsi respecté.
+  useEffect(() => {
+    if (!playing) return
+    const timer = setInterval(() => setIndex((i) => (i + 1) % PHASES.length), PHASE_MS)
+    return () => clearInterval(timer)
+  }, [playing])
   const teeth = Array.from({ length: 15 }, (_, i) => (i * 360) / 15)
 
   return (
@@ -101,10 +112,24 @@ export function EchappementAncreFigure() {
       </svg>
       <div className="plate__segmented" role="group" aria-label="Phase de l’échappement">
         {PHASES.map((p, i) => (
-          <button key={p.id} type="button" className="plate__seg" aria-pressed={i === index} onClick={() => setIndex(i)}>
+          <button
+            key={p.id}
+            type="button"
+            className="plate__seg"
+            aria-pressed={i === index}
+            onClick={() => {
+              setPlaying(false)
+              setIndex(i)
+            }}
+          >
             {p.label}
           </button>
         ))}
+      </div>
+      <div className="plate__segmented">
+        <button type="button" className="plate__seg" aria-pressed={playing} onClick={() => setPlaying((p) => !p)}>
+          {playing ? 'Pause' : 'Lire le cycle'}
+        </button>
       </div>
       <p className="plate__readout" aria-live="polite">
         {phase.text}
