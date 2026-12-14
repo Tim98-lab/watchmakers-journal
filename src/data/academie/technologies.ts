@@ -9,7 +9,7 @@ export const TECHNOLOGIES: Parcours = {
   title: 'Technologies horlogères',
   summary: 'Les innovations qui ont transformé la montre au fil des siècles.',
   intro:
-    'Certaines innovations ont changé la montre en profondeur : se remonter seule, résister aux chocs, ne plus craindre la température ni le magnétisme, puis abandonner l’oscillateur mécanique. Ce parcours en explique les principes physiques et les compromis.',
+    'Certaines innovations ont changé la montre en profondeur : se remonter seule, résister aux chocs, ne plus craindre la température ni le magnétisme, puis abandonner l’oscillateur mécanique : diapason, quartz, Spring Drive, énergie solaire. Ce parcours en explique les principes physiques et les compromis, et apprend à reconnaître chaque famille à l’observation.',
   lessons: [
     {
       id: 'remontage-automatique',
@@ -37,7 +37,7 @@ export const TECHNOLOGIES: Parcours = {
         {
           kind: 'note',
           tone: 'principe',
-          text: 'Le remontage automatique est l’objet du second calibre prévu dans l’Atelier, l’ETA 2824-2, ouvert après la validation du 6497.',
+          text: 'Le remontage automatique s’étudie dans l’Atelier sur l’ETA 2824-2 : masse, roues d’inversion, et une règle de la communication technique ETA, ne pas laver les inverseurs.',
         },
       ],
       keyPoints: [
@@ -46,7 +46,10 @@ export const TECHNOLOGIES: Parcours = {
         'La bride glissante évite le surarmage du ressort.',
       ],
       references: ['reymondin-1998', 'daniels-1981'],
-      links: [{ kind: 'musee', recordId: 'harwood-automatique', label: 'Musée : la montre automatique de Harwood' }],
+      links: [
+        { kind: 'musee', recordId: 'harwood-automatique', label: 'Musée : la montre automatique de Harwood' },
+        { kind: 'piece', calibreId: 'eta-2824-2', componentId: 'masse', label: 'Masse oscillante du 2824-2' },
+      ],
       exercise: [
         {
           id: 'auto-1',
@@ -186,6 +189,10 @@ export const TECHNOLOGIES: Parcours = {
         },
         {
           kind: 'p',
+          text: 'Dans la **Bulova Accutron**, lancée en 1960 sur un projet de l’ingénieur suisse Max Hetzel, deux bobines commandées par un circuit à un transistor entretiennent la vibration d’un diapason à **360 Hz** (calibre Bulova 214). C’est la vibration du diapason qui fait avancer les aiguilles ; la montre bourdonne au lieu de faire tic-tac. Bulova annonçait deux secondes par jour, soit une minute par mois.',
+        },
+        {
+          kind: 'p',
           text: 'Le **quartz** est piézoélectrique : soumis à une tension, il se déforme, et sa déformation produit une tension. Taillé en petit diapason et entretenu par un circuit, il vibre à une fréquence très stable. Dans la plupart des montres, cette fréquence est de **32 768 Hz**, soit 2¹⁵.',
         },
         {
@@ -207,6 +214,7 @@ export const TECHNOLOGIES: Parcours = {
       links: [
         { kind: 'chronique', investigationId: 'quartz', label: 'Enquête : la révolution du quartz' },
         { kind: 'musee', recordId: 'seiko-astron', label: 'Musée : Seiko Quartz Astron' },
+        { kind: 'musee', recordId: 'bulova-accutron', label: 'Musée : Bulova Accutron' },
       ],
       exercise: [
         {
@@ -227,6 +235,187 @@ export const TECHNOLOGIES: Parcours = {
           choices: ['Sa dureté', 'La piézoélectricité', 'Sa transparence', 'Son magnétisme'],
           answer: 1,
           explanation: 'Le couplage entre déformation et tension permet d’entretenir et de mesurer la vibration électriquement.',
+        },
+      ],
+    },
+    {
+      id: 'spring-drive',
+      kind: 'lecon',
+      title: 'Spring Drive : un ressort réglé par un quartz',
+      summary: 'Garder le ressort-moteur, remplacer l’échappement.',
+      blocks: [
+        {
+          kind: 'p',
+          text: 'Le Spring Drive de Seiko part d’une question simple : garder l’énergie d’un ressort-moteur, mais confier la régulation à un quartz. Il n’y a ni balancier, ni spiral, ni échappement. Le **ressort-moteur est la seule source d’énergie** : il n’y a ni pile ni accumulateur.',
+        },
+        {
+          kind: 'list',
+          ordered: true,
+          items: [
+            'Le ressort, armé à la main ou par une masse, entraîne le rouage jusqu’à un rotor, la **roue glissante** (*glide wheel*).',
+            'En tournant, ce rotor produit un faible courant, qui alimente un circuit intégré et un **quartz à 32 768 Hz**.',
+            'Le circuit compare la vitesse du rotor à la référence tirée du quartz.',
+            'Un **frein électromagnétique** retient le rotor pour maintenir sa vitesse constante. Seiko appelle l’ensemble régulateur **Tri-synchro**.',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'Le rotor n’est jamais arrêté puis relâché : il est freiné en continu. La trotteuse avance donc **sans à-coup**, d’un mouvement glissant, alors que celle d’une montre mécanique avance par petits sauts à chaque alternance et celle d’une montre à quartz, en général, une fois par seconde.',
+        },
+        {
+          kind: 'facts',
+          items: [
+            { term: 'Développement', text: 'à partir de 1982, après plusieurs projets interrompus (musée Seiko)' },
+            { term: 'Première commercialisation', text: 'calibre 7R68, le 11 décembre 1999' },
+            { term: 'Précision annoncée', text: '1 s par jour (Seiko) ; écart mensuel inférieur à ±15 s (musée Seiko)' },
+          ],
+        },
+        {
+          kind: 'note',
+          tone: 'principe',
+          text: 'Pour l’horloger, un Spring Drive est une montre mécanique par son énergie et son rouage, et une montre électronique par sa régulation. Une raquette n’y aurait aucun sens : la marche dépend du quartz, pas d’un oscillateur mécanique.',
+        },
+      ],
+      keyPoints: [
+        'Ressort-moteur comme seule énergie ; ni pile, ni accumulateur.',
+        'Roue glissante → courant → circuit et quartz 32 768 Hz → frein électromagnétique.',
+        'Pas d’échappement : trotteuse glissante.',
+        'Calibre 7R68, 1999 ; 1 s par jour annoncée par Seiko.',
+      ],
+      references: ['seiko-musee-spring-drive', 'seiko-spring-drive'],
+      exercise: [
+        {
+          id: 'sd-1',
+          prompt: 'D’où vient l’énergie électrique du quartz dans un Spring Drive ?',
+          choices: ['D’une pile', 'D’un accumulateur chargé par la lumière', 'Du rotor entraîné par le ressort-moteur', 'D’un condensateur chargé en usine'],
+          answer: 2,
+          explanation: 'La roue glissante, entraînée par le ressort, produit le courant qui alimente le circuit et le quartz.',
+        },
+        {
+          id: 'sd-2',
+          prompt: 'Qu’est-ce qui remplace l’échappement à ancre ?',
+          choices: [
+            'Un frein électromagnétique qui retient la roue glissante',
+            'Un moteur pas à pas',
+            'Un diapason',
+            'Un tourbillon',
+          ],
+          answer: 0,
+          explanation: 'Le circuit compare la vitesse du rotor au quartz et la règle en le freinant, sans l’arrêter.',
+        },
+      ],
+    },
+    {
+      id: 'solaire',
+      kind: 'lecon',
+      title: 'Montres solaires',
+      summary: 'Une montre à quartz qui tire son énergie de la lumière.',
+      blocks: [
+        {
+          kind: 'p',
+          text: 'Une montre « solaire » n’invente pas un nouvel oscillateur : c’est, dans le cas général, une **montre à quartz** dont la pile est remplacée par une source d’énergie rechargeable. Des **cellules photovoltaïques** convertissent la lumière en électricité ; un élément de stockage garde cette énergie pour que la montre marche dans l’obscurité.',
+        },
+        {
+          kind: 'p',
+          text: 'Citizen présente sa **Crystron Solar Cell** de 1976 comme la première montre-bracelet analogique à quartz alimentée par la lumière ; ses cellules étaient visibles sur le cadran. La marque en fait l’origine de ses montres Eco-Drive. Les montres solaires ultérieures cachent généralement les cellules sous un cadran qui laisse passer une partie de la lumière.',
+        },
+        {
+          kind: 'note',
+          tone: 'principe',
+          text: 'La précision d’une montre solaire est celle de son quartz : l’énergie et la régulation sont deux questions séparées. Une montre solaire arrêtée après un long séjour dans l’obscurité n’est pas en panne de régulation : son stockage d’énergie est vide.',
+        },
+        {
+          kind: 'note',
+          tone: 'attention',
+          text: 'Les durées d’autonomie dans l’obscurité varient beaucoup d’un modèle et d’une époque à l’autre, et les sources ne s’accordent pas sur celle de la Crystron : aucun chiffre n’est retenu ici.',
+        },
+      ],
+      keyPoints: [
+        'Montre solaire = en général une montre à quartz rechargée par la lumière.',
+        'Cellules photovoltaïques + stockage de l’énergie.',
+        'Citizen Crystron Solar Cell, 1976 : première analogique à quartz solaire selon Citizen.',
+        'L’énergie ne change pas la régulation : la précision reste celle du quartz.',
+      ],
+      references: ['citizen-crystron'],
+      exercise: [
+        {
+          id: 'sol-1',
+          prompt: 'Une montre solaire laissée des mois dans un tiroir s’est arrêtée. Le plus probable ?',
+          choices: ['Le quartz est cassé', 'Son stockage d’énergie est vide', 'Le spiral est aimanté', 'Le ressort est fatigué'],
+          answer: 1,
+          explanation: 'Sans lumière, l’énergie stockée s’épuise ; la remettre à la lumière la recharge.',
+        },
+        {
+          id: 'sol-2',
+          prompt: 'Qu’est-ce qui détermine la précision d’une montre solaire à quartz ?',
+          choices: ['La quantité de lumière reçue', 'Son quartz', 'La taille des cellules', 'La couleur du cadran'],
+          answer: 1,
+          explanation: 'La lumière fournit l’énergie ; la mesure du temps reste confiée au résonateur à quartz.',
+        },
+      ],
+    },
+    {
+      id: 'cas-reconnaitre-technologie',
+      kind: 'cas',
+      title: 'Cas pratique : reconnaître la technologie',
+      summary: 'Six montres, six principes : les identifier par l’observation.',
+      blocks: [
+        {
+          kind: 'p',
+          text: 'Un client dépose six montres sans boîte ni papiers. Avant d’ouvrir quoi que ce soit, l’horloger observe la trotteuse, écoute, et cherche d’où vient l’énergie. Le tableau rassemble ce qui distingue les six familles.',
+        },
+        {
+          kind: 'facts',
+          items: [
+            { term: 'Mécanique', text: 'ressort armé par la couronne ; balancier-spiral et échappement ; tic-tac, trotteuse par petits sauts (8 par seconde à 28 800 A/h)' },
+            { term: 'Automatique', text: 'même régulation que la mécanique ; ressort armé aussi par une masse oscillante' },
+            { term: 'Diapason', text: 'pile ; diapason entretenu électroniquement (360 Hz dans l’Accutron) ; bourdonnement' },
+            { term: 'Quartz', text: 'pile ; résonateur à 32 768 Hz, moteur pas à pas ; trotteuse sautant en général chaque seconde' },
+            { term: 'Spring Drive', text: 'ressort-moteur, sans pile ; régulation par quartz et frein électromagnétique ; trotteuse glissante' },
+            { term: 'Solaire', text: 'quartz alimenté par des cellules photovoltaïques et un stockage d’énergie' },
+          ],
+        },
+        {
+          kind: 'note',
+          tone: 'pedagogique',
+          text: 'Ce sont des indices, pas des preuves : une montre à quartz peut avoir une trotteuse continue, et seule l’ouverture du fond confirme le diagnostic.',
+        },
+      ],
+      keyPoints: [
+        'Observer la trotteuse : sauts rapides, sauts d’une seconde, ou glissement.',
+        'Écouter : tic-tac ou bourdonnement.',
+        'Chercher l’énergie : couronne, masse, pile, lumière.',
+      ],
+      references: ['reymondin-1998', 'seiko-spring-drive', 'citizen-crystron'],
+      links: [{ kind: 'lecon', parcoursId: 'technologies', lessonId: 'spring-drive', label: 'Revoir le Spring Drive' }],
+      exercise: [
+        {
+          id: 'reco-1',
+          prompt: 'Montre A : la trotteuse avance par petits sauts rapides, on entend un tic-tac ; elle s’arrête si on ne la porte ni ne la remonte pendant deux jours. Que conclure ?',
+          choices: ['Quartz', 'Mécanique (manuelle ou automatique)', 'Diapason', 'Spring Drive'],
+          answer: 1,
+          explanation: 'Sauts rapides et tic-tac signent un échappement ; l’arrêt sans remontage montre un ressort détendu.',
+        },
+        {
+          id: 'reco-2',
+          prompt: 'Montre B : la trotteuse glisse, on n’entend rien ; le fond transparent montre un barillet et un rouage, mais ni balancier ni pile.',
+          choices: ['Diapason', 'Solaire', 'Spring Drive', 'Mécanique'],
+          answer: 2,
+          explanation: 'Un ressort sans balancier ni pile, et une trotteuse continue : la régulation est faite par quartz et frein électromagnétique.',
+        },
+        {
+          id: 'reco-3',
+          prompt: 'Montre C : la trotteuse glisse et la montre émet un léger bourdonnement ; un compartiment de pile est visible.',
+          choices: ['Diapason', 'Spring Drive', 'Mécanique', 'Solaire'],
+          answer: 0,
+          explanation: 'Le bourdonnement est celui du diapason vibrant ; la pile en entretient la vibration.',
+        },
+        {
+          id: 'reco-4',
+          prompt: 'Montre D : la trotteuse saute une fois par seconde ; il n’y a pas de trappe de pile, et le cadran est légèrement translucide.',
+          choices: ['Mécanique', 'Solaire', 'Spring Drive', 'Diapason'],
+          answer: 1,
+          explanation: 'Un quartz (saut d’une seconde) sans pile à changer, avec un cadran qui laisse passer la lumière vers des cellules.',
         },
       ],
     },

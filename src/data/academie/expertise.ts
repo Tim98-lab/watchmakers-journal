@@ -9,7 +9,7 @@ export const EXPERTISE: Parcours = {
   title: 'Expertise et restauration',
   summary: 'La démarche de l’horloger face à un mouvement à réviser.',
   intro:
-    'Réviser une montre, c’est d’abord comprendre son état avant de toucher à quoi que ce soit, puis intervenir dans un ordre qui ne crée pas de nouveaux dommages. Ce parcours suit la démarche de l’atelier, et chaque leçon renvoie à un cas à traiter sur l’établi virtuel du 6497.',
+    'Réviser une montre, c’est d’abord comprendre son état avant de toucher à quoi que ce soit, puis intervenir dans un ordre qui ne crée pas de nouveaux dommages. Ce parcours suit la démarche de l’atelier, renvoie aux cas à traiter sur l’établi virtuel du 6497, et se termine sur ce qui distingue une révision d’une restauration.',
   lessons: [
     {
       id: 'demontage-methodique',
@@ -322,6 +322,92 @@ export const EXPERTISE: Parcours = {
           choices: ['Ressort fatigué', 'Pivots du balancier (usure, huile)', 'Spiral magnétisé', 'Minuterie'],
           answer: 1,
           explanation: 'Sur chant, les pivots du balancier frottent par leur portée : c’est là que se perd l’amplitude.',
+        },
+      ],
+    },
+    {
+      id: 'restauration',
+      kind: 'lecon',
+      title: 'Restaurer une montre ancienne',
+      summary: 'Réviser une montre d’usage n’est pas restaurer un objet de patrimoine.',
+      blocks: [
+        {
+          kind: 'p',
+          text: 'Une révision vise le bon fonctionnement : on nettoie, on remplace les pièces usées par des fournitures, on règle. Devant une montre ancienne, la question change : **que faut-il préserver ?** Chaque pièce d’origine, ses marques d’outil, ses réparations anciennes sont des témoins de l’objet. Les remplacer peut améliorer la marche tout en effaçant une partie de son histoire.',
+        },
+        {
+          kind: 'h',
+          text: 'Trois niveaux d’intervention',
+        },
+        {
+          kind: 'p',
+          text: 'Le comité pour la conservation de l’ICOM a fixé en 2008 une terminologie, aujourd’hui de référence, qui distingue trois familles de mesures :',
+        },
+        {
+          kind: 'list',
+          items: [
+            '**Conservation préventive** : les mesures qui évitent ou réduisent une détérioration future, sans toucher à l’objet (stockage, manipulation, contrôle du climat).',
+            '**Conservation curative** : les actions directes qui arrêtent une détérioration en cours ou renforcent une structure fragilisée.',
+            '**Restauration** : les actions directes sur un objet stable, pour en faciliter la compréhension, l’appréciation ou l’usage.',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'La même résolution demande que toute mesure respecte la **signification** et les **propriétés physiques** du bien. Les catégories se recouvrent parfois : une même opération peut relever à la fois de la conservation curative et de la restauration.',
+        },
+        {
+          kind: 'h',
+          text: 'À l’établi',
+        },
+        {
+          kind: 'list',
+          items: [
+            '**Documenter avant d’agir** : état à l’arrivée, photographies, pièces présentes, traces de réparations anciennes. Le code de déontologie de l’E.C.C.O. fait de ce dossier une archive à conserver pour référence future.',
+            '**Distinguer** l’ancien du nouveau : une pièce refaite doit pouvoir être identifiée comme telle et être mentionnée au dossier.',
+            '**Informer le propriétaire** de ce qui a été fait et des soins à prévoir (code E.C.C.O.).',
+            '**Préférer ce qui pourra être défait** : un remontage, un nettoyage, plutôt qu’une retouche définitive de la pièce d’origine.',
+          ],
+        },
+        {
+          kind: 'note',
+          tone: 'principe',
+          text: 'Faire marcher une montre ancienne l’use : chaque heure de marche consomme un peu ses pivots et ses dentures d’origine. Pour un objet de collection, la décision de le remettre en marche, et de le laisser marcher, se prend avec le propriétaire, en connaissance de cause.',
+        },
+      ],
+      keyPoints: [
+        'Révision = fonctionnement ; restauration = respect de l’objet et de son histoire.',
+        'ICOM-CC 2008 : conservation préventive, conservation curative, restauration.',
+        'Documenter, distinguer le neuf de l’ancien, informer le propriétaire.',
+        'Remettre en marche, c’est aussi user les pièces d’origine.',
+      ],
+      references: ['icom-cc-2008', 'ecco-2003', 'daniels-1981'],
+      links: [{ kind: 'lecon', parcoursId: 'expertise', lessonId: 'diagnostic', label: 'Revoir le diagnostic' }],
+      exercise: [
+        {
+          id: 'rest-1',
+          prompt: 'Placer une montre ancienne dans une vitrine à l’humidité contrôlée relève :',
+          choices: ['de la conservation préventive', 'de la conservation curative', 'de la restauration', 'de la révision'],
+          answer: 0,
+          explanation: 'On agit sur l’environnement pour éviter une détérioration future, sans toucher à l’objet.',
+        },
+        {
+          id: 'rest-2',
+          prompt: 'Traiter une rouille active sur une vis d’origine pour en arrêter la progression relève :',
+          choices: ['de la conservation préventive', 'de la conservation curative', 'de la restauration', 'de l’entretien courant'],
+          answer: 1,
+          explanation: 'C’est une action directe qui arrête une détérioration en cours.',
+        },
+        {
+          id: 'rest-3',
+          prompt: 'Une aiguille d’origine manque ; l’horloger en fabrique une nouvelle pour que le cadran se lise. Que doit-il faire en plus ?',
+          choices: [
+            'La vieillir pour qu’elle passe pour d’origine',
+            'La documenter et faire en sorte qu’elle reste identifiable comme refaite',
+            'Remplacer aussi l’autre aiguille pour qu’elles soient assorties',
+            'Rien',
+          ],
+          answer: 1,
+          explanation: 'Une restauration ne doit pas tromper : la pièce refaite est signalée au dossier et reste reconnaissable.',
         },
       ],
     },

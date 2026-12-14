@@ -134,6 +134,63 @@ export const COMPLICATIONS: Parcours = {
       ],
     },
     {
+      id: 'gmt',
+      kind: 'lecon',
+      title: 'GMT : lire un second fuseau horaire',
+      summary: 'Une aiguille des 24 heures et une lunette tournante.',
+      blocks: [
+        {
+          kind: 'p',
+          text: 'Une montre **GMT** (de *Greenwich Mean Time*) affiche, en plus de l’heure locale, l’heure d’un autre fuseau. Elle ajoute une **aiguille des 24 heures**, qui fait un tour par jour, lue sur une graduation de 0 à 24 : sur le cadran, le rehaut, ou une lunette.',
+        },
+        {
+          kind: 'p',
+          text: 'Mécaniquement, l’aiguille des 24 heures tourne **deux fois moins vite** que l’aiguille des heures, qui fait un tour en 12 heures. Elle est menée depuis la minuterie par un renvoi de rapport 1/2. Sur 24 heures, elle distingue aussi le jour de la nuit, ce que l’aiguille des heures ne peut pas faire.',
+        },
+        {
+          kind: 'list',
+          items: [
+            '**Aiguille des 24 heures liée à l’aiguille des heures** : elles avancent ensemble, sans réglage séparé ; le second fuseau se lit en tournant une **lunette graduée sur 24 heures** du décalage horaire voulu.',
+            '**Aiguille des 24 heures réglable seule**, par sauts d’une heure : elle indique directement le second fuseau.',
+            '**Aiguille des heures locale réglable seule**, par sauts d’une heure, sans arrêter la montre : le voyageur change d’heure locale en gardant l’aiguille des 24 heures sur l’heure de référence.',
+          ],
+        },
+        {
+          kind: 'note',
+          tone: 'fait',
+          text: 'La Rolex GMT-Master, référence 6542, a été conçue au milieu des années 1950 pour les équipages de la compagnie Pan Am (1954 ou 1955 selon les sources). Son aiguille des 24 heures était liée à l’aiguille des heures ; une lunette tournante graduée sur 24 heures donnait le second fuseau.',
+        },
+        {
+          kind: 'p',
+          text: 'Avec une lunette tournante, la montre affiche même un **troisième fuseau** : l’aiguille des 24 heures, réglée sur une heure de référence, se lit sur le rehaut fixe pour cette heure, puis sur la lunette décalée pour une autre.',
+        },
+      ],
+      keyPoints: [
+        'Aiguille des 24 heures : un tour par jour, rapport 1/2 avec l’aiguille des heures.',
+        'Trois constructions : aiguilles liées et lunette, aiguille 24 h réglable seule, aiguille des heures locale réglable seule.',
+        'Lunette sur 24 heures : un fuseau de plus.',
+        'Rolex GMT-Master 6542 : conçue pour Pan Am au milieu des années 1950.',
+      ],
+      references: ['sothebys-gmt', 'reymondin-1998'],
+      exercise: [
+        {
+          id: 'gmt-1',
+          prompt: 'Combien de tours fait l’aiguille des 24 heures pendant que l’aiguille des heures en fait deux ?',
+          choices: ['Un demi', 'Un', 'Deux', 'Quatre'],
+          answer: 1,
+          explanation: 'L’aiguille des heures fait deux tours en 24 heures ; l’aiguille des 24 heures, un seul.',
+        },
+        {
+          id: 'gmt-2',
+          prompt:
+            'L’aiguille des 24 heures, réglée sur le temps universel, indique 14 sur le rehaut fixe. De combien faut-il tourner une lunette graduée sur 24 heures pour lire l’heure de Tokyo (temps universel + 9 h), et quelle heure lira-t-on ?',
+          choices: ['De 9 heures ; 23 h', 'De 9 heures ; 5 h', 'De 3 heures ; 17 h', 'De 12 heures ; 2 h'],
+          answer: 0,
+          explanation: 'On décale la lunette de 9 graduations pour que l’aiguille lise 14 + 9 = 23 : il est 23 h à Tokyo.',
+        },
+      ],
+    },
+    {
       id: 'phases-lune',
       kind: 'lecon',
       title: 'Phases de lune',
