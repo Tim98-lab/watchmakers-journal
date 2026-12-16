@@ -1,5 +1,7 @@
 # Chroniques — Conception du moteur d'enquête et de « Le secret de la longitude »
 
+> Énigmes simplifiées depuis cette conception : voir [revision-enigmes.md](revision-enigmes.md).
+
 Statut : **conception validée** le 12 décembre 2026.
 - Le cadre de 1772 est retenu.
 - Les décors en SVG original seront dessinés pour l'application.

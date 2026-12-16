@@ -17,6 +17,7 @@ import {
   topicsOf,
   unlockedLocations,
 } from '../engine/conditions'
+import { describeStep, nextStep } from '../engine/guide'
 import { summarize } from '../engine/score'
 import type { ActionResult, AdventureAction, AdventureEvent, AdventureState, Line } from '../engine/types'
 import { hasAdventure, loadAdventure } from '../investigations'
@@ -96,6 +97,7 @@ function GameView({ bundle, game, state }: { bundle: AdventureBundle; game: Adve
   const [sheet, setSheet] = useState<Sheet>(fresh ? { kind: 'intro' } : { kind: 'none' })
   const [toasts, setToasts] = useState<Toast[]>([])
   const [journey, setJourney] = useState<string | null>(null)
+  const [guided, setGuided] = useState(false)
   const toastId = useRef(0)
 
   const location = adv.locations.find((l) => l.id === state.location)!
@@ -103,6 +105,7 @@ function GameView({ bundle, game, state }: { bundle: AdventureBundle; game: Adve
   const hotspots = hotspotsAt(adv, state)
   const characters = charactersAt(adv, state)
   const chapter = currentChapter(adv, state)
+  const step = nextStep(adv, state)
   const clueById = useMemo(() => new Map(adv.clues.map((c) => [c.id, c])), [adv])
   const ownedClues = state.clues.map((id) => clueById.get(id)!).filter(Boolean)
   const discovered = discoveredPuzzles(adv, state)
@@ -308,6 +311,11 @@ function GameView({ bundle, game, state }: { bundle: AdventureBundle; game: Adve
             <p className="idle__hint">
               Faites glisser le décor et touchez tout ce qui attire votre attention : objets, détails, personnages. Un éclat trahit parfois ce qui reste à examiner.
             </p>
+            {guided && step && (
+              <p className="idle__guide" role="status">
+                {describeStep(adv, step)}
+              </p>
+            )}
             {pending.length > 0 && (
               <div className="idle__puzzles">
                 {pending.map((p) => (
@@ -317,11 +325,18 @@ function GameView({ bundle, game, state }: { bundle: AdventureBundle; game: Adve
                 ))}
               </div>
             )}
-            {unlockedLocations(adv, state).length > 1 && (
-              <button type="button" className="btn btn--quiet" onClick={() => setSheet({ kind: 'map' })}>
-                Quitter ce lieu…
-              </button>
-            )}
+            <div className="idle__puzzles">
+              {step && (
+                <button type="button" className="btn btn--quiet" aria-pressed={guided} onClick={() => setGuided((g) => !g)}>
+                  {guided ? 'Masquer la piste' : 'Que faire maintenant ?'}
+                </button>
+              )}
+              {unlockedLocations(adv, state).length > 1 && (
+                <button type="button" className="btn btn--quiet" onClick={() => setSheet({ kind: 'map' })}>
+                  Quitter ce lieu…
+                </button>
+              )}
+            </div>
             {game.saveFailed && <p className="notice">La sauvegarde a échoué : votre progression ne sera pas conservée si vous quittez l’enquête.</p>}
           </section>
         )}
@@ -456,7 +471,7 @@ function ArrivalCartouche({ caption }: { caption: string }) {
   return (
     <AnimatePresence>
       {shown && (
-        <motion.p className="cartouche" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+        <motion.p className="cartouche" initial={{ opacity: 0, x: '-50%', y: -8 }} animate={{ opacity: 1, x: '-50%', y: 0 }} exit={{ opacity: 0, x: '-50%' }} transition={{ duration: 0.6 }}>
           {caption}
         </motion.p>
       )}

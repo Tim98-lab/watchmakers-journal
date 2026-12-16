@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BlockView } from '../../../components/editorial/BlockView'
 import { RichText } from '../../../components/editorial/RichText'
 import { referenceAnswer } from '../engine/check'
-import { puzzleMerit } from '../engine/score'
+import { puzzleMerit, WRONG_COST } from '../engine/score'
 import type { ActionResult, Clue, Puzzle, PuzzleAnswer, PuzzleRecord } from '../engine/types'
 import { AnswerInput } from './AnswerInput'
 import { NatureChip } from './NatureChip'
@@ -39,14 +39,19 @@ function describeSolution(p: Puzzle, clues: readonly Clue[]): string {
 /** Feuillet d'énigme : énoncé, réponse, aides sous cachet, solution expliquée. */
 export function PuzzleSheet({ puzzle, record = EMPTY, clues, onAttempt, onHint, onReveal, onClose }: PuzzleSheetProps) {
   const [feedback, setFeedback] = useState<string | null>(null)
+  // Choix déjà essayés : on ne peut pas refaire la même erreur.
+  const [rejected, setRejected] = useState<readonly number[]>([])
   const done = record.solved || record.revealed
+  const refs = clues.filter((c) => puzzle.refs?.includes(c.id))
   const atStake = puzzleMerit({ ...record, solved: true })
 
   const submit = (answer: PuzzleAnswer) => {
     const r = onAttempt(answer)
     if (!r || r.refused) return
-    if (r.events.some((e) => e.kind === 'wrong')) setFeedback(r.feedback ?? 'Ce n’est pas la bonne réponse. Reprenez votre raisonnement.')
-    else setFeedback(null)
+    if (r.events.some((e) => e.kind === 'wrong')) {
+      setFeedback(r.feedback ?? 'Ce n’est pas la bonne réponse. Reprenez votre raisonnement.')
+      if (answer.kind === 'choice') setRejected((x) => [...x, answer.index])
+    } else setFeedback(null)
   }
 
   return (
@@ -82,14 +87,24 @@ export function PuzzleSheet({ puzzle, record = EMPTY, clues, onAttempt, onHint, 
         </section>
       ) : (
         <>
-          <AnswerInput spec={puzzle.spec} clues={clues} disabled={false} onSubmit={submit} />
+          {refs.length > 0 && (
+            <details className="puzzle__refs">
+              <summary>Relire mes indices utiles</summary>
+              {refs.map((c) => (
+                <p key={c.id}>
+                  <strong>{c.title}.</strong> <RichText text={c.text} />
+                </p>
+              ))}
+            </details>
+          )}
+          <AnswerInput spec={puzzle.spec} clues={clues} rejected={rejected} onSubmit={submit} />
           {feedback && (
             <p className="puzzle__feedback" role="alert">
-              {feedback} <span className="mono">(−10 mérite)</span>
+              {feedback} <span className="mono">(−{WRONG_COST} mérite)</span>
             </p>
           )}
           <section className="seals" aria-label="Aides">
-            <p className="seals__title mono">Aides : chacune réduit le mérite</p>
+            <p className="seals__title mono">Aides : la première est gratuite</p>
             <ol className="seals__list">
               {puzzle.hints.map((h, i) => (
                 <li key={h}>

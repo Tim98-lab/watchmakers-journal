@@ -104,11 +104,16 @@ export function validateAdventure(adv: Adventure): string[] {
     known(w, locations, p.location, 'lieu')
     checkCond(w, p.requires)
     checkEffects(w, p.effects)
+    p.refs?.forEach((c) => known(w, clues, c, 'indice'))
     const s = p.spec
     if (s.kind === 'choice' && !(s.answer >= 0 && s.answer < s.choices.length)) problems.push(`${w} : réponse hors des choix`)
     if (s.kind === 'ordering' && [...s.answer].sort().join() !== s.items.map((i) => i.id).sort().join()) problems.push(`${w} : ordre incohérent`)
     if (s.kind === 'selection' && !s.answer.every((a) => s.options.some((o) => o.id === a))) problems.push(`${w} : sélection inconnue`)
+    if (s.kind === 'choice') {
+      for (const i of Object.keys(s.remarks ?? {}).map(Number)) if (i === s.answer || !s.choices[i]) problems.push(`${w} : remarque ${i} mal placée`)
+    }
     if (s.kind === 'evidence') {
+      if (s.questions.length !== s.requiredTags.length || s.count !== s.requiredTags.length) problems.push(`${w} : une question par indice demandé`)
       s.reference.clues.forEach((c) => known(w, clues, c, 'indice'))
       if (!s.recommendations.some((r) => r.id === s.reference.recommendation && r.outcome === 'juste')) {
         problems.push(`${w} : la recommandation de référence doit être juste`)

@@ -1,5 +1,7 @@
 # Chroniques — Conception de l'enquête 4 : « La révolution du quartz »
 
+> Énigmes simplifiées depuis cette conception : voir [revision-enigmes.md](revision-enigmes.md).
+
 **Statut : réalisée et jouable** (`src/features/chroniques/investigations/quartz`). Les écarts avec la
 proposition ci-dessous sont décrits au §13. Moteur et interface : ceux de la longitude.
 

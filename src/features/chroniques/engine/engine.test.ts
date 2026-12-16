@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { checkAnswer } from './check'
 import { currentChapter, discoveredPuzzles, evaluate, unlockedLocations } from './conditions'
+import { describeStep, nextStep } from './guide'
 import { applyAction, createState } from './reducer'
 import { MERIT_FLOOR, puzzleMerit, summarize } from './score'
-import type { Adventure, AdventureAction, AdventureState } from './types'
+import type { Adventure, AdventureAction, AdventureState, PuzzleAnswer, PuzzleSpec } from './types'
 import { validateAdventure } from './validate'
 
 const SQUARE = [[0, 0], [10, 0], [10, 10]] as const
@@ -93,6 +94,7 @@ const MINI: Adventure = {
       spec: {
         kind: 'evidence',
         count: 2,
+        questions: ['Est-elle fiable ?', 'Que coûte-t-elle ?'],
         requiredTags: [['fiabilite'], ['cout']],
         recommendations: [
           { id: 'montre', label: 'La montre seule', outcome: 'partielle', explanation: '' },
@@ -165,8 +167,9 @@ describe('moteur d’enquête', () => {
 
   it('calcule le mérite selon erreurs et aides', () => {
     expect(puzzleMerit({ solved: true, wrong: 0, hints: 0, revealed: false })).toBe(100)
-    expect(puzzleMerit({ solved: true, wrong: 1, hints: 1, revealed: false })).toBe(80)
-    expect(puzzleMerit({ solved: true, wrong: 2, hints: 3, revealed: false })).toBe(MERIT_FLOOR)
+    expect(puzzleMerit({ solved: true, wrong: 1, hints: 1, revealed: false })).toBe(95)
+    expect(puzzleMerit({ solved: true, wrong: 2, hints: 3, revealed: false })).toBe(60)
+    expect(puzzleMerit({ solved: true, wrong: 30, hints: 3, revealed: false })).toBe(MERIT_FLOOR)
     expect(puzzleMerit({ solved: true, wrong: 0, hints: 0, revealed: false, outcome: 'partielle' })).toBe(50)
     expect(puzzleMerit(undefined)).toBe(0)
   })
@@ -199,6 +202,35 @@ describe('moteur d’enquête', () => {
     expect(checkAnswer(spec, { kind: 'evidence', recommendation: 'mixte', clues: ['regularite', 'cout'] }, MINI.clues, ['regularite']).correct).toBe(false)
     expect(ev('mixte', ['regularite', 'cout'])).toEqual({ correct: true, outcome: 'juste' })
     expect(ev('montre', ['cout', 'regularite'])).toEqual({ correct: true, outcome: 'partielle' })
+  })
+
+  it('explique ce qui ne va pas dans une réponse fausse, sans donner la solution', () => {
+    const say = (spec: PuzzleSpec, answer: PuzzleAnswer) => checkAnswer(spec, answer, MINI.clues, MINI.clues.map((c) => c.id)).feedback
+    expect(say({ kind: 'choice', choices: ['a', 'b'], answer: 1, remarks: { 0: 'Relisez.' } }, { kind: 'choice', index: 0 })).toBe('Relisez.')
+    const numeric = { kind: 'numeric', answer: 39, tolerance: 0.5, traps: [{ value: 30, text: 'Et les minutes ?' }] } as const
+    expect(say(numeric, { kind: 'numeric', value: 30 })).toBe('Et les minutes ?')
+    expect(say(numeric, { kind: 'numeric', value: 50 })).toContain('trop grand')
+    const ordering = { kind: 'ordering', items: [], answer: ['a', 'b', 'c', 'd'] } as const
+    expect(say(ordering, { kind: 'ordering', order: ['a', 'b', 'd', 'c'] })).toContain('Les 2 premières étapes sont justes')
+    const selection = { kind: 'selection', options: [], answer: ['a', 'b', 'c'] } as const
+    expect(say(selection, { kind: 'selection', ids: ['a', 'b', 'd'] })).toContain('2 de vos choix sont justes')
+    expect(say(MINI.puzzles[2]!.spec, { kind: 'evidence', recommendation: 'mixte', clues: ['heure', 'cout'] })).toContain('Est-elle fiable ?')
+  })
+
+  it('« Que faire maintenant ? » mène du début à la fin', () => {
+    let s = createState(MINI, 0)
+    expect(nextStep(MINI, s)).toEqual({ kind: 'examine', hotspot: 'journal' })
+    s = run(s, [{ type: 'examine', hotspot: 'journal' }])
+    expect(nextStep(MINI, s)).toEqual({ kind: 'puzzle', puzzle: 'calcul' })
+    s = run(s, [{ type: 'attempt', puzzle: 'calcul', answer: { kind: 'numeric', value: 39 } }])
+    expect(nextStep(MINI, s)).toEqual({ kind: 'travel', location: 'atelier' })
+    s = run(s, [
+      { type: 'travel', location: 'atelier' },
+      { type: 'attempt', puzzle: 'ordre', answer: { kind: 'ordering', order: ['a', 'b'] } },
+      { type: 'talk', character: 'horloger', topic: 'marche' },
+    ])
+    expect(nextStep(MINI, s)).toEqual({ kind: 'present', character: 'horloger', clue: 'heure' })
+    expect(describeStep(MINI, nextStep(MINI, s)!)).toBe('Présentez à Horloger l’indice « Heure ».')
   })
 
   it('termine l’enquête et dresse le bilan', () => {

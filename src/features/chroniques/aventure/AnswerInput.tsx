@@ -1,24 +1,28 @@
 import { useState } from 'react'
 import { RichText } from '../../../components/editorial/RichText'
+import { relevantClues } from '../engine/check'
 import type { Clue, PuzzleAnswer, PuzzleSpec } from '../engine/types'
 
 interface AnswerInputProps {
   spec: PuzzleSpec
   clues: readonly Clue[]
-  disabled: boolean
+  /** Choix déjà essayés et faux. */
+  rejected: readonly number[]
   onSubmit: (answer: PuzzleAnswer) => void
 }
 
 /** Saisie de la réponse, adaptée au type d'énigme. */
-export function AnswerInput({ spec, clues, disabled, onSubmit }: AnswerInputProps) {
+export function AnswerInput({ spec, clues, rejected, onSubmit }: AnswerInputProps) {
   const [choice, setChoice] = useState<number | null>(null)
   const [text, setText] = useState('')
   const [order, setOrder] = useState<string[]>(() => (spec.kind === 'ordering' ? spec.items.map((i) => i.id) : []))
   const [picked, setPicked] = useState<string[]>([])
+  // Énigme de preuve : un indice par question, une seule question ouverte à la fois.
+  const [proofs, setProofs] = useState<readonly (string | null)[]>(() => (spec.kind === 'evidence' ? spec.questions.map(() => null) : []))
+  const [open, setOpen] = useState(0)
   const [recommendation, setRecommendation] = useState<string | null>(null)
 
-  const toggle = (id: string, max?: number) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : max && p.length >= max ? p : [...p, id]))
+  const toggle = (id: string, max: number) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= max ? p : [...p, id]))
   const move = (i: number, d: -1 | 1) =>
     setOrder((o) => {
       const j = i + d
@@ -32,11 +36,11 @@ export function AnswerInput({ spec, clues, disabled, onSubmit }: AnswerInputProp
   let body
   switch (spec.kind) {
     case 'choice':
-      answer = choice === null ? null : { kind: 'choice', index: choice }
+      answer = choice === null || rejected.includes(choice) ? null : { kind: 'choice', index: choice }
       body = (
         <div className="answer__list" role="radiogroup">
           {spec.choices.map((c, i) => (
-            <button key={c} type="button" role="radio" aria-checked={choice === i} className="answer__option" onClick={() => setChoice(i)}>
+            <button key={c} type="button" role="radio" aria-checked={choice === i && !rejected.includes(i)} disabled={rejected.includes(i)} className="answer__option" onClick={() => setChoice(i)}>
               <RichText text={c} />
             </button>
           ))}
@@ -77,22 +81,34 @@ export function AnswerInput({ spec, clues, disabled, onSubmit }: AnswerInputProp
       break
     }
     case 'selection':
-      answer = picked.length ? { kind: 'selection', ids: picked } : null
+      answer = picked.length === spec.answer.length ? { kind: 'selection', ids: picked } : null
       body = (
-        <div className="chips">
+        <>
+          <p className="answer__step">
+            Votre choix ({picked.length}/{spec.answer.length}) :
+          </p>
+          <div className="chips">
           {spec.options.map((o) => (
-            <button key={o.id} type="button" className="chip" aria-pressed={picked.includes(o.id)} onClick={() => toggle(o.id)}>
+            <button key={o.id} type="button" className="chip" aria-pressed={picked.includes(o.id)} onClick={() => toggle(o.id, spec.answer.length)}>
               {o.label}
             </button>
           ))}
-        </div>
+          </div>
+        </>
       )
       break
-    case 'evidence':
-      answer = recommendation && picked.length === spec.count ? { kind: 'evidence', recommendation, clues: picked } : null
+    case 'evidence': {
+      const candidates = relevantClues(spec, clues)
+      const chosen = proofs.filter((id): id is string => id !== null)
+      answer = recommendation && chosen.length === spec.count ? { kind: 'evidence', recommendation, clues: chosen } : null
+      const choose = (id: string) => {
+        const next = proofs.map((p, i) => (i === open ? id : p))
+        setProofs(next)
+        setOpen(next.indexOf(null))
+      }
       body = (
         <>
-          <p className="answer__step">Votre recommandation :</p>
+          <p className="answer__step">1. Votre conclusion :</p>
           <div className="answer__list" role="radiogroup">
             {spec.recommendations.map((r) => (
               <button key={r.id} type="button" role="radio" aria-checked={recommendation === r.id} className="answer__option" onClick={() => setRecommendation(r.id)}>
@@ -100,25 +116,47 @@ export function AnswerInput({ spec, clues, disabled, onSubmit }: AnswerInputProp
               </button>
             ))}
           </div>
-          <p className="answer__step">
-            Indices à l’appui ({picked.length}/{spec.count}) :
-          </p>
-          <div className="chips">
-            {clues.map((c) => (
-              <button key={c.id} type="button" className="chip" aria-pressed={picked.includes(c.id)} onClick={() => toggle(c.id, spec.count)}>
-                {c.title}
-              </button>
-            ))}
-          </div>
+          <p className="answer__step">2. Un indice pour répondre à chaque question :</p>
+          {spec.questions.map((q, i) => {
+            const proof = candidates.find((c) => c.id === proofs[i])
+            return (
+              <div key={q} className="proof">
+                <p className="proof__question">{q}</p>
+                {open === i ? (
+                  <div className="chips">
+                    {candidates
+                      .filter((c) => c.id === proofs[i] || !chosen.includes(c.id))
+                      .map((c) => (
+                        <button key={c.id} type="button" className="chip" aria-pressed={c.id === proofs[i]} onClick={() => choose(c.id)}>
+                          {c.title}
+                        </button>
+                      ))}
+                  </div>
+                ) : (
+                  <>
+                    {proof && (
+                      <p className="proof__clue">
+                        <strong>{proof.title}.</strong> <RichText text={proof.text} />
+                      </p>
+                    )}
+                    <button type="button" className="btn btn--quiet" onClick={() => setOpen(i)}>
+                      {proof ? 'Changer d’indice' : 'Choisir un indice'}
+                    </button>
+                  </>
+                )}
+              </div>
+            )
+          })}
         </>
       )
       break
+    }
   }
 
   return (
     <div className="answer">
       {body}
-      <button type="button" className="btn answer__submit" disabled={disabled || !answer} onClick={() => answer && onSubmit(answer)}>
+      <button type="button" className="btn answer__submit" disabled={!answer} onClick={() => answer && onSubmit(answer)}>
         Proposer cette réponse
       </button>
     </div>

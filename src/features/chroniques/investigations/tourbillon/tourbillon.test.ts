@@ -27,7 +27,7 @@ describe('L’invention du tourbillon', () => {
     expect(play({ type: 'attempt', puzzle: 'jour-nuit', answer: { kind: 'numeric', value: 10 } }).events).toContainEqual({ kind: 'wrong', id: 'jour-nuit' })
     play({ type: 'attempt', puzzle: 'jour-nuit', answer: { kind: 'numeric', value: 20 } })
     play({ type: 'talk', character: 'baptiste', topic: 'remontage' })
-    const ch2 = play({ type: 'attempt', puzzle: 'dimanche', answer: { kind: 'selection', ids: ['dimanche', 'porte'] } })
+    const ch2 = play({ type: 'attempt', puzzle: 'dimanche', answer: { kind: 'choice', index: 1 } })
     expect(ch2.events).toContainEqual({ kind: 'chapter', id: 'palais-royal' })
     expect(ch2.events).toContainEqual({ kind: 'location', id: 'palais-royal' })
 

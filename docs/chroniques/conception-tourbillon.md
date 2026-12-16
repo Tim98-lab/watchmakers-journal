@@ -1,5 +1,7 @@
 # Chroniques — Conception de l'enquête 2 : « L'invention du tourbillon »
 
+> Énigmes simplifiées depuis cette conception : voir [revision-enigmes.md](revision-enigmes.md).
+
 **Statut : réalisée et jouable (13 décembre 2026) ; 5 lieux, 7 personnages, 9 énigmes, vérifiée par tests automatiques et captures iPhone. Reste à la faire jouer par un humain.** Données de jeu :
 `src/features/chroniques/investigations/tourbillon/adventure.ts`. Les faits du §11 ont été vérifiés ; voir §13
 pour les résultats et les écarts avec la proposition initiale.

@@ -150,13 +150,28 @@ export interface Option {
 }
 
 export type PuzzleSpec =
-  | { kind: 'choice'; choices: readonly string[]; answer: number }
-  | { kind: 'numeric'; answer: number; tolerance: number; unit?: string }
+  | {
+      kind: 'choice'
+      choices: readonly string[]
+      answer: number
+      /** Ce qui cloche dans un mauvais choix (clé : son rang), affiché après l'erreur. */
+      remarks?: Readonly<Record<number, string>>
+    }
+  | {
+      kind: 'numeric'
+      answer: number
+      tolerance: number
+      unit?: string
+      /** Erreurs de calcul courantes, et l'étape oubliée qu'elles révèlent. */
+      traps?: readonly { value: number; text: string }[]
+    }
   | { kind: 'ordering'; items: readonly Option[]; answer: readonly string[] }
   | { kind: 'selection'; options: readonly Option[]; answer: readonly string[] }
   | {
       kind: 'evidence'
       recommendations: readonly (Option & { outcome: Outcome; explanation: string })[]
+      /** Questions auxquelles la conclusion doit répondre, une par groupe d'étiquettes. */
+      questions: readonly string[]
       /** Étiquettes que les indices choisis doivent couvrir. */
       requiredTags: readonly (readonly string[])[]
       count: number
@@ -190,6 +205,8 @@ export interface Puzzle {
   spec: PuzzleSpec
   explanation: readonly Block[]
   hints: readonly [string, string, string]
+  /** Indices du carnet utiles ici, proposés à la relecture sans quitter l'énigme. */
+  refs?: readonly string[]
   /** Effets appliqués à la résolution (ou à la consultation de la solution). */
   effects?: readonly Effect[]
   /** Énigme facultative : n'est pas exigée pour terminer. */

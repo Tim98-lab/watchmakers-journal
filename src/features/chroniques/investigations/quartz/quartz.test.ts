@@ -35,8 +35,8 @@ describe('La révolution du quartz', () => {
     play({ type: 'talk', character: 'fumiko', topic: 'accutron' })
     play({ type: 'examine', hotspot: 'telegramme' })
     play({ type: 'examine', hotspot: 'accutron' })
-    expect(play({ type: 'attempt', puzzle: 'accutron', answer: { kind: 'numeric', value: 360 } }).events).toContainEqual({ kind: 'wrong', id: 'accutron' })
-    play({ type: 'attempt', puzzle: 'accutron', answer: { kind: 'numeric', value: 144 } })
+    expect(play({ type: 'attempt', puzzle: 'accutron', answer: { kind: 'choice', index: 0 } }).events).toContainEqual({ kind: 'wrong', id: 'accutron' })
+    play({ type: 'attempt', puzzle: 'accutron', answer: { kind: 'choice', index: 1 } })
     play({ type: 'examine', hotspot: 'enceinte' })
     const ch2 = play({ type: 'attempt', puzzle: 'aimants', answer: { kind: 'selection', ids: ['coffret', 'enceinte'] } })
     expect(ch2.events).toContainEqual({ kind: 'location', id: 'labo' })
@@ -51,14 +51,14 @@ describe('La révolution du quartz', () => {
     play({
       type: 'attempt',
       puzzle: 'chaine',
-      answer: { kind: 'ordering', order: ['pile', 'quartz', 'diviseur', 'moteur', 'rouage', 'aiguilles'] },
+      answer: { kind: 'ordering', order: ['pile', 'quartz', 'diviseur', 'moteur', 'aiguilles'] },
     })
     play({ type: 'travel', location: 'labo' })
     play({ type: 'talk', character: 'tanabe', topic: 'cristal' })
     play({ type: 'talk', character: 'tanabe', topic: 'compter' })
     play({ type: 'attempt', puzzle: 'compteur', answer: { kind: 'numeric', value: 13 } })
     play({ type: 'talk', character: 'tanabe', topic: 'precision' })
-    const ch3 = play({ type: 'attempt', puzzle: 'cinq-secondes', answer: { kind: 'numeric', value: 0.17 } })
+    const ch3 = play({ type: 'attempt', puzzle: 'cinq-secondes', answer: { kind: 'choice', index: 2 } })
     expect(ch3.events).toContainEqual({ kind: 'chapter', id: 'vitrine' })
 
     // Chapitre 3 : Shōta, le registre.

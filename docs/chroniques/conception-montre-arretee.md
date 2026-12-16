@@ -1,5 +1,7 @@
 # Chroniques — Conception de l'enquête 5 : « Le mystère de la montre arrêtée »
 
+> Énigmes simplifiées depuis cette conception : voir [revision-enigmes.md](revision-enigmes.md).
+
 **Statut : réalisée et jouable** (`src/features/chroniques/investigations/montre-arretee`). Les écarts avec la
 proposition ci-dessous sont décrits au §13. Moteur et interface : ceux de la longitude.
 

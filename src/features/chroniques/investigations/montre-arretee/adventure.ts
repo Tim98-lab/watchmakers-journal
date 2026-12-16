@@ -720,7 +720,16 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
       location: 'comptoir',
       context: 'Avant d’ouvrir quoi que ce soit, Odile veut votre premier soupçon.',
       statement: [{ kind: 'p', text: 'La couronne tourne sans fin et sans résistance ; la mise à l’heure fonctionne. Quel organe soupçonner en premier ?' }],
-      spec: { kind: 'choice', choices: ['L’organe réglant (balancier-spiral)', 'L’organe moteur (ressort de barillet)', 'La minuterie', 'L’échappement'], answer: 1 },
+      spec: {
+        kind: 'choice',
+        choices: ['Le balancier et son spiral, qui règlent la marche', 'Le ressort de barillet, qui fournit l’énergie', 'La minuterie, qui mène les aiguilles', 'L’échappement, qui distribue l’énergie'],
+        answer: 1,
+        remarks: {
+          0: 'Un balancier arrêté n’empêche pas de sentir le ressort se tendre.',
+          2: 'La mise à l’heure fonctionne : la minuterie n’est pas en cause.',
+          3: 'Un échappement bloqué arrête la montre, mais le remontage résisterait toujours.',
+        },
+      },
       explanation: [
         { kind: 'p', text: 'Remonter, c’est tendre le ressort, et c’est lui qui oppose une résistance croissante. Si rien ne résiste, **rien ne se charge** : c’est l’organe moteur qu’on soupçonne d’abord.' },
       ],
@@ -731,24 +740,25 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
       id: 'rochet',
       number: 2,
       title: 'Le rochet',
-      difficulty: 2,
+      difficulty: 1,
       category: 'Diagnostic',
       nature: 'reconstitution',
       location: 'comptoir',
       requires: { puzzle: 'couronne' },
       context: 'Le fond est ouvert. Il s’agit de savoir jusqu’où le remontage arrive.',
       statement: [
-        { kind: 'p', text: 'Fond ouvert, vous tournez la couronne : le **rochet tourne**, le cliquet claque, mais rien ne résiste. La mise à l’heure fonctionne. Que conclure ?' },
+        { kind: 'p', text: 'Le chemin du remontage : **couronne → roues de remontage → rochet → ressort**, enfermé dans le barillet.' },
+        { kind: 'p', text: 'Vous tournez la couronne : le **rochet tourne**, mais rien ne résiste. Où est la panne ?' },
       ],
       spec: {
         kind: 'choice',
-        choices: [
-          'L’échappement est bloqué.',
-          'Le spiral est aimanté.',
-          'La panne est dans le barillet : le ressort, cassé ou décroché, ne s’arme pas.',
-          'La transmission du remontage est en cause.',
-        ],
+        choices: ['Dans l’échappement, qui est bloqué.', 'Dans le spiral, qui est aimanté.', 'Dans le barillet : le ressort ne s’arme plus.', 'Dans les roues de remontage.'],
         answer: 2,
+        remarks: {
+          0: 'Le ressort résisterait quand même au remontage.',
+          1: 'Un spiral aimanté fait avancer la montre ; il ne change rien au remontage.',
+          3: 'Si le rochet tourne, c’est que ces roues font leur travail.',
+        },
       },
       explanation: [
         {
@@ -756,30 +766,31 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
           text: 'Le rochet est solidaire de l’arbre de barillet. S’il tourne, la couronne, la tige, les roues de remontage et le rochet font leur travail. Il ne reste que le **ressort**. Un échappement bloqué ou un spiral aimanté arrêteraient la montre, mais le ressort résisterait toujours au remontage.',
         },
       ],
-      hints: ['Suivez le chemin du remontage, de la couronne au barillet.', 'Jusqu’où le mouvement arrive-t-il ?', 'Après le rochet, il ne reste que l’arbre et le ressort.'],
+      hints: ['Suivez le chemin, de la couronne au ressort.', 'Jusqu’où le mouvement arrive-t-il ?', 'Après le rochet, il ne reste que le ressort.'],
       effects: [{ giveClue: 'panne-barillet' }],
     },
     {
       id: 'julien',
       number: 3,
       title: 'Julien',
-      difficulty: 2,
+      difficulty: 1,
       category: 'Confrontation',
       nature: 'fiction',
       location: 'bureau',
       requires: { all: [{ talked: 'julien:jour' }, { clue: 'fin-remontage' }, { clue: 'port-quotidien' }] },
       context: 'Julien se croit coupable. Le carnet de son père et le manuel souligné permettent de lui répondre.',
       statement: [
-        { kind: 'p', text: 'Julien a remonté la montre **jusqu’à la butée**, comme son père le faisait chaque matin pendant vingt ans, puis il a entendu un « clac ». Comment qualifier son geste ?' },
+        { kind: 'p', text: 'Julien a remonté la montre **jusqu’à ce que la couronne bloque**, comme son père chaque matin pendant vingt ans. Puis il a entendu un « clac ».' },
+        { kind: 'p', text: 'Qu’a-t-il fait ?' },
       ],
       spec: {
         kind: 'choice',
-        choices: [
-          'Une erreur de manipulation : il a trop remonté la montre.',
-          'Un dommage causé autrefois par l’horlogerie Verdier.',
-          'L’usage normal d’une montre à remontage manuel, au moment où un ressort fatigué a cédé.',
-        ],
+        choices: ['Une erreur : il a trop remonté la montre.', 'Rien : c’est Verdier qui l’avait abîmée.', 'Le geste normal, au moment où un ressort fatigué a cédé.'],
         answer: 2,
+        remarks: {
+          0: 'Une montre à remontage manuel est faite pour être remontée jusqu’au bout. Relisez le manuel.',
+          1: 'Aucune pièce du dossier ne le montre.',
+        },
       },
       explanation: [
         {
@@ -790,6 +801,7 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
       ],
       hints: ['Que fait-on, normalement, avec une montre à remontage manuel ?', 'Quand un ressort est-il le plus tendu ?', 'Le carnet dit que son père la remontait chaque matin de la même façon.'],
       effects: [{ giveClue: 'usage-normal' }],
+      refs: ['clac', 'fin-remontage', 'port-quotidien'],
     },
     {
       id: 'desarmer',
@@ -804,8 +816,13 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
       statement: [{ kind: 'p', text: 'Avant de déposer une pièce du rouage, **même si le ressort semble cassé**, que faut-il faire ?' }],
       spec: {
         kind: 'choice',
-        choices: ['Désarmer en retenant le cliquet, par précaution.', 'Rien : un ressort cassé n’a plus de tension.', 'Huiler le barillet.', 'Démagnétiser le mouvement.'],
+        choices: ['Désarmer le ressort en retenant le cliquet, par précaution.', 'Rien : un ressort cassé n’a plus de tension.', 'Huiler le barillet.', 'Démagnétiser le mouvement.'],
         answer: 0,
+        remarks: {
+          1: 'En êtes-vous sûr ? Un morceau encore accroché peut rester tendu.',
+          2: 'On huile au remontage, jamais avant de démonter.',
+          3: 'Utile parfois, mais cela ne protège pas du ressort.',
+        },
       },
       explanation: [
         { kind: 'p', text: 'Un ressort cassé peut garder de la tension sur la partie encore accrochée à l’arbre. On ne présume pas de son état : on désarme toujours, couronne retenue, en dégageant le cliquet.' },
@@ -824,36 +841,40 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
       location: 'etabli',
       requires: { puzzle: 'desarmer' },
       context: 'Pour déposer le pont de barillet, il faut d’abord ôter la roue de couronne.',
-      statement: [{ kind: 'p', text: 'Dans quel sens dévisse-t-on la vis de la roue de couronne du 6497 ?' }],
+      statement: [
+        { kind: 'p', text: 'La note de travail d’Odile dit : « roue de couronne : **pas à gauche** ». C’est l’inverse d’une vis ordinaire.' },
+        { kind: 'p', text: 'Dans quel sens faut-il la tourner pour la **dévisser** ?' },
+      ],
       spec: {
         kind: 'choice',
-        choices: ['Dans le sens inverse des aiguilles d’une montre, comme toute vis.', 'Dans le sens des aiguilles d’une montre.'],
+        choices: ['Dans le sens inverse des aiguilles d’une montre.', 'Dans le sens des aiguilles d’une montre.'],
         answer: 1,
+        remarks: { 0: 'C’est le sens d’une vis ordinaire. Celle-ci est à l’envers.' },
       },
       explanation: [
         { kind: 'p', text: 'Elle a un **pas à gauche** : elle se dévisse dans le sens des aiguilles d’une montre (CT 6497-1). La forcer dans l’autre sens, c’est la serrer davantage et risquer d’arracher sa tête.' },
       ],
-      hints: ['Relisez la note de travail épinglée.', 'Toutes les vis ne se dévissent pas dans le même sens.', 'Pas à gauche : à l’envers de l’habitude.'],
+      hints: ['Dans quel sens dévisse-t-on une vis ordinaire ?', 'Une vis ordinaire se dévisse dans le sens inverse des aiguilles.', 'Pas à gauche : faites le contraire.'],
       effects: [{ giveClue: 'pas-gauche' }],
     },
     {
       id: 'bonne-piece',
       number: 6,
       title: 'La bonne pièce',
-      difficulty: 2,
+      difficulty: 1,
       category: 'Choix de fourniture',
       nature: 'historique',
       location: 'reserve',
       context: 'Trois remplaçants possibles pour le ressort cassé. Odile n’en signera qu’un.',
-      statement: [{ kind: 'p', text: 'Que mettre à la place du ressort cassé ?' }],
+      statement: [
+        { kind: 'p', text: 'La note de travail cite la documentation du fabricant : **ne pas laver le barillet**.' },
+        { kind: 'p', text: 'Que mettre à la place du ressort cassé ?' },
+      ],
       spec: {
         kind: 'choice',
-        choices: [
-          'Un ressort adaptable de dimensions voisines, après lavage du barillet.',
-          'Un barillet complet d’origine, livré prélubrifié.',
-          'Le ressort de l’épave, nettoyé et huilé.',
-        ],
+        choices: ['Un ressort presque pareil, dans le barillet lavé.', 'Un barillet complet d’origine, déjà lubrifié.', 'Le ressort d’une vieille montre, nettoyé et huilé.'],
         answer: 1,
+        remarks: { 0: 'Relisez la note : le barillet ne se lave pas.', 2: 'Un ressort usagé peut être aussi fatigué que celui qui vient de casser.' },
       },
       explanation: [
         { kind: 'p', text: 'La documentation du 6497-2 prescrit de **ne pas laver** le barillet : défectueux, il se remplace par une fourniture d’origine, livrée prélubrifiée. Un ressort adaptable ou d’occasion laisse un doute que le bilan ne pourrait pas lever.' },
@@ -874,23 +895,20 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
       context: 'Hélène accuse Verdier. Vous avez maintenant de quoi lui répondre.',
       statement: [
         {
-          kind: 'list',
+          kind: 'facts',
           items: [
-            '**Le ticket Verdier :** révision complète en mars 2006 ; ressort contrôlé et conservé ; aucune pièce remplacée.',
-            '**Le carnet du père :** port et remontage quotidiens jusqu’en 2019, puis la montre rangée.',
-            '**L’inspection :** toutes les pièces conformes à la nomenclature, hormis le ressort, cassé près de l’œil, sans trace de forçage.',
+            { term: 'Ticket Verdier, 2006', text: 'ressort contrôlé et **conservé** ; aucune pièce remplacée' },
+            { term: 'Carnet du père', text: 'montre portée et remontée **chaque matin** jusqu’en 2019' },
+            { term: 'Votre inspection', text: 'toutes les pièces sont **conformes** ; seul le ressort est cassé' },
           ],
         },
-        { kind: 'p', text: 'Que permet de conclure l’ensemble ?' },
+        { kind: 'p', text: 'Verdier a-t-il remplacé des pièces d’origine ?' },
       ],
       spec: {
         kind: 'choice',
-        choices: [
-          'Rien n’indique de pièce substituée : la casse s’explique par la fatigue d’un ressort longtemps sollicité.',
-          'Verdier a substitué des pièces de moindre qualité.',
-          'La montre n’a jamais été révisée.',
-        ],
+        choices: ['Rien ne l’indique : le ressort a cédé par fatigue.', 'Oui : il a posé un ressort de moindre qualité.', 'On ne peut pas savoir : la montre n’a jamais été révisée.'],
         answer: 0,
+        remarks: { 1: 'Le ticket dit que le ressort a été conservé, et toutes les pièces sont conformes.', 2: 'Le ticket de 2006 prouve qu’elle l’a été.' },
       },
       explanation: [
         {
@@ -912,50 +930,48 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
       location: 'labo',
       context: 'La montre bat de nouveau. Avant de la rendre, l’atelier la contrôle dans six positions. Données construites.',
       statement: [
-        { kind: 'p', text: 'Le chronocomparateur donne, en secondes par jour : **CH +4, CB +6, PH −2, PB +1, PG 0, PD +3**.' },
+        { kind: 'p', text: 'Avance de la montre dans six positions, en secondes par jour : **+4, +6, −2, +1, 0, +3**. Le total fait **12**.' },
         {
           kind: 'p',
-          text: 'L’objectif fixé par l’atelier pour cette révision (un choix de l’atelier, pas une norme) : une marche moyenne entre 0 et +10 s/j, et un écart entre positions d’au plus 10 s. Quelle est la bonne lecture ?',
+          text: 'L’atelier s’est fixé deux objectifs (un choix de l’atelier, pas une norme) : une **moyenne** entre 0 et +10, et au plus **10 secondes** entre la plus petite valeur et la plus grande.',
         },
+        { kind: 'p', text: 'Que concluez-vous ?' },
       ],
       spec: {
         kind: 'choice',
-        choices: [
-          'Moyenne +12 s/j : objectif manqué.',
-          'Moyenne +2 s/j, écart 8 s : objectif atteint.',
-          'Moyenne +2 s/j, écart 6 s : objectif atteint.',
-          'Moyenne +2 s/j, écart 8 s : objectif manqué.',
-        ],
+        choices: ['Moyenne +12 : objectif manqué.', 'Moyenne +2, écart 8 : objectif atteint.', 'Moyenne +2, écart 6 : objectif atteint.', 'Moyenne +2, écart 8 : objectif manqué.'],
         answer: 1,
+        remarks: {
+          0: '12 est le total. Pour la moyenne, divisez-le par le nombre de positions.',
+          2: 'La plus petite valeur n’est pas 0 : il y a un −2.',
+          3: 'Le calcul est bon. Comparez-le encore une fois aux deux objectifs.',
+        },
       },
       explanation: [
         { kind: 'formula', expr: '(4 + 6 − 2 + 1 + 0 + 3) ÷ 6 = 12 ÷ 6 = +2 s/j', where: ['écart : +6 − (−2) = 8 s'] },
         { kind: 'p', text: 'La somme des six marches n’est pas la marche de la montre : c’est leur **moyenne** qui compte. L’écart se mesure entre la plus petite et la plus grande valeur.' },
         { kind: 'note', tone: 'pedagogique', text: 'Valeurs construites pour l’exercice. Le chronocomparateur de l’Atelier, plus simple, ne fait varier que l’amplitude selon la position.' },
       ],
-      hints: ['Additionnez les six valeurs.', 'Divisez par six.', 'L’écart va de la plus petite à la plus grande.'],
+      hints: ['La moyenne, c’est le total divisé par le nombre de positions : 12 ÷ 6.', 'La plus petite valeur est −2, la plus grande +6.', 'De −2 à +6, il y a 8 secondes.'],
       effects: [{ giveClue: 'six-positions' }],
     },
     {
       id: 'bilan',
       number: 9,
       title: 'Le bilan',
-      difficulty: 3,
+      difficulty: 2,
       category: 'Présentation de preuves',
       nature: 'fiction',
       location: 'comptoir',
       requires: { talked: 'helene:bilan' },
       context: 'Hélène et Julien attendent. Chacun avait son coupable.',
-      statement: [
-        { kind: 'p', text: 'Choisissez votre bilan, puis appuyez-le sur **trois indices** de votre carnet.' },
-        { kind: 'p', text: 'Un bon bilan répond à trois questions : d’où vient la panne ? Qu’a-t-on fait, selon quelle règle ? Comment sait-on que la montre est fiable ?' },
-      ],
+      statement: [{ kind: 'p', text: 'Choisissez votre conclusion, puis **un indice de votre carnet pour répondre à chacune des trois questions**.' }],
       spec: {
         kind: 'evidence',
         recommendations: [
           {
             id: 'juste',
-            label: 'Panne préexistante : le ressort-moteur, fatigué, a cédé en fin de remontage. Julien n’a fait que le geste normal, et rien n’indique que Verdier ait substitué une pièce. Le barillet a été remplacé par la fourniture d’origine, comme le prescrit le fabricant, et la montre contrôlée en six positions.',
+            label: 'Un ressort fatigué a cédé : ni Julien ni Verdier n’y sont pour rien. Le barillet a été remplacé selon la règle du fabricant, et la montre contrôlée.',
             outcome: 'juste',
             explanation: 'C’est ce qu’établissent vos pièces : l’origine de la panne, la règle suivie et le contrôle final, sans accuser personne.',
           },
@@ -978,6 +994,7 @@ export const MONTRE_ARRETEE_ADVENTURE: Adventure = {
             explanation: 'Le ticket indique un ressort conservé, et toutes les pièces sont conformes : aucune preuve ne soutient cette accusation.',
           },
         ],
+        questions: ['D’où vient la panne ?', 'Quelle règle a-t-on suivie pour réparer ?', 'Comment sait-on que la montre est fiable ?'],
         requiredTags: [['origine'], ['prescription'], ['controle']],
         count: 3,
         reference: { recommendation: 'juste', clues: ['usage-normal', 'barillet-origine', 'six-positions'] },

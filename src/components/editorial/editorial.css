@@ -46,6 +46,10 @@
   background: var(--surface);
 }
 
+.prose__facts + p {
+  margin-top: var(--space-4);
+}
+
 .prose__facts dt {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);

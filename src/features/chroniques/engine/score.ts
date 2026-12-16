@@ -1,9 +1,9 @@
 import type { Adventure, AdventureState, PuzzleRecord } from './types'
 
 export const PUZZLE_MERIT = 100
-export const WRONG_COST = 10
-/** Coût cumulé selon le nombre d'aides consultées (0 à 3). */
-export const HINT_COST = [0, 10, 30, 60] as const
+export const WRONG_COST = 5
+/** Coût cumulé selon le nombre d'aides consultées (0 à 3) : la première est gratuite. */
+export const HINT_COST = [0, 0, 10, 30] as const
 /** Mérite minimal d'une énigme menée à terme, même solution consultée. */
 export const MERIT_FLOOR = 20
 /** Plafond d'une conclusion partielle ou erronée. */

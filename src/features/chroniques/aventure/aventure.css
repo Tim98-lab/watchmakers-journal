@@ -367,13 +367,15 @@
   left: 50%;
   margin: 0;
   padding: var(--space-2) var(--space-5);
-  transform: translateX(-50%);
+  /* Centré par Framer Motion (x: -50 %), qui écrit lui-même la transformation. */
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-3));
+  text-align: center;
   border: 1px solid #7a5f33;
   border-radius: 2px;
   background: var(--paper);
   color: var(--paper-ink);
   font: italic 600 var(--fs-lg) var(--font-titre);
-  white-space: nowrap;
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);
   pointer-events: none;
 }
@@ -409,6 +411,13 @@
   margin: 0 0 var(--space-3);
   color: var(--text-muted);
   font-style: italic;
+}
+
+.idle__guide {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border-left: 3px solid var(--accent);
+  background: rgb(0 0 0 / 25%);
 }
 
 .idle__puzzles,
@@ -764,6 +773,39 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.answer__option:disabled {
+  opacity: 0.55;
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.proof {
+  padding: var(--space-3);
+  border-left: 3px solid #b39257;
+  background: rgb(246 238 219 / 55%);
+}
+
+.proof__question {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+
+.proof__clue {
+  margin: 0 0 var(--space-2);
+}
+
+.puzzle__refs {
+  margin: var(--space-3) 0;
+}
+
+.puzzle__refs summary {
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 .answer__option[aria-checked='true'] {

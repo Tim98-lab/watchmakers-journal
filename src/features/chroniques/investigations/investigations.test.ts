@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { referenceAnswer } from '../engine/check'
+import { unlockedLocations } from '../engine/conditions'
+import { describeStep, type GuideStep, nextStep } from '../engine/guide'
 import { applyAction, createState, reconcileState } from '../engine/reducer'
 import { summarize } from '../engine/score'
-import type { AdventureAction, AdventureState } from '../engine/types'
+import type { Adventure, AdventureAction, AdventureState, PuzzleAnswer } from '../engine/types'
 import { validateAdventure } from '../engine/validate'
 import { hasAdventure, loadAdventure } from '.'
 import { bundle as longitude } from './longitude'
@@ -33,7 +36,59 @@ function checkBundle(b: AdventureBundle) {
   for (const p of adv.puzzles) {
     expect(p.explanation.length, p.id).toBeGreaterThan(0)
     expect(new Set(p.hints).size, p.id).toBe(3)
+    // Chaque mauvais choix dit pourquoi ; aucun piège de calcul n'est en fait une bonne réponse.
+    if (p.spec.kind === 'choice') {
+      const { choices, answer, remarks } = p.spec
+      choices.forEach((_, i) => i === answer || expect(remarks?.[i], `${p.id}, choix ${i}`).toBeTruthy())
+    }
+    if (p.spec.kind === 'numeric') for (const t of p.spec.traps ?? []) expect(Math.abs(t.value - p.spec.answer), p.id).toBeGreaterThan(p.spec.tolerance)
   }
+}
+
+/** Réponse d'un joueur : pour une preuve, un indice du carnet par question. */
+function solve(adv: Adventure, s: AdventureState, id: string): PuzzleAnswer {
+  const spec = adv.puzzles.find((p) => p.id === id)!.spec
+  if (spec.kind !== 'evidence') return referenceAnswer(spec)
+  const clues: string[] = []
+  for (const group of spec.requiredTags) {
+    const c = adv.clues.find((x) => s.clues.includes(x.id) && !clues.includes(x.id) && x.tags.some((t) => group.includes(t)))
+    if (c) clues.push(c.id)
+  }
+  return { kind: 'evidence', recommendation: spec.reference.recommendation, clues }
+}
+
+const toAction = (adv: Adventure, s: AdventureState, step: GuideStep): AdventureAction => {
+  switch (step.kind) {
+    case 'puzzle':
+      return { type: 'attempt', puzzle: step.puzzle, answer: solve(adv, s, step.puzzle) }
+    case 'talk':
+      return { type: 'talk', character: step.character, topic: step.topic }
+    case 'present':
+      return { type: 'present', character: step.character, clue: step.clue }
+    case 'examine':
+      return { type: 'examine', hotspot: step.hotspot }
+    case 'travel':
+      return { type: 'travel', location: step.location }
+  }
+}
+
+/** Suit le seul guide jusqu'à la fin, avec des détours tirés d'une graine. */
+function follow(adv: Adventure, seed: number): AdventureState {
+  let s = createState(adv, 0)
+  let r = seed
+  for (let i = 0; i < 400; i++) {
+    r = (r * 16807) % 2147483647
+    const places = unlockedLocations(adv, s)
+    if (seed && r % 4 === 0) s = applyAction(adv, s, { type: 'travel', location: places[r % places.length]!.id }, 1).state
+    const step = nextStep(adv, s)
+    if (!step) return s
+    expect(describeStep(adv, step)).not.toMatch(/undefined/)
+    const done = applyAction(adv, s, toAction(adv, s, step), 1)
+    expect(done.refused, JSON.stringify(step)).toBeUndefined()
+    expect(done.events, JSON.stringify(step)).not.toContainEqual(expect.objectContaining({ kind: 'wrong' }))
+    s = done.state
+  }
+  return s
 }
 
 describe('enquêtes au format aventure', () => {
@@ -95,7 +150,7 @@ describe('enquêtes au format aventure', () => {
 
     play({ type: 'travel', location: 'red-lion' })
     play({ type: 'talk', character: 'harrison', topic: 'regulateur' })
-    play({ type: 'attempt', puzzle: 'grille', answer: { kind: 'numeric', value: 1.65 } })
+    play({ type: 'attempt', puzzle: 'grille', answer: { kind: 'choice', index: 1 } })
     play({ type: 'talk', character: 'william', topic: 'marche' })
     play({ type: 'attempt', puzzle: 'reste', answer: { kind: 'numeric', value: 9 } })
     play({ type: 'talk', character: 'william', topic: 'voyages' })
@@ -124,13 +179,13 @@ describe('enquêtes au format aventure', () => {
     play({ type: 'talk', character: 'kendall', topic: 'copie' })
     play({ type: 'talk', character: 'kendall', topic: 'mecanisme' })
     // Un ordre erroné (remontoir avant le rouage), puis le bon.
-    const wrongOrder = ['ressort', 'fusee', 'remontoir', 'rouage', 'echappement', 'palettes', 'balancier']
+    const wrongOrder = ['ressort', 'fusee', 'remontoir', 'rouage', 'echappement']
     expect(play({ type: 'attempt', puzzle: 'chemin-force', answer: { kind: 'ordering', order: wrongOrder } }).events).toContainEqual({ kind: 'wrong', id: 'chemin-force' })
     play({ type: 'hint', puzzle: 'chemin-force' })
     play({
       type: 'attempt',
       puzzle: 'chemin-force',
-      answer: { kind: 'ordering', order: ['ressort', 'fusee', 'rouage', 'remontoir', 'echappement', 'palettes', 'balancier'] },
+      answer: { kind: 'ordering', order: ['ressort', 'fusee', 'rouage', 'remontoir', 'echappement'] },
     })
     play({ type: 'talk', character: 'kendall', topic: 'k2' })
     expect(play({ type: 'attempt', puzzle: 'flotte', answer: { kind: 'choice', index: 1 } }).events).toContainEqual({ kind: 'hypothesis', id: 'copies', status: 'resolue' })
@@ -162,8 +217,17 @@ describe('enquêtes au format aventure', () => {
     const end = play({ type: 'attempt', puzzle: 'rapport', answer: { kind: 'evidence', recommendation: 'les-deux', clues: ['marche-plymouth', 'reproductible', 'lune-demi-degre'] } })
     expect(end.events).toContainEqual({ kind: 'finished', outcome: 'juste' })
     expect(end.events).toContainEqual({ kind: 'hypothesis', id: 'recommandation', status: 'resolue' })
-    // 11 énigmes : une erreur et une aide à l'énigme 7 (−20), une erreur au rapport (−10), une au début (−10).
-    expect(summarize(adv, s)).toMatchObject({ merit: 1060, solved: 11, finished: true })
+    // 11 énigmes, trois erreurs (−5 chacune) ; la première aide est gratuite.
+    expect(summarize(adv, s)).toMatchObject({ merit: 1085, solved: 11, finished: true })
+  })
+
+  it.each(['longitude', 'tourbillon', 'tranchees', 'quartz', 'montre-arretee'])('%s : le guide suffit à terminer l’enquête, même après des détours', async (id) => {
+    const adv = (await loadAdventure(id))!.adventure
+    for (let seed = 0; seed <= 25; seed++) {
+      const s = follow(adv, seed)
+      expect(s.finishedAt, `${id}, graine ${seed}`).toBeDefined()
+      expect(summarize(adv, s)).toMatchObject({ finished: true, merit: adv.puzzles.length * 100 })
+    }
   })
 
   it('une partie terminée avec une version antérieure redevient en cours', () => {
