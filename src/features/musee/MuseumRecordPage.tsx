@@ -74,7 +74,11 @@ export function MuseumRecordPage() {
         <FavoriteButton kind="musee" id={record.id} label={record.name} path={`/musee/${record.id}`} />
       </PageHeader>
 
-      {record.image && <LicensedImage image={record.image} />}
+      {record.image ? (
+        <LicensedImage image={record.image} />
+      ) : (
+        <p className="section-intro">{record.imageNote ?? 'Aucune photographie sous licence libre n’a été trouvée pour cette montre.'}</p>
+      )}
 
       <PaperCard title="Fiche" titleId="fiche-title">
         <dl className="facts">

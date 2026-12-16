@@ -8,7 +8,7 @@ Le cahier des charges complet se trouve dans [CLAUDE.md](CLAUDE.md).
 
 1. Ouvrir l'adresse GitHub Pages du dépôt dans **Safari**.
 2. Bouton Partager → **Sur l'écran d'accueil**. L'application s'ouvre ensuite en plein écran.
-3. Attendre le message « L'application est prête à fonctionner hors connexion » : tout le code est alors en cache.
+3. Attendre le message « L'application est prête à fonctionner hors connexion » : le code et les musiques sont alors en cache.
    Les photographies du Musée et des Chroniques sont mises en cache à leur première consultation.
 4. **Bibliothèque** : les PDF s'importent depuis l'app Fichiers. Ils restent sur l'iPhone
    (aucun envoi, aucune publication) ; aucune numérisation n'est livrée avec l'application.
@@ -29,6 +29,7 @@ Une nouvelle version est proposée par un bandeau, jamais imposée (pour ne pas 
 | `npm run test:e2e` | Tests fonctionnels dans Edge ou Chrome sans interface, format iPhone, y compris hors connexion (après `npm run build`) |
 | `npm run lint` | Analyse statique (oxlint) |
 | `npm run generate-icons` | Régénère le logo et les icônes PWA |
+| `npm run render-music` | Refabrique les musiques (`src/assets/audio/`) après modification d'une partition ; nécessite Edge |
 
 `test:e2e` n'utilise aucune dépendance supplémentaire : il pilote le navigateur installé par le protocole
 DevTools (variable `BROWSER` pour en désigner un autre). Il importe un PDF généré, le lit, y cherche,
@@ -59,39 +60,38 @@ Prérequis unique : *Settings → Pages → Source : GitHub Actions*.
 
 ```
 src/
-  components/     composants réutilisables : ui/, editorial/ (blocs, quiz, sources, images créditées),
-                  figures/ (dix figures interactives de l'Académie)
+  components/     composants réutilisables : ui/, editorial/ (blocs, quiz, sources, images créditées), audio/,
+                  figures/ (figures interactives de l'Académie)
   data/           contenus : calibres, académie/, chroniques/, musee/, références, bibliothèque
   features/       pages des modules, chargées à la demande
   layouts/, pages/
   services/       storage/ (IndexedDB, dépôts), progress/ (réponses et progression),
-                  journal/ (succès, sauvegarde, résumés), pdf/ (PDF.js, recherche), pwa/
+                  journal/ (succès, sauvegarde, résumés), pdf/ (PDF.js, recherche), audio/ (musiques,
+                  bruitages, voix), pwa/
   simulation/     moteur d'intervention indépendant de la 3D (voir docs/simulation.md)
   sw.ts           Service Worker
 public/
   images/         photographies Wikimedia Commons (licences libres, crédits affichés)
   pdfjs/          décodeurs et polices standard de PDF.js (licences jointes)
   icons/
-scripts/          génération du logo, tests fonctionnels (e2e.mjs)
-docs/             documentation du calibre et du moteur de simulation
+scripts/          génération du logo et des musiques, tests fonctionnels (e2e.mjs)
+docs/             documentation des calibres, du moteur de simulation et des aventures
 ```
 
 ## État d'avancement
 
-- **Phases 1 à 3** : fondations, interfaces, Unitas 6497 documenté et en 3D.
-- **Phase 4** : moteur de démontage, nettoyage, lubrification, remontage, diagnostic, réglage,
-  chronocomparateur pédagogique.
-- **Phase 5** : Académie (six parcours, leçons, cas pratiques, figures interactives, évaluation
-  progressive), Chroniques (cinq enquêtes, faits et fiction distingués), Musée (trente fiches sourcées).
-- **Phase 6** : Bibliothèque (lecteur PDF hors connexion : zoom, recherche, signets, annotations,
-  classement, favoris, liens vers les composants) et Journal (interventions reprises, progression,
-  opérations, pannes, notes, favoris, succès, sauvegarde).
-- **Phase 7** : tests fonctionnels automatisés, vérification hors connexion, ergonomie iPhone,
-  publication par GitHub Actions.
+- **Atelier** : trois calibres documentés et en 3D, avec démontage, nettoyage, lubrification, remontage,
+  diagnostic, réglage, chronocomparateur pédagogique et cas d'atelier : Unitas 6497 et ETA 2824-2 (validés
+  par l'utilisateur), Valjoux 7750 (chronographe ; ouvert, validation par l'utilisateur à faire).
+- **Académie** : six parcours, figures interactives et animées, cas pratiques, évaluations progressives.
+- **Chroniques** : cinq aventures jouables (lieux, personnages, énigmes, carnet), faits et fiction distingués.
+- **Musée** : trente fiches sourcées. Une fiche sans photographie libre de droits le signale.
+- **Bibliothèque** : lecteur PDF hors connexion (zoom, recherche, signets, annotations, classement,
+  favoris, liens vers les composants).
+- **Journal** : interventions, progression, pannes, notes, favoris, succès, sauvegarde, réglages du son.
+- **Finalisation** : tests automatisés, vérification hors connexion, publication par GitHub Actions.
 
-Le deuxième calibre (ETA 2824-2) ne sera commencé qu'après validation du 6497 (CLAUDE.md §6) :
-la liste `VALIDATED_CALIBRES` reste vide tant que cette validation n'est pas donnée.
-
+Un calibre s'ouvre dans le catalogue quand le précédent est validé (`VALIDATED_CALIBRES`, `src/data/calibres.ts`).
 Limites connues : la recherche plein texte n'est possible que dans les PDF dotés d'une couche texte
 (les numérisations sans reconnaissance de caractères n'en ont pas) ; les valeurs du chronocomparateur
 et des figures sont des calculs pédagogiques, pas des mesures.

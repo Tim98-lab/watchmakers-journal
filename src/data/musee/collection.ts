@@ -450,6 +450,7 @@ export const COLLECTION: readonly MuseumRecord[] = [
   },
   {
     "id": "breguet-2639",
+    "imageNote": "Aucune image n’est connue de cette montre, aujourd’hui perdue : seules les archives la décrivent.",
     "category": "premiers-bracelets",
     "name": "Breguet n° 2639, montre-bracelet de Caroline Murat, reine de Naples",
     "year": "1810 – 1812",
@@ -3646,6 +3647,7 @@ export const COLLECTION: readonly MuseumRecord[] = [
   },
   {
     "id": "patek-graves-supercomplication",
+    "imageNote": "Aucune photographie libre sûre : celle que Wikimedia Commons présente comme la montre de Graves porte le n° 174961 au cadran, alors que le mouvement de la Supercomplication est le n° 198.385. Il s’agit sans doute d’une autre montre.",
     "category": "grandes-complications",
     "name": "Patek Philippe « Henry Graves Jr. Supercomplication »",
     "year": "1933",
@@ -3762,6 +3764,14 @@ export const COLLECTION: readonly MuseumRecord[] = [
   },
   {
     "id": "patek-calibre-89",
+    "image": {
+      "path": "images/musee/patek-calibre-89.jpg",
+      "caption": "Un Calibre 89 en vitrine : le cadran des heures (en haut) et celui du temps sidéral et de la carte du ciel (en bas).",
+      "author": "EMore98",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Patek_Philippe_Caliber_89.jpg"
+    },
     "category": "grandes-complications",
     "name": "Patek Philippe Calibre 89",
     "year": "1989",

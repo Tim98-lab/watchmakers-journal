@@ -492,7 +492,7 @@ export const COMPLICATIONS: Parcours = {
         {
           id: 'eval-comp-7',
           prompt: 'Qu’entendez-vous à 12 h 14 ?',
-          choices: ['12 graves, 14 aigus', '12 graves, 1 double, 14 aigus', '12 graves, 0 double, 14 aigus — soit 12 graves et 14 aigus', '1 grave, 14 aigus'],
+          choices: ['12 graves, 1 double, 14 aigus', '12 graves, 1 double, 4 aigus', '12 graves, 14 aigus', '1 grave, 14 aigus'],
           answer: 2,
           explanation: '14 minutes ne font aucun quart complet : 12 coups graves, pas de double coup, 14 coups aigus.',
         },

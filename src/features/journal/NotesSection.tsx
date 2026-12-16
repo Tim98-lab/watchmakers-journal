@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { CALIBRES } from '../../data/calibres'
 import { deleteNote, newId, saveNote } from '../../services/storage/repositories'
 import type { FavoriteRecord, NoteRecord } from '../../services/storage/records'
 import { formatDate } from './snapshot'
@@ -19,7 +20,7 @@ export function NotesSection({ notes, favorites }: { notes: readonly NoteRecord[
   const [confirmId, setConfirmId] = useState<string | null>(null)
 
   const targets = [
-    { path: '/atelier/calibres/unitas-6497', label: 'Calibre Unitas 6497' },
+    ...CALIBRES.map((c) => ({ path: `/atelier/calibres/${c.id}`, label: `Calibre ${c.name}` })),
     ...favorites.map((f) => ({ path: f.path, label: f.label })),
   ]
 

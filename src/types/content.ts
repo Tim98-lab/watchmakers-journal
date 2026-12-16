@@ -185,6 +185,8 @@ export interface MuseumRecord {
   anecdotes: readonly SourcedText[]
   sources: readonly MuseumSource[]
   image?: MuseumImage
+  /** Raison de l'absence de photographie, quand elle est connue. */
+  imageNote?: string
   /** Points discutés : désaccords entre sources, attributions incertaines. */
   notes: readonly string[]
 }
