@@ -488,13 +488,13 @@ const BASE_COMPONENTS: MovementComponent[] = [
     ref: '1488',
     name: 'Roue d’inversion',
     category: 'remontage',
-    function: 'Redresse le mouvement de la masse : quel que soit son sens de rotation, la roue de réduction tourne toujours dans le même sens.',
+    function: 'Transmet le mouvement de la masse dans un seul sens : celui qui arme le ressort. Dans l’autre sens, la masse tourne librement.',
     description: 'Roue à cliquets internes, livrée prélubrifiée.',
     requires: ['pont-chronographe', 'vis-pont-chronographe'],
     links: [{ kind: 'engrene', target: 'roue-reduction', basis: PRINCIPE }],
     assembly: ['Ne pas laver. Si besoin, la remplacer par une fourniture d’origine livrée prélubrifiée par ETA (CT, p. 14-15).'],
     defects: [
-      { id: 'inverseur-grippe', label: 'Roue d’inversion grippée', effect: 'Le redressement se fait mal : la masse remonte peu ou plus du tout', origins: ['usure', 'dommage-intervention'] },
+      { id: 'inverseur-grippe', label: 'Roue d’inversion grippée', effect: 'La transmission se fait mal : la masse remonte peu ou plus du tout', origins: ['usure', 'dommage-intervention'] },
     ],
   }),
   part({

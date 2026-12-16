@@ -1,6 +1,7 @@
 import { getDb } from './db'
 import type {
   AdventureRecord,
+  AssemblyRecord,
   DocumentRecord,
   FavoriteRecord,
   InterventionRecord,
@@ -14,7 +15,7 @@ import type {
  * Chaque écriture prévient les écrans abonnés (`subscribeData`), qui se relisent.
  */
 
-export type DataTopic = 'answers' | 'interventions' | 'notes' | 'favorites' | 'documents' | 'marks' | 'study' | 'adventures'
+export type DataTopic = 'answers' | 'interventions' | 'notes' | 'favorites' | 'documents' | 'marks' | 'study' | 'adventures' | 'assemblies'
 
 const listeners = new Set<(topic: DataTopic) => void>()
 
@@ -208,6 +209,24 @@ export async function recordStudy(calibreId: string, componentId?: string): Prom
   await tx.store.put({ ...current, lastOpenedAt: now, components })
   await tx.done
   changed('study')
+}
+
+/* ---------- Jeu de montage ---------- */
+
+export async function listAssemblies(): Promise<AssemblyRecord[]> {
+  const db = await getDb()
+  return db.getAll('assemblies')
+}
+
+export async function getAssembly(calibreId: string): Promise<AssemblyRecord | undefined> {
+  const db = await getDb()
+  return db.get('assemblies', calibreId)
+}
+
+export async function saveAssembly(record: AssemblyRecord): Promise<void> {
+  const db = await getDb()
+  await db.put('assemblies', record)
+  changed('assemblies')
 }
 
 /* ---------- Parties des Chroniques ---------- */

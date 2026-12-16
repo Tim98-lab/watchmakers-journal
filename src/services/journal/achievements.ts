@@ -1,9 +1,10 @@
 import { INVESTIGATIONS } from '../../data/chroniques'
+import { CALIBRES } from '../../data/calibres'
 import { PARCOURS } from '../../data/parcours'
 import { ISO_3159_RATE, starsFor } from '../../simulation/engine/progress'
 import type { Answers } from '../progress/answers'
 import { investigationDone, lessonDone, levelResult } from '../progress/derive'
-import type { AdventureRecord, DocumentRecord, FavoriteRecord, InterventionRecord, NoteRecord, StudyRecord } from '../storage/records'
+import type { AdventureRecord, AssemblyRecord, DocumentRecord, FavoriteRecord, InterventionRecord, NoteRecord, StudyRecord } from '../storage/records'
 
 /** Tout ce que le Journal sait de l'utilisateur, lu dans la base locale. */
 export interface JournalSnapshot {
@@ -15,6 +16,8 @@ export interface JournalSnapshot {
   study: readonly StudyRecord[]
   /** Parties des aventures des Chroniques. */
   adventures: readonly AdventureRecord[]
+  /** Jeu de montage des calibres. */
+  assemblies: readonly AssemblyRecord[]
 }
 
 /** Une enquête est conclue par sa fiche (questions) ou par son aventure jouée jusqu'au bout. */
@@ -95,6 +98,18 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     description: 'Terminer une aventure des Chroniques sans consulter aucune aide ni révéler aucune solution.',
     test: (s) =>
       finishedAdventures(s).some((a) => Object.values(a.puzzles).every((p) => p.hints === 0 && !p.revealed)),
+  },
+  {
+    id: 'premier-montage',
+    title: 'Premier montage',
+    description: 'Assembler un calibre entier, pièce par pièce.',
+    test: (s) => s.assemblies.some((a) => a.completed),
+  },
+  {
+    id: 'trois-calibres',
+    title: 'Monteur accompli',
+    description: 'Assembler les trois calibres de l’Atelier.',
+    test: (s) => CALIBRES.every((c) => s.assemblies.some((a) => a.calibreId === c.id && a.completed)),
   },
   {
     id: 'premiere-revision',

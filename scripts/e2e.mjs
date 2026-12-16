@@ -253,6 +253,19 @@ try {
     await until(`/désarmé/.test(document.querySelector('.workbench__status-info')?.textContent ?? '')`, 'reprise', 30000)
   })
 
+  await step('Atelier : jeu de montage, étape reprise après rechargement', async () => {
+    await go('/atelier/calibres/unitas-6497/montage')
+    await until(`!!document.querySelector('.stage button')`, 'étapes')
+    await click('.stage button', 'Compagnon')
+    await until(`!!document.querySelector('.montage__tray')`, 'plateau')
+    await click('.montage__choice', 'Pignon de remontoir')
+    await click('.montage__actions button', 'Poser')
+    await until(`document.querySelector('.montage__gauge')?.textContent.includes('1/12')`, 'pièce posée')
+    await sleep(400)
+    await send('Page.reload')
+    return until(`document.querySelector('.montage__gauge')?.textContent.includes('1/12')`, 'reprise du montage')
+  })
+
   await step('Musée : photographie affichée (et mise en cache)', async () => {
     await go('/musee/harrison-h4')
     await until(`(document.querySelector('.licensed img')?.naturalWidth ?? 0) > 0`, 'image')
@@ -283,6 +296,7 @@ try {
     ['aventure : décor et partie sauvegardée', '/chroniques/longitude/aventure', `!!document.querySelector('.scene svg') && !!document.querySelector('.hotspot--seen')`],
     ['fiche du Musée et sa photographie', '/musee/harrison-h4', `(document.querySelector('.licensed img')?.naturalWidth ?? 0) > 0`],
     ['Atelier : nomenclature du 6497', '/atelier/calibres/unitas-6497', `!!document.querySelector('#piece-ancre')`],
+    ['Atelier : jeu de montage', '/atelier/calibres/eta-2824-2/montage', `document.querySelectorAll('.stage').length === 6`],
     ['Bibliothèque : lecture du PDF importé', '/bibliotheque', null],
     ['Journal', '/journal', `document.querySelectorAll('.achievement').length > 0`],
   ]

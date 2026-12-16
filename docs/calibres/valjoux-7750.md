@@ -32,6 +32,7 @@ fait (**point à confirmer**).
 | Rubis | 25 | CT 2022 |
 | Angle de levée | 49° | CT 2022, CT 2010 |
 | Remontage | Automatique, masse oscillante sur roulement, avec roue d'inversion | CT (pos. 43, 48) |
+| Sens de remontage | Un seul sens de rotation de la masse (corrigé en décembre 2026 : la fiche annonçait à tort les deux sens) | [Damasko](https://www.damasko-watches.com/en/Company-Technologies/Movements-Manufacture-caliber/Valjoux-7750/) |
 | Affichage | Heures, minutes, petite seconde, compteur 12 h, compteur 30 min, seconde de chronographe au centre (60 s), quantième semi-instantané et jour | CT 2022, p. 26 |
 | Poussoirs | A : départ / arrêt ; B : remise à zéro | CT 2022, p. 26 |
 | Commande du chronographe | Came (pos. 29) et pignon oscillant (pos. 39), pas de roue à colonnes | CT (liste des fournitures) |

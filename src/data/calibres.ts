@@ -80,6 +80,12 @@ export const WORKSHOP_STEPS: readonly WorkshopStep[] = [
     phase: 3,
   },
   {
+    id: 'montage',
+    title: 'Jeu de montage',
+    description: 'Assembler le calibre étape par étape, pour connaître ses pièces avant la première intervention.',
+    phase: 4,
+  },
+  {
     id: 'demontage',
     title: 'Démontage',
     description: 'Démontage progressif respectant les contraintes et l’ordre d’intervention.',

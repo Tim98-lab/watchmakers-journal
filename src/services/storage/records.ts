@@ -1,3 +1,4 @@
+import type { AssemblyResults, AssemblyRun } from '../../simulation/assembly/engine'
 import type { LibraryDocument } from '../../types/content'
 import type { InterventionState } from '../../simulation/engine/types'
 import type { AdventureState } from '../../features/chroniques/engine/types'
@@ -94,6 +95,16 @@ export interface MarkRecord {
   kind: 'signet' | 'annotation'
   text: string
   createdAt: number
+}
+
+/** Jeu de montage d'un calibre : étapes réussies, et étape en cours s'il y en a une. */
+export interface AssemblyRecord {
+  calibreId: string
+  updatedAt: number
+  results: AssemblyResults
+  /** Toutes les étapes du calibre ont été réussies au moins une fois. */
+  completed: boolean
+  run: AssemblyRun | null
 }
 
 /** Calibre étudié : composants dont la fiche a été ouverte. */

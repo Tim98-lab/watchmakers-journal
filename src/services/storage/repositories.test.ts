@@ -16,6 +16,7 @@ import {
   deleteAnswers,
   deleteDocument,
   getAdventure,
+  getAssembly,
   getDocumentFile,
   isFavorite,
   listDocuments,
@@ -26,6 +27,7 @@ import {
   putAnswer,
   recordStudy,
   saveAdventure,
+  saveAssembly,
   saveIntervention,
   saveMark,
   saveNote,
@@ -61,7 +63,7 @@ const docMeta = (id: string): DocumentRecord => ({
   lastPage: 1,
 })
 
-describe('migrations v1 → v3', () => {
+describe('migrations v1 → v4', () => {
   it('ajoute les magasins de la phase 6 sans perdre les préférences', async () => {
     // Base créée en v1 par une version précédente de l'application.
     await new Promise<void>((resolve, reject) => {
@@ -79,7 +81,7 @@ describe('migrations v1 → v3', () => {
     })
     const db = await getDb()
     expect(db.version).toBe(DB_VERSION)
-    for (const store of ['answers', 'interventions', 'notes', 'favorites', 'documents', 'documentFiles', 'marks', 'study', 'adventures']) {
+    for (const store of ['answers', 'interventions', 'notes', 'favorites', 'documents', 'documentFiles', 'marks', 'study', 'adventures', 'assemblies']) {
       expect([...db.objectStoreNames]).toContain(store)
     }
     expect((await db.get('settings', 'introVue'))?.value).toBe(true)
@@ -151,6 +153,7 @@ describe('données du Journal', () => {
     await putAnswer('lecon:x/y:q', 0)
     await saveNote({ id: 'n1', title: 'Note', body: 'texte', createdAt: 1, updatedAt: 1 })
     await saveAdventure({ ...createState(LONGITUDE_ADVENTURE, 1), clues: ['journal-midi'] })
+    await saveAssembly({ calibreId: 'unitas-6497', updatedAt: 1, results: { rouage: { apprenti: 2 } }, completed: false, run: null })
     const backup = parseBackup(JSON.stringify(await exportBackup()))
     await closeDbForTests()
     await new Promise<void>((resolve) => {
@@ -162,11 +165,12 @@ describe('données du Journal', () => {
     const db = await getDb()
     expect((await db.get('notes', 'n1'))?.body).toBe('texte')
     expect((await getAdventure(LONGITUDE_ADVENTURE.id))?.clues).toEqual(['journal-midi'])
+    expect((await getAssembly('unitas-6497'))?.results).toEqual({ rouage: { apprenti: 2 } })
   })
 
   it('sauvegarde : un fichier v1, sans parties des Chroniques, reste accepté', () => {
     const v1 = { format: 'watchmakers-journal-backup', version: 1, exportedAt: '', answers: [], interventions: [], notes: [], favorites: [], study: [] }
-    expect(parseBackup(JSON.stringify(v1)).adventures).toEqual([])
+    expect(parseBackup(JSON.stringify(v1))).toMatchObject({ adventures: [], assemblies: [] })
   })
 
   it('sauvegarde : un fichier étranger est refusé', () => {
@@ -188,7 +192,7 @@ describe('recherche dans les PDF', () => {
 })
 
 describe('succès', () => {
-  const empty: JournalSnapshot = { answers: {}, interventions: [], notes: [], favorites: [], documents: [], study: [], adventures: [] }
+  const empty: JournalSnapshot = { answers: {}, interventions: [], notes: [], favorites: [], documents: [], study: [], adventures: [], assemblies: [] }
 
   it('aucun succès sans données', () => {
     expect(ACHIEVEMENTS.filter((a) => a.test(empty))).toEqual([])
@@ -207,6 +211,14 @@ describe('succès', () => {
     expect(ids([won])).toEqual(['premiere-enquete', 'aventure-sans-aide'])
     expect(ids([helped])).toEqual(['premiere-enquete'])
     expect(ids([{ ...won, finishedAt: undefined }])).toEqual([])
+  })
+
+  it('le montage des trois calibres se calcule à partir des étapes réussies', () => {
+    const done = (calibreId: string, completed = true) => ({ calibreId, completed, updatedAt: 0, results: {}, run: null })
+    const ids = (assemblies: JournalSnapshot['assemblies']) => ACHIEVEMENTS.filter((a) => a.test({ ...empty, assemblies })).map((a) => a.id)
+    expect(ids([done('unitas-6497', false)])).toEqual([])
+    expect(ids([done('unitas-6497')])).toEqual(['premier-montage'])
+    expect(ids([done('unitas-6497'), done('eta-2824-2'), done('valjoux-7750')])).toEqual(['premier-montage', 'trois-calibres'])
   })
 
   it('un document importé débloque « Bibliophile »', () => {

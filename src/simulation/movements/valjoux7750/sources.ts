@@ -25,6 +25,14 @@ export const SOURCES: readonly SourceRef[] = [
     url: 'https://boley.de/downloads/f149b2731c4943df8605c7e18b51021d/VALJOUX-7758.pdf',
     usage: 'Couples minimum de desserrage (ML), absents de l’édition 2022 ; anciens numéros ETA des fournitures.',
   },
+  {
+    id: 'damasko-7750',
+    title: 'Valjoux 7750 (présentation du calibre)',
+    shortTitle: 'Damasko',
+    publisher: 'Damasko GmbH',
+    url: 'https://www.damasko-watches.com/en/Company-Technologies/Movements-Manufacture-caliber/Valjoux-7750/',
+    usage: 'Remontage automatique dans un seul sens, que les CT consultées ne précisent pas.',
+  },
 ]
 
 export const CT: Basis = { kind: 'source', sourceId: 'ct-7750-17' }
@@ -49,6 +57,7 @@ export const SPECS: readonly MovementSpec[] = [
   { label: 'Rubis', value: '25', basis: CT },
   { label: 'Angle de levée du balancier', value: '49°', basis: ct('également CT 2010') },
   { label: 'Remontage', value: 'Automatique, masse oscillante sur roulement à billes ; manuel par la tige', basis: ct('pos. 43, 48') },
+  { label: 'Sens de remontage', value: 'Un seul sens de rotation de la masse', basis: { kind: 'source', sourceId: 'damasko-7750' } },
   {
     label: 'Affichage',
     value: 'Heures, minutes, petite seconde ; chronographe : seconde au centre, compteurs 30 minutes et 12 heures ; quantième semi-instantané et jour',

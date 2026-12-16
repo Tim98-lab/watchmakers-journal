@@ -127,7 +127,7 @@ export const DEFECT_EFFECTS: Readonly<Record<string, DefectEffect>> = {
   'bec-use': { preventsWinding: 'Le cliquet ne retient pas : le ressort se désarme aussitôt.' },
   'ressort-perdu': { preventsWinding: 'Ressort de cliquet ou de bascule hors d’usage : le remontage ne tient pas.' },
   'inverseur-grippe': {
-    preventsAutoWinding: 'La masse tourne, mais le ressort ne s’arme pas : une roue d’inversion grippée ne redresse plus le mouvement.',
+    preventsAutoWinding: 'La masse tourne, mais le ressort ne s’arme pas : une roue d’inversion grippée ne transmet plus son mouvement.',
   },
   'roulement-use': { preventsAutoWinding: 'La masse frotte et accroche : le roulement à billes usé freine le remontage automatique.' },
   'levier-stop-deforme': { amplitudeLoss: 30, rateScatter: 15 },

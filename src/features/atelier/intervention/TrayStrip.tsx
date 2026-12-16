@@ -3,7 +3,7 @@ import { topLevelComponents } from '../../../simulation/mechanics/dependencies'
 import type { ComponentCategory, MovementDefinition } from '../../../simulation/types'
 
 /** Petite silhouette de la pièce, selon sa famille (24 unités). */
-function Glyph({ category }: { category: ComponentCategory }) {
+export function Glyph({ category }: { category: ComponentCategory }) {
   switch (category) {
     case 'visserie':
       return (

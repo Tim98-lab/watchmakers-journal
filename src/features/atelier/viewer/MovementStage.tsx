@@ -30,6 +30,8 @@ export interface MovementStageProps {
   /** Vue éclatée, de 0 (assemblé) à 1. */
   explode: number
   view: View
+  /** Cadre le mouvement assemblé au plus près, sans réserver la place de la vue éclatée. */
+  tight?: boolean
   /** À incrémenter pour recadrer la vue. */
   resetKey: number
   onSelect: (componentId: string) => void
@@ -43,10 +45,10 @@ export interface MovementStageProps {
  * ménager la batterie de l'iPhone.
  */
 export default function MovementStage(props: MovementStageProps) {
-  const { layout, label, describedBy, visible, highlighted, explode, view, resetKey, onSelect, fallback } = props
+  const { layout, label, describedBy, visible, highlighted, explode, view, tight = false, resetKey, onSelect, fallback } = props
   const [webgl] = useState(hasWebGL)
   const parts = visible ? layout.parts.filter((p) => visible.has(p.id)) : layout.parts
-  const { explodeStep, frameRadius } = useMemo(() => stageMetrics(layout), [layout])
+  const { explodeStep, frameRadius, assembledRadius } = useMemo(() => stageMetrics(layout), [layout])
 
   return (
     <div className="viewer__stage" role="region" aria-label={label} aria-describedby={describedBy}>
@@ -62,7 +64,7 @@ export default function MovementStage(props: MovementStageProps) {
             <directionalLight position={[20, 40, 25]} intensity={1.6} />
             <directionalLight position={[-25, -30, 10]} intensity={0.6} />
             <Environment />
-            <Controls view={view} resetKey={resetKey} frameRadius={frameRadius} />
+            <Controls view={view} resetKey={resetKey} frameRadius={tight ? assembledRadius : frameRadius} />
             {parts.map((part) => (
               <Part
                 key={part.id}

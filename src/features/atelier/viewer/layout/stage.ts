@@ -30,6 +30,8 @@ export interface StageMetrics {
   explodeStep: number
   /** Rayon (mm) de la sphère à cadrer, vue éclatée comprise côté ponts. */
   frameRadius: number
+  /** Rayon (mm) à cadrer quand la vue éclatée n'est pas proposée : le mouvement remplit le champ. */
+  assembledRadius: number
 }
 
 /**
@@ -41,5 +43,5 @@ export function stageMetrics(layout: MovementLayout): StageMetrics {
   const explodeStep = REFERENCE_STEP * scale
   const explodedTop = Math.max(...layout.parts.flatMap((part) => part.primitives.map((p) => top(p) + Math.max(0, part.layer) * explodeStep)))
   const frameRadius = Math.max(REFERENCE_FRAME * scale, explodedTop - TARGET_Y + PERSPECTIVE_MARGIN)
-  return { explodeStep, frameRadius: frameRadius * (layout.frameScale ?? 1) }
+  return { explodeStep, frameRadius: frameRadius * (layout.frameScale ?? 1), assembledRadius: REFERENCE_FRAME * scale }
 }

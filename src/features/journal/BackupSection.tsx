@@ -28,7 +28,7 @@ export function BackupSection() {
       const backup = parseBackup(await file.text())
       await importBackup(backup)
       replaceAnswers(await loadAnswers())
-      notifyDataChanged(['answers', 'interventions', 'notes', 'favorites', 'study', 'adventures'])
+      notifyDataChanged(['answers', 'interventions', 'notes', 'favorites', 'study', 'adventures', 'assemblies'])
       setMessage(
         `Restauration terminée : ${backup.interventions.length} intervention(s), ${backup.notes.length} note(s), ${backup.favorites.length} favori(s), ${backup.answers.length} réponse(s).`,
       )
