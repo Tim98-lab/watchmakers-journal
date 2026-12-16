@@ -1,6 +1,6 @@
 # Valjoux 7750 : dossier de documentation
 
-**Statut : intégré, verrouillé dans le catalogue (14 décembre 2026).** Voir « État de
+**Statut : intégré et ouvert dans le catalogue (16 décembre 2026).** Voir « État de
 l'intégration » en fin de document. Le dossier suit la méthode du 2824-2 : les sources d'abord, puis la
 nomenclature, puis les règles du moteur.
 
@@ -252,8 +252,8 @@ Réalisé et testé :
 - cinq cas d'atelier (fiction pédagogique) ;
 - vue 3D illustrative (Ø 30,00 mm et hauteur 7,90 mm seuls documentés).
 
-Le calibre reste **verrouillé** dans le catalogue tant que le 2824-2 n'est pas validé par
-l'utilisateur. Les pages restent accessibles par leur adresse pour la vérification.
+Le calibre a été ouvert le 16 décembre 2026, après la validation du 2824-2 par l'utilisateur. Sa propre
+validation par l'utilisateur reste à faire.
 
 Non simulé : tolérances de marche (aucune source), correction rapide du calendrier (décision),
 compteur d'heures au-delà de la dépose et de la repose.

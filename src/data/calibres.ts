@@ -43,6 +43,8 @@ export const CALIBRES: readonly Calibre[] = [
 export const VALIDATED_CALIBRES: ReadonlySet<CalibreId> = new Set<CalibreId>([
   // Validé le 13 décembre 2026 : tests automatiques et essai de l'utilisateur sur iPhone.
   'unitas-6497',
+  // Validé par l'utilisateur le 16 décembre 2026.
+  'eta-2824-2',
 ])
 
 export function getCalibre(id: string): Calibre | undefined {

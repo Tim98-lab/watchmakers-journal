@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CalibreId } from '../types/calibre'
-import { CALIBRES, getCalibre, getCalibreStatus } from './calibres'
+import { CALIBRES, getCalibre, getCalibreStatus, VALIDATED_CALIBRES } from './calibres'
 
 describe('catalogue des calibres', () => {
   it('suit l’ordre imposé : Unitas 6497, ETA 2824-2, Valjoux 7750', () => {
@@ -39,5 +39,10 @@ describe('getCalibreStatus', () => {
     const validated = new Set<CalibreId>(['unitas-6497'])
     expect(getCalibreStatus(eta, validated)).not.toBe('verrouille')
     expect(getCalibreStatus(valjoux, validated)).toBe('verrouille')
+  })
+
+  it('les trois calibres sont ouverts ; le 7750 attend encore sa validation', () => {
+    for (const c of CALIBRES) expect(getCalibreStatus(c), c.id).toBe('disponible')
+    expect([...VALIDATED_CALIBRES]).toEqual(['unitas-6497', 'eta-2824-2'])
   })
 })

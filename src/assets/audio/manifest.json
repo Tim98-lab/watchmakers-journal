@@ -1,0 +1,38 @@
+{
+  "accueil": {
+    "loop": 27.1698125,
+    "hash": "3b557452"
+  },
+  "atelier": {
+    "loop": 50.5263125,
+    "hash": "c5f5b5dd"
+  },
+  "enigme": {
+    "loop": 40,
+    "hash": "896c99a8"
+  },
+  "fin": {
+    "loop": 22.857145833333334,
+    "hash": "a7ca6e04"
+  },
+  "longitude": {
+    "loop": 26.666666666666668,
+    "hash": "34aa9e62"
+  },
+  "tourbillon": {
+    "loop": 30.4761875,
+    "hash": "ae339014"
+  },
+  "tranchees": {
+    "loop": 61.93547916666667,
+    "hash": "a13a006c"
+  },
+  "quartz": {
+    "loop": 36.92308333333333,
+    "hash": "7c7cdad4"
+  },
+  "montre-arretee": {
+    "loop": 48,
+    "hash": "1d36a3e4"
+  }
+}

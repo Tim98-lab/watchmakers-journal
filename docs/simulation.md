@@ -151,7 +151,7 @@ nomenclature.
 | Masse qui frotte | roulement de masse usé (usure) | Une usure cachée par la saleté, visible à l'inspection après nettoyage |
 | Forte avance | spiral magnétisé | La même lecture qu'au 6497, à 4 Hz |
 
-**Valjoux 7750** (verrouillé dans le catalogue tant que le 2824-2 n'est pas validé)
+**Valjoux 7750**
 
 | Cas | Réglage ou défaut à l'arrivée | Ce qu'il fait travailler |
 |-----|-------------------------------|--------------------------|

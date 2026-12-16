@@ -8,6 +8,8 @@ const SLIDERS: readonly { key: keyof Omit<AudioSettings, 'enabled'>; label: stri
   { key: 'effects', label: 'Bruitages', hint: 'Indices, énigmes, gestes à l’établi, chronocomparateur.' },
 ]
 
+const BUILD_LABEL = new Date(__BUILD_DATE__).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })
+
 /** Réglages du son, conservés sur l'appareil. */
 export function SoundSettings() {
   const s = useAudioSettings()
@@ -38,8 +40,12 @@ export function SoundSettings() {
         </div>
       ))}
       <p className="paper-card__note">
-        Musiques originales, voix et bruitages sont synthétisés en direct par l’appareil : aucun fichier n’est téléchargé.
-        Sur iPhone, le son démarre au premier toucher, et l’interrupteur de sonnerie en mode silencieux peut le couper.
+        Les musiques sont des compositions originales, enregistrées dans l’application ; voix et bruitages sont synthétisés
+        par l’appareil. Sur iPhone, le son démarre au premier toucher, et l’interrupteur de sonnerie en mode silencieux peut
+        le couper.
+      </p>
+      <p className="paper-card__note">
+        Version de l’application : <span className="mono">{BUILD_LABEL}</span>
       </p>
     </PaperCard>
   )

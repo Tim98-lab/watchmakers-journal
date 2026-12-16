@@ -1,7 +1,7 @@
 import { getSetting, setSetting } from '../storage/db'
+import { MUSIC } from './library'
 import { MusicPlayer } from './music'
 import { playSfx, type SfxId } from './sfx'
-import { THEMES } from './themes'
 import { DEFAULT_SETTINGS, type AudioSettings, type VoiceProfile } from './types'
 import { isSpoken, playSyllable, syllableGap, type VoiceMood } from './voice'
 
@@ -42,16 +42,17 @@ class AudioEngine {
     getSetting<Partial<AudioSettings>>(SETTINGS_KEY)
       .then((saved) => saved && this.apply({ ...DEFAULT_SETTINGS, ...saved }, false))
       .catch(() => undefined)
+    // L'écoute reste active : sur iPhone, un appel, Siri ou le verrouillage « interrompent » le
+    // son, et seul un nouveau toucher peut le relancer. Son déjà actif : rien à faire.
     const unlock = () => {
-      this.unlock()
-      if (this.ctx?.state === 'running') for (const e of ['pointerdown', 'keydown', 'touchend'] as const) window.removeEventListener(e, unlock, true)
+      if (this.ctx?.state !== 'running') this.unlock()
     }
-    for (const e of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(e, unlock, true)
+    for (const e of ['pointerdown', 'keydown', 'touchend', 'click'] as const) window.addEventListener(e, unlock, true)
     // Page masquée : on suspend le contexte (batterie), on le reprend au retour.
     document.addEventListener('visibilitychange', () => {
       if (!this.ctx) return
-      if (document.hidden) void this.ctx.suspend()
-      else if (this.settings.enabled) void this.ctx.resume()
+      if (document.hidden) this.ctx.suspend().catch(() => undefined)
+      else if (this.settings.enabled) this.resume()
     })
   }
 
@@ -67,16 +68,24 @@ class AudioEngine {
       const music = ctx.createGain()
       const voices = ctx.createGain()
       const effects = ctx.createGain()
-      // La réverbération de la musique est incluse dans son rendu (voir music.ts) : aucune
-      // convolution ne tourne en temps réel.
+      // La réverbération de la musique est incluse dans les fichiers (voir prerender.ts) :
+      // aucune convolution ne tourne en temps réel.
       music.connect(this.master)
       voices.connect(this.master)
       effects.connect(this.master)
       this.buses = { music, voices, effects }
       this.applyVolumes()
     }
-    if (this.ctx.state !== 'running') void this.ctx.resume().then(() => this.refreshMusic())
+    if (this.ctx.state !== 'running') this.resume()
     else this.refreshMusic()
+  }
+
+  /** Relance le son ; un refus du navigateur est sans gravité (le prochain toucher réessaie). */
+  private resume() {
+    this.ctx?.resume().then(
+      () => this.refreshMusic(),
+      () => undefined,
+    )
   }
 
   /* ---------- Réglages ---------- */
@@ -129,15 +138,15 @@ class AudioEngine {
     }
   }
 
-  private wantedTheme() {
+  private wantedTrack() {
     let best: { theme: string; priority: number; order: number } | null = null
     for (const r of this.requests.values()) if (!best || r.priority > best.priority || (r.priority === best.priority && r.order > best.order)) best = r
-    return best?.theme ? (THEMES[best.theme] ?? null) : null
+    return best?.theme ? (MUSIC[best.theme] ?? null) : null
   }
 
   private refreshMusic() {
-    const wanted = this.settings.enabled && this.settings.music > 0 ? this.wantedTheme() : null
-    if (this.player?.theme === wanted) return
+    const wanted = this.settings.enabled && this.settings.music > 0 ? this.wantedTrack() : null
+    if ((this.player?.track ?? null) === wanted) return
     if (!this.ctx || this.ctx.state !== 'running') {
       if (!wanted && this.player) {
         this.player.stop(0.1)
@@ -146,8 +155,12 @@ class AudioEngine {
       return
     }
     this.player?.stop()
-    this.player = wanted ? new MusicPlayer(this.ctx, this.buses.music, wanted) : null
-    void this.player?.play()
+    const player = wanted ? new MusicPlayer(this.ctx, this.buses.music, wanted) : null
+    this.player = player
+    // Morceau indisponible (hors connexion avant sa mise en cache) : la prochaine demande réessaiera.
+    void player?.play().then((ok) => {
+      if (!ok && this.player === player) this.player = null
+    })
   }
 
   /* ---------- Effets ---------- */

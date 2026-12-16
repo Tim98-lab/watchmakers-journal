@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import './UpdatePrompt.css'
 
-/** Vérification périodique d'une nouvelle version (l'app peut rester ouverte longtemps sur iPhone). */
+/** Vérification périodique d'une nouvelle version, application ouverte. */
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000
 
 /**
@@ -18,9 +18,15 @@ export function UpdatePrompt() {
   } = useRegisterSW({
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return
-      setInterval(() => {
+      const check = () => {
         if (navigator.onLine) registration.update().catch(() => undefined)
-      }, UPDATE_CHECK_INTERVAL_MS)
+      }
+      setInterval(check, UPDATE_CHECK_INTERVAL_MS)
+      // iOS fige les minuteurs d'une application en arrière-plan et la reprend sans la
+      // recharger : sans cette vérification au retour, elle garderait une ancienne version.
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) check()
+      })
     },
     onRegisterError(error) {
       console.error("Échec de l'enregistrement du Service Worker", error)

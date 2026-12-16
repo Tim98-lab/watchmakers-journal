@@ -7,6 +7,8 @@ const APP_NAME = "The Watchmaker's Journal"
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Date de fabrication, affichée dans le Journal : permet de vérifier quelle version tourne sur un appareil.
+  define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString()) },
   // Chemins relatifs : l'application fonctionne sous n'importe quel sous-dossier
   // GitHub Pages (https://<compte>.github.io/<dépôt>/) sans connaître le nom du dépôt.
   // Le routage utilise un HashRouter, donc toutes les routes restent servies par index.html.
@@ -56,7 +58,7 @@ export default defineConfig({
         // Le lecteur PDF (module et worker .mjs, décodeurs .wasm des numérisations JBIG2 et JPEG 2000)
         // est pré-caché pour lire hors connexion. Les photographies et les polices standard PDF sont
         // mises en cache à la demande dans src/sw.ts ; les PDF importés vivent dans IndexedDB.
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,woff2,webmanifest,wasm}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,woff2,webmanifest,wasm,aac}'],
       },
       devOptions: {
         enabled: false,

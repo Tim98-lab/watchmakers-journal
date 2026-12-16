@@ -1,7 +1,8 @@
 /**
- * Son de l'application : tout est synthétisé en direct (Web Audio API), sans fichier audio.
- * Aucune dépendance, aucun téléchargement, fonctionnement hors connexion ; les musiques
- * sont des compositions originales écrites comme des données (voir ./themes).
+ * Son de l'application. Voix et bruitages sont synthétisés en direct (Web Audio API). Les
+ * musiques sont des compositions originales écrites comme des données (voir ./themes), puis
+ * transformées en fichiers par `npm run render-music` (voir ./prerender et ./music).
+ * Aucune dépendance ; les fichiers sont pré-cachés pour le fonctionnement hors connexion.
  */
 
 /** Instruments synthétisés disponibles (voir instruments.ts). */
